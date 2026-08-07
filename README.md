@@ -20,7 +20,7 @@ never leaves your machine.
 ## What it does
 
 **📜 Scroll** — a daily activity journal. Tag sessions with the skills you trained
-and the heatmap builds itself, colour-coded per skill. Days you actually played
+and the heatmap builds itself, color-coded per skill. Days you actually played
 are filled in automatically from your game stats, so the map is honest even when
 you forget to log. Mark the big days as 🏆 milestones and they get a rainbow ring.
 
