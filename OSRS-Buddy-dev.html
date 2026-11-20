@@ -3099,7 +3099,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     border:var(--cz-w) solid transparent !important; border-radius:var(--cz-r) !important;
     background:linear-gradient(var(--cz-fill), var(--cz-fill)) padding-box, conic-gradient(from var(--cz-a), var(--cz-stops)) border-box !important;
     animation:var(--cz-name) 3.4s linear infinite, czTurn 6.5s linear infinite;
-    box-shadow:0 0 5px color-mix(in srgb, var(--cz) 70%, transparent), 0 0 24px color-mix(in srgb, var(--cz) 42%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent) !important}
+    box-shadow:0 0 3px color-mix(in srgb, var(--cz) 75%, transparent), 0 0 9px color-mix(in srgb, var(--cz) 45%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent) !important}
   body[data-crazy] :is(#settingsModal, .daypop, .goal-sug, .heat-xl-box, .term-float){--cz-fill:var(--panel)}
   /* list rows are too many and too small for a band: a round edge and the glow */
   body[data-crazy] .item{animation:var(--cz-name) 3.4s linear infinite; border-color:var(--cz) !important; border-radius:14px !important;
@@ -3112,14 +3112,29 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   body[data-crazy] .bar i, body[data-crazy] .hs-strip i{background:linear-gradient(90deg, var(--cz-1), var(--cz-2), var(--cz-3), var(--cz-1)) 0 0 / 200% 100% !important; animation:czBar 1.6s linear infinite; box-shadow:0 0 8px color-mix(in srgb, var(--cz-2) 60%, transparent)}
   body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on{animation:var(--cz-name) 3.4s linear infinite; color:var(--cz) !important; text-shadow:0 0 10px color-mix(in srgb, var(--cz) 70%, transparent)}
   body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name){animation:var(--cz-name) 3.4s linear infinite; text-shadow:0 0 14px color-mix(in srgb, var(--cz) 55%, transparent)}
-  /* the window's own band: the same water, thicker, set in from the edge, and a glow that breathes */
-  #czFrame{position:fixed; inset:5px; z-index:9500; pointer-events:none; padding:8px; border-radius:30px;
+  /* the window's own band: the same water, thicker, and a glow that breathes. The page makes room
+     for it: the gutter grows by the band's footprint (--cz-room), and the sidebar and the command
+     bar follow, so the band is as far from the panes as the panes are from each other and its
+     corners are concentric with theirs. */
+  #czFrame{position:fixed; inset:3px; z-index:9500; pointer-events:none; padding:7px; border-radius:calc(var(--cz-r) + 17px) !important;
     background:conic-gradient(from var(--cz-a), var(--cz-stops));
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation:czTurn 5s linear infinite; filter:drop-shadow(0 0 8px var(--cz-2))}
-  #czGlow{position:fixed; inset:5px; border-radius:30px; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
+    animation:czTurn 5s linear infinite; filter:drop-shadow(0 0 5px var(--cz-2))}
+  #czGlow{position:fixed; inset:3px; border-radius:calc(var(--cz-r) + 17px) !important; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
     box-shadow:inset 0 0 70px color-mix(in srgb, var(--cz) 34%, transparent), inset 0 0 14px color-mix(in srgb, var(--cz) 60%, transparent)}
-  @media (max-width:700px){ body[data-crazy]{--cz-w:4px; --cz-r:18px} #czFrame{inset:3px; padding:5px; border-radius:22px} #czGlow{inset:3px; border-radius:22px} }
+  @media (min-width:701px){
+    body[data-crazy]:not(.dock){--cz-room:10px; --cz-pad:calc(var(--gap, 10px) + var(--cz-room))}
+    body[data-crazy]:not(.dock) .app{padding:var(--cz-pad)}
+    body[data-crazy]:not(.dock) .sidebar{top:var(--cz-pad); height:calc(100vh - var(--cz-pad) * 2)}
+    body[data-skin="term"][data-crazy]:not(.dock) #termPath.term-path{top:var(--cz-pad);
+      /* the last two shadows are covers in the page's colour: what scrolls up goes behind the bar
+         instead of showing above it and round its corners */
+      box-shadow:0 0 3px color-mix(in srgb, var(--cz) 75%, transparent), 0 0 9px color-mix(in srgb, var(--cz) 45%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent),
+        0 0 0 calc(var(--gap, 10px) / 2) var(--bg), 0 calc(-1 * var(--cz-pad)) 0 calc(var(--gap, 10px) / 2) var(--bg) !important}
+  }
+  /* a phone, or a narrow window: no band round the window (it would sit on the dock), thinner bands */
+  @media (max-width:700px){ body[data-crazy]{--cz-w:4px; --cz-r:18px} #czFrame{display:none} #czGlow{inset:0; border-radius:0} }
+  body.dock #czFrame{display:none} body.dock #czGlow{inset:0; border-radius:0}
   @media (prefers-reduced-motion:reduce){
     body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box), body[data-crazy] .bar i, body[data-crazy] .hs-strip i, body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on, body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name), #czFrame, #czGlow{animation:none}
     body[data-crazy]{--cz:var(--cz-1)}
@@ -17226,9 +17241,11 @@ function crazySet(mode){
   const b = document.body, cur = b.dataset.crazy || "";
   if(!mode || mode === "off" || mode === cur){
     delete b.dataset.crazy; ["czFrame", "czGlow"].forEach(id=>{ const e = document.getElementById(id); if(e) e.remove(); });
+    if(cur) setTimeout(()=>{ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 60);
     return cur ? "Overdrive is off." : "Overdrive is not on.";
   }
   b.dataset.crazy = mode;
+  if(!cur) setTimeout(()=>{ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 60);
   ["czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
   return `${CRAZY_NAMES[mode]} is on. The same command again turns it off.`;
 }
