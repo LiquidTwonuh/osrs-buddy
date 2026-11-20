@@ -5517,6 +5517,32 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   body[data-skin="term"] .bq-heart::before{color:var(--acc2)}
   /* Settings, Theme: the hue slider */
   .acc2-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  /* ============ BLEND ============
+     Bars, and the figures, can run from the accent into the second colour instead of being one
+     colour (Settings, Appearance: body[data-barblend="blend|track"], body[data-textblend]).
+     --bl-a and --bl-b are the two ends. A theme whose second colour is its accent (no pair of its
+     own, body[data-blendown]) gets the accent turned along the wheel for the far end, so there is
+     always something to blend into; the slider in Settings, Theme sets it for any theme.
+     blend: each fill carries the whole blend. track: the blend is as wide as the track, so a bar
+     shows as much of it as it has filled (the track is a container; 100cqw is its width).
+     Bars that mean something by their colour (full, ready, a skill near its level) keep it. */
+  body[data-skin="term"]{--bl-a:var(--gold); --bl-b:var(--acc2); --blend:linear-gradient(90deg, var(--bl-a), var(--bl-b))}
+  @supports (color:oklch(from red l c h)){
+    body[data-skin="term"][data-blendown]{--bl-b:oklch(from var(--gold) l c calc(h + 58))}
+  }
+  body[data-skin="term"][data-barblend] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) !important; --bc:var(--bl-b)}
+  body[data-skin="term"][data-barblend="track"] .bar{container-type:inline-size}
+  body[data-skin="term"][data-barblend="track"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--bl-a), var(--bl-b))}
+  /* brackets draws its fill as cells: the blend goes under the same cells */
+  body[data-skin="term"][data-barblend][data-bars="brackets"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{-webkit-mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px)}
+  /* the small bar a log line can carry, and Coffer's */
+  body[data-skin="term"][data-barblend] .ht-log .o .bar{background:var(--blend) 0 0 / var(--p) 100% no-repeat, var(--line)}
+  body[data-skin="term"][data-barblend="track"] .ht-log .o .bar{background:linear-gradient(var(--line), var(--line)) 100% 0 / calc(100% - var(--p)) 100% no-repeat, var(--blend)}
+  body[data-skin="term"][data-barblend] .cf-lrow:not(.short) .cf-lbar{background:var(--blend) !important}
+  /* figures: levels, experience, gold. The colour is cut out of the blend. */
+  body[data-skin="term"][data-textblend] :is(.skx-r .v:not(.g, .o), .skx-kv b, .ht-sk .lv, .bq-gp, .cf-hpay, .bq-tg, .bq-ls td.gp, .tf-row > b){
+    background:linear-gradient(100deg, var(--bl-a), var(--bl-b)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
+
   .acc2-sw{flex:none; width:24px; height:24px; border-radius:50%; background:var(--acc2, var(--gold)); border:1px solid var(--line); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc2, var(--gold)) 25%, transparent)}
   .acc2-row input[type=range]{flex:1 1 200px; width:auto; height:10px; margin:0; border-radius:5px; appearance:none; -webkit-appearance:none; outline:0; cursor:pointer;
     background:linear-gradient(90deg, oklch(.8 .11 0), oklch(.8 .11 60), oklch(.8 .11 120), oklch(.8 .11 180), oklch(.8 .11 240), oklch(.8 .11 300), oklch(.8 .11 360))}
@@ -6133,6 +6159,8 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row col"><div class="lbl"><b>Console</b><small>Where the console sits. The shortcut shows and hides it from <span class="set-nw">anywhere. <button type="button" class="set-tip" aria-label="More about this" data-tip="At the side is a column to the right of every page, when the window has room. Floating is a window you can move and resize. Hidden closes it. Drag the console's header to pull it off the side.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="conSeg"></div><button class="ghost small" id="conKeyBtn" title="Press this, then the keys you want"></button></div></div>
             <div class="set-row"><div class="lbl"><b>Bakery layout</b><small>Board puts the best three side by side. Listing is one <span class="set-nw">table. <button type="button" class="set-tip" aria-label="More about this" data-tip="This is Coffer's front page. The same switch is on the page itself.">?</button></span></small></div><div class="seg" id="bkSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Progress bars</b><small>How a bar is drawn wherever one appears.</small></div><div class="seg" id="barSeg"></div></div>
+            <div class="set-row col"><div class="lbl"><b>Bar colour</b><small>One colour, or a blend from the theme's colour into its second <span class="set-nw">colour. <button type="button" class="set-tip" aria-label="More about this" data-tip="Blend puts the whole blend on every bar. By progress stretches it over the whole track, so a bar shows as much of it as it has filled. Bars that are full or ready stay green. Settings, Theme sets the second colour.">?</button></span></small></div><div class="seg" id="blendSeg"></div></div>
+            <div class="set-row"><div class="lbl"><b>Figure colour</b><small>The same blend on levels, experience and gold figures.</small></div><div class="seg" id="tblendSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Backdrop</b><small>What sits behind the panes. Clean is a soft glow with no <span class="set-nw">pattern. <button type="button" class="set-tip" aria-label="More about this" data-tip="Dots, Grid, Lines and Weave are faint patterns. Flat is the theme's plain colour.">?</button></span></small></div><div class="seg" id="bdSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Wide window</b><small>On a wide monitor the room beside a page fills with extra <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="The most useful come first, so more room only ever adds less essential ones. A pane's x hides it.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="wfSeg"></div><button class="ghost small hidden" id="wfShowAll" title="Bring back the panes you hid"></button></div></div>
             <div class="set-row"><div class="lbl"><b>Page layouts</b><small>Edit, on the line at the top of a page, moves and hides its <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="This puts every page back to how it started, with nothing hidden, and the console back at the side.">?</button></span></small></div><button class="ghost small" id="layoutResetBtn">Reset every page's layout</button></div>
@@ -7506,7 +7534,7 @@ async function backupDaily(){
 // rest of the code never knows profiles exist); inactive ones are stashed under PROF_KEY.
 // Switching = stash current, restore (or create) the other. Nothing is ever merged.
 const PROF_KEY = "osrs_todo_profiles_v1";
-const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","bootHold","tourDone"];
+const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","bootHold","tourDone"];
 function profStore(){ try{ return JSON.parse(localStorage.getItem(PROF_KEY)) || {stash:{}}; }catch(e){ return {stash:{}}; } }
 function profSaveStore(p){ localStorage.setItem(PROF_KEY, JSON.stringify(p)); }
 function profName(){ return (state.playerMeta && state.playerMeta.displayName) || state.username || ""; }
@@ -11419,6 +11447,9 @@ const BACKDROPS = [["clean", "Clean"], ["dots", "Dots"], ["grid", "Grid"], ["lin
 // (design/mockups/bars.html, 2026-11-18). A save starts on Solid, his call the same day (Lit tip was
 // the default for an hour). Dotted is what the look drew before this was a choice.
 const BAR_STYLES = [["solid", "Solid"], ["hair", "Hairline"], ["lit", "Lit tip"], ["ten", "Ten cells"], ["brackets", "Brackets"], ["dots", "Dotted"]];
+// What a bar is coloured with: one colour, or a blend from the accent into the second colour
+// (Josh, 2026-11-20). track stretches the blend over the whole track. Styles under "BLEND".
+const BAR_BLENDS = [["solid", "Solid colour"], ["blend", "Blend"], ["track", "Blend by progress"]];
 const SKINS = [["term", "Terminal", "Monospace, hairlines, a command line on Home."], ["classic", "Classic", "The look before the redesign, exactly as it was."]];
 function applySkin(){
   if(!state.skin){ state.skin = "term"; if(!state.theme || state.theme === "parchment") state.theme = "mortimer"; save(); }
@@ -11426,6 +11457,8 @@ function applySkin(){
   document.body.dataset.tiles = state.tiles === "orderly" ? "orderly" : "mosaic";
   document.body.dataset.backdrop = BACKDROPS.some(b=>b[0] === state.backdrop) ? state.backdrop : "clean";
   document.body.dataset.bars = BAR_STYLES.some(b=>b[0] === state.barStyle) ? state.barStyle : "solid";
+  if(state.barBlend === "blend" || state.barBlend === "track") document.body.dataset.barblend = state.barBlend; else delete document.body.dataset.barblend;
+  if(state.textBlend) document.body.dataset.textblend = "1"; else delete document.body.dataset.textblend;
   let touch = false; try{ touch = matchMedia("(pointer:coarse)").matches || !!phonePreview; }catch(e){}
   document.body.classList.toggle("dock", touch);
   try{ homeHeatPlace(); htLater(); }catch(e){}
@@ -11468,6 +11501,8 @@ function applyTheme(){
   const h2 = acc2Hue(t);
   if(h2 != null){ document.body.dataset.acc2 = "1"; document.body.style.setProperty("--acc2-h", h2); }
   else { delete document.body.dataset.acc2; document.body.style.removeProperty("--acc2-h"); }
+  // a theme whose second colour is its accent has nothing to blend into: the styles give it one
+  try{ const cs = getComputedStyle(document.body), v = n=>(cs.getPropertyValue(n) || "").trim().toLowerCase(); if(v("--acc2") === v("--gold")) document.body.dataset.blendown = "1"; else delete document.body.dataset.blendown; }catch(e){}
   if(typeof applyType === "function") applyType();
   // the painted scene: on for the themes that have one, unless turned off in Look
   const mode = ["focused", "illustrated", "off"].includes(state.themeArt) ? state.themeArt : "focused";
@@ -22607,6 +22642,18 @@ function renderLookSettings(){
     const cur = document.body.dataset.bars || "solid";
     brseg.innerHTML = BAR_STYLES.map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-bar="${id}">${label}</button>`).join("");
     brseg.querySelectorAll("[data-bar]").forEach(b=>b.onclick = ()=>{ state.barStyle = b.dataset.bar; save(); applySkin(); renderLookSettings(); });
+  }
+  const blseg = $("#blendSeg");
+  if(blseg){
+    const cur = document.body.dataset.barblend || "solid";
+    blseg.innerHTML = BAR_BLENDS.map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-blend="${id}">${label}</button>`).join("");
+    blseg.querySelectorAll("[data-blend]").forEach(b=>b.onclick = ()=>{ state.barBlend = b.dataset.blend; save(); applySkin(); renderLookSettings(); });
+  }
+  const tbseg = $("#tblendSeg");
+  if(tbseg){
+    const cur = state.textBlend ? "blend" : "solid";
+    tbseg.innerHTML = [["solid", "Solid colour"], ["blend", "Blend"]].map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-tblend="${id}">${label}</button>`).join("");
+    tbseg.querySelectorAll("[data-tblend]").forEach(b=>b.onclick = ()=>{ state.textBlend = b.dataset.tblend === "blend"; save(); applySkin(); renderLookSettings(); });
   }
   const lrb = $("#layoutResetBtn");
   if(lrb) lrb.onclick = ()=>{
