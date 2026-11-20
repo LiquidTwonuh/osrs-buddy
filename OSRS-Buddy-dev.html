@@ -3071,6 +3071,43 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .mt-tour-acts{display:flex; align-items:center; gap:6px}
   .mt-tour-acts [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){ .mt-tour-spot, .mt-tour-card, .mt-tour{transition:none; animation:none} }
+  /* ============ CRAZY (the -crazy commands) ============
+     Overdrive: every pane's border and glow runs through a set of hues, each pane a beat behind
+     its neighbour so the light travels, and a ring of light circles the window. Three sets:
+     cyber (cyan to violet to magenta), rainbow, and theme (the theme's own two colours). Until the
+     app closes. --cz is a registered colour so it can be animated; --cz-a turns the ring. */
+  @property --cz{syntax:"<color>"; inherits:true; initial-value:#2ff3ff}
+  @property --cz-a{syntax:"<angle>"; inherits:false; initial-value:0deg}
+  @keyframes czCyber{0%,100%{--cz:#2ff3ff} 22%{--cz:#3b8bff} 48%{--cz:#a24dff} 72%{--cz:#ff4de1} 88%{--cz:#7af7ff}}
+  @keyframes czRainbow{0%,100%{--cz:#ff3d3d} 16%{--cz:#ffa63d} 33%{--cz:#f4ff3d} 50%{--cz:#3dff7c} 66%{--cz:#3dc8ff} 83%{--cz:#a93dff}}
+  @keyframes czTheme{0%,100%{--cz:var(--gold)} 35%{--cz:var(--acc2, var(--gold2))} 65%{--cz:color-mix(in oklab, var(--gold) 55%, #fff)} 85%{--cz:var(--acc2, var(--gold-dim))}}
+  @keyframes czTurn{to{--cz-a:360deg}}
+  @keyframes czBar{to{background-position:200% 0}}
+  @keyframes czBeat{0%,100%{opacity:.75} 50%{opacity:1}}
+  body[data-crazy="cyber"]{--cz-name:czCyber; --cz-1:#2ff3ff; --cz-2:#a24dff; --cz-3:#ff4de1}
+  body[data-crazy="rainbow"]{--cz-name:czRainbow; --cz-1:#ff3d3d; --cz-2:#3dff7c; --cz-3:#3dc8ff}
+  body[data-crazy="theme"]{--cz-name:czTheme; --cz-1:var(--gold); --cz-2:var(--acc2, var(--gold2)); --cz-3:color-mix(in oklab, var(--gold) 55%, #fff)}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box){
+    animation:var(--cz-name) 3.4s linear infinite; border-color:var(--cz) !important;
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--cz) 55%, transparent), 0 0 18px color-mix(in srgb, var(--cz) 38%, transparent), inset 0 0 22px color-mix(in srgb, var(--cz) 9%, transparent) !important}
+  /* each pane a beat behind the last: the light moves across the page instead of blinking as one */
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+2){animation-delay:-.85s}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+3){animation-delay:-1.7s}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n){animation-delay:-2.55s}
+  body[data-crazy] .bar i, body[data-crazy] .hs-strip i{background:linear-gradient(90deg, var(--cz-1), var(--cz-2), var(--cz-3), var(--cz-1)) 0 0 / 200% 100% !important; animation:czBar 1.6s linear infinite; box-shadow:0 0 8px color-mix(in srgb, var(--cz-2) 60%, transparent)}
+  body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on{animation:var(--cz-name) 3.4s linear infinite; color:var(--cz) !important; text-shadow:0 0 10px color-mix(in srgb, var(--cz) 70%, transparent)}
+  body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name){animation:var(--cz-name) 3.4s linear infinite; text-shadow:0 0 14px color-mix(in srgb, var(--cz) 55%, transparent)}
+  /* the window's own frame: a ring of light that circles it, and a glow that breathes */
+  #czFrame{position:fixed; inset:0; z-index:9500; pointer-events:none; padding:3px;
+    background:conic-gradient(from var(--cz-a), var(--cz-1), var(--cz-2), var(--cz-3), transparent 38%, transparent 52%, var(--cz-2), var(--cz-1));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation:czTurn 2.8s linear infinite; filter:drop-shadow(0 0 6px var(--cz-2))}
+  #czGlow{position:fixed; inset:0; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
+    box-shadow:inset 0 0 70px color-mix(in srgb, var(--cz) 34%, transparent), inset 0 0 14px color-mix(in srgb, var(--cz) 60%, transparent)}
+  @media (prefers-reduced-motion:reduce){
+    body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box), body[data-crazy] .bar i, body[data-crazy] .hs-strip i, body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on, body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name), #czFrame, #czGlow{animation:none}
+    body[data-crazy]{--cz:var(--cz-1)}
+  }
   /* ideas for priorities */
   .pi-how{margin:6px auto 8px; max-width:640px; text-align:center; font-size:12.5px; line-height:1.5; color:var(--muted)}
   .pi-how b{color:var(--text); font-weight:600}
@@ -17129,6 +17166,31 @@ function arcadeReveal(go){
 termDef(["arcade", "games", "corner"], "arcade", "Opens the Game corner. It stays off the sidebar until this is typed, then sits there lit until the app closes.", "App", ()=>({hint:`<u>enter</u> opens the Game corner`, run:()=>{ const was = arcadeOpen; arcadeReveal(true); termOut(was ? "The Game corner is open already." : "The Game corner is open. It stays in the sidebar until the app closes."); }}), {bare:true});
 termDef(["reset"], "reset layout", "Puts every page's panes, Home's widgets and the console back where they started. Settings, Appearance has the same button.", "App", rest=>/^layout$/i.test(rest.trim()) ? {hint:`<u>enter</u> resets the layout of every page`, run:()=>layoutReset("all")} : "reset takes layout: -reset layout", {soft:true});
 termDef(["panes"], "panes reset", "Puts Home's panes back where they started.", "App", rest=>rest.trim().toLowerCase() === "reset" ? {hint:`<u>enter</u> puts Home's panes back`, run:()=>{ htArrReset(); termOut("Home's panes are back where they started."); }} : "panes takes reset", {soft:true});
+// ============ CRAZY ============
+// -crazy, -crazyrainbow, -crazytheme: the overdrive glow (styles under "CRAZY"). The same command
+// again turns it off, another one switches the colours, -crazy off always stops it. Nothing is
+// saved: it lasts until the app closes, like the Game corner.
+const CRAZY_NAMES = {cyber:"Overdrive", rainbow:"Rainbow overdrive", theme:"Overdrive in the theme's colours"};
+function crazySet(mode){
+  const b = document.body, cur = b.dataset.crazy || "";
+  if(!mode || mode === "off" || mode === cur){
+    delete b.dataset.crazy; ["czFrame", "czGlow"].forEach(id=>{ const e = document.getElementById(id); if(e) e.remove(); });
+    return cur ? "Overdrive is off." : "Overdrive is not on.";
+  }
+  b.dataset.crazy = mode;
+  ["czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
+  return `${CRAZY_NAMES[mode]} is on. The same command again turns it off.`;
+}
+[["crazy", "cyber", "Overdrive: every pane and the window itself glow and run from cyan through violet to magenta."],
+ ["crazyrainbow", "rainbow", "Overdrive in every colour, shifting through the rainbow."],
+ ["crazytheme", "theme", "Overdrive in the colours of the theme you have on."]].forEach(([name, mode, about])=>{
+  termDef([name], name + " [off]", about + " The same command again, or " + name + " off, stops it. It lasts until the app closes.", "App", rest=>{
+    const w = String(rest || "").trim().toLowerCase().replace(/^-/, "");
+    if(w && w !== "off") return name + " takes nothing, or off";
+    const on = document.body.dataset.crazy === mode;
+    return {hint:`<u>enter</u> ${w === "off" || on ? "turns overdrive off" : "turns " + CRAZY_NAMES[mode].toLowerCase() + " on"}`, run:()=>termOut(crazySet(w === "off" ? "off" : mode))};
+  }, {soft:true});
+});
 termDef(["tour"], "tour", "A short walk through the pages and the terminal, and what each is for.", "App", ()=>({hint:`<u>enter</u> starts the tour`, quiet:true, run:()=>tourStart({})}), {bare:true});
 termDef(["boot"], "boot [first]", "Plays the launch screen again. boot first previews a first launch with its tour; your save is not touched.", "App", rest=>{
   const w = String(rest || "").trim().toLowerCase().replace(/^-/, "");
