@@ -7366,7 +7366,7 @@ async function vaultRescue(){
       toast("Your data didn't load, so it was restored from the backup made " + when, true);
       return;
     }catch(e){
-      alert("Mortimeter couldn't read your saved data, and the backup from " + when + " wouldn't open either. Nothing has been written over: your backups are in Documents\OSRS Buddy\backups.");
+      alert("Mortimeter couldn't read your saved data, and the backup from " + when + " wouldn't open either. Nothing has been written over: your backups are in Documents, in the Mortimeter folder, under backups.");
     }
   } else if(vaultOn() && (loadTrouble === "unreadable" || Object.keys(profStore().stash || {}).length)){
     // "missing" with no backups and no other characters is a first run, not a loss
@@ -14402,7 +14402,7 @@ async function checkForUpdate(force){
     const r = await fetch(`https://api.github.com/repos/${GH_REPO}/releases/latest`, {headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok) return cached;
     const j = await r.json();
-    const asset = (j.assets||[]).find(a=>/(Mortimeter|OSRS-Buddy)[^/]*setup\.exe$/i.test(a.name));
+    const asset = (j.assets||[]).find(a=>/Mortimeter[^/]*setup\.exe$/i.test(a.name));
     const info = { ts:Date.now(), tag:j.tag_name||"", title:j.name||"", page:j.html_url||"",
                    dl: asset ? asset.browser_download_url : (j.html_url||"") };
     state.updCheck = info; save();
@@ -14952,7 +14952,7 @@ async function syncOfferPage(){
   try{
     const r = await fetch(location.href.split("#")[0], {cache: "no-store"});
     const html = await r.text();
-    if(html && html.length > 50000 && (html.indexOf("Mortimeter") !== -1 || html.indexOf("OSRS Buddy") !== -1)){
+    if(html && html.length > 50000 && html.indexOf("Mortimeter") !== -1){
       await ceInvoke("sync_page", {text: html});
     }
   }catch(e){ /* without this the phone simply has no update to take */ }
@@ -15063,7 +15063,7 @@ function pageWorkerStart(){
 }
 function pageCheck(html){
   const ver = (/const APP_VERSION = "(\d[^"]*)"/.exec(html) || [])[1];
-  if(!html || html.length < 50000 || !ver || (html.indexOf("Mortimeter") === -1 && html.indexOf("OSRS Buddy") === -1)) throw new Error("That didn't look like Mortimeter");
+  if(!html || html.length < 50000 || !ver || html.indexOf("Mortimeter") === -1) throw new Error("That didn't look like Mortimeter");
   return ver;
 }
 // Take the PC's page. Checked, stored, and used from the next load.
@@ -18934,7 +18934,7 @@ function renderFlip(){
 // ============ THE LOADING SCREEN ============
 // Every launch opens on Mortimer and one of Josh's lines while the slow things get warm: the
 // quest log, and every quest's steps, so the Steps tab never asks for a click. A click skips it.
-// Krystal Klear keeps her own greeting; when hers is on the page this one steps aside.
+// An edition with a greeting of its own keeps it; when that is on the page this one steps aside.
 const BOOT_QUIPS = [
   "Don't XP waste. Anything other than RuneScape is XP waste.",
   "XP waste has been linked to hair loss, divorce and a lower total level.",
@@ -19051,7 +19051,7 @@ async function bootPlay(opts){
   setTimeout(finish, Math.max(0, 1600 - (Date.now() - t0)));
 }
 // The launch waits for the rescue to finish (a moment on the desktop, nothing elsewhere) so a save
-// brought back from a file is never taken for a first run. Krystal Klear has her own first launch.
+// brought back from a file is never taken for a first run. An edition with a first launch of its own keeps that.
 setTimeout(async ()=>{
   try{ await Promise.race([Promise.resolve(rescueDone), new Promise(r=>setTimeout(r, 2500))]); }catch(e){}
   bootFirstRun = !$("#kkHello") && !$("#kkIntro") && freshInstall();
@@ -24029,7 +24029,7 @@ const PATCH_NOTES = [
     "Diaries lists every task in all twelve regions from the OSRS Wiki, with skill and quest requirements checked against your character, and ticks off the tasks you've done from the Character Export plugin. Open a diary's journal in game to load its tasks.",
     "Combat achievements lists every task from the OSRS Wiki by tier and boss, with points, type filters, search and an option to hide what you've done, and marks the tasks you've completed.",
     "The quest planner is now Map, with its own tabs. The Planner works exactly as it did, Folders shows your board and your own named lists together, with quests dragged between them, and a 📁 button on every quest in the planner files one straight into a folder, and the Optimal guide follows the wiki's quest order, ticking off quests, levels and diaries from your own data. There's an ironman order too.",
-    "XP lands on the day you earned it. The hiscores only update when you log out, so a session running past midnight, or a day you never logged out, used to count on the next day. With RuneLite connected in the desktop app, OSRS Buddy now reads your XP as it changes and splits it at midnight. WiseOldMan still covers mobile, boss kills and clues.",
+    "XP lands on the day you earned it. The hiscores only update when you log out, so a session running past midnight, or a day you never logged out, used to count on the next day. With RuneLite connected in the desktop app, the app now reads your XP as it changes and splits it at midnight. WiseOldMan still covers mobile, boss kills and clues.",
     "Auto-refresh asks WiseOldMan every 15 minutes instead of every 5, and not at all while RuneLite shows you playing on this PC. Each ask saves a snapshot on WiseOldMan, so the old pace filled your history with hundreds of identical ones a day.",
     "Importing a backup now brings everything across: your WiseOldMan day history, achievement edits, RuneLite data, quest board and settings. Before, it only carried goals, the journal and quest ticks, so a backup opened on a new computer lost most of its history.",
     "A quick refresh could replace a full day of XP with just its last few hours. Each day now keeps its fuller record.",
@@ -24177,7 +24177,7 @@ const PATCH_NOTES = [
     "Log entries can be edited from the heatmap: click a day, then the edit button on the entry.",
   ]},
   {v:"0.6", date:"July 26, 2026", title:"Windows app", notes:[
-    "OSRS Buddy is now installable as a Windows application, with a Start Menu entry and desktop shortcut.",
+    "Now installable as a Windows application, with a Start Menu entry and desktop shortcut.",
     "Revised the activity colours. Minigames merged into Skilling; Questing is blue, Social is purple, Clues are pink. Existing entries were migrated automatically.",
     "Added milestone days. Marking a log entry as a milestone highlights that day on the heatmap.",
     "Priorities can be tracked by journal tag, so logging an entry with that tag marks the priority as worked on.",

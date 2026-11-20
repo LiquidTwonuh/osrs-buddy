@@ -31,3 +31,30 @@ handoff/terminal-*/
 
 # phone and desktop builds made in a session, sent to Josh directly; releases go on GitHub Releases
 output/
+
+# Working files: notes for and from AI sessions, the plan, handoffs. They stay on the author's
+# machine and are not part of the published project.
+/BOARD.md
+/CLAUDE.md
+/HANDOFF.md
+/.claude/
+/handoff/
+/ai-notes/
+/video_review/
+/tools/ai-notes-bundle.js
+
+# Mockups and the Board are Beta-only pages, read from disk; never published
+/design/mockups/
+/data/mockups/
+/tools/sync-mockups.js
+/tools/mock-*.py
+
+# the theme package for ChatGPT and its builder
+/design/theme-kit/
+/tools/theme-kit.py
+
+# retired: the Terminal look's old build inputs (the page is the source of truth now)
+/design/skin/
+
+# icons from before the rename, used only by local shortcuts
+/assets/
