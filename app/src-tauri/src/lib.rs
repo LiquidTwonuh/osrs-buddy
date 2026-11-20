@@ -259,7 +259,9 @@ pub fn run() {
           let marker = follow_marker(&app.handle().clone())?;
           tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
             .title(title)
-            .inner_size(1180.0, 860.0)
+            .inner_size(1791.0, 1291.0)
+            .center()
+            .prevent_overflow()
             .min_inner_size(420.0, 560.0)
             .resizable(true)
             .on_web_resource_request(move |req, resp| follow_serve(&marker, &req, resp))

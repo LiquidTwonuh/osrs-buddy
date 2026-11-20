@@ -14,8 +14,10 @@
     "windows": [
       {
         "title": "Mortimeter",
-        "width": 1180,
-        "height": 860,
+        "width": 1791,
+        "height": 1291,
+        "center": true,
+        "preventOverflow": true,
         "minWidth": 420,
         "minHeight": 560,
         "resizable": true,
