@@ -5561,6 +5561,20 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   @supports (color:oklch(from red l c h)){
     body[data-skin="term"][data-blendown]{--bl-b:oklch(from var(--gold) l c calc(h + 58))}
   }
+  /* the two ends chosen in Settings, Appearance (hues; the lightness and strength are fixed so any
+     pair reads on the dark grounds) */
+  body[data-skin="term"][data-blend-a]{--bl-a:oklch(.78 .15 var(--bl-ah))}
+  body[data-skin="term"][data-blend-b]{--bl-b:oklch(.78 .15 var(--bl-bh))}
+  .bl-pick{display:grid; gap:9px; justify-items:start; width:100%}
+  #settingsModal .set-row .bl-pick .acc2-row{width:min(440px, 100%)}
+  .bl-pick .bl-l{min-width:3.4em}
+  .bl-pick input[type=range]{background:linear-gradient(90deg, oklch(.78 .15 0), oklch(.78 .15 60), oklch(.78 .15 120), oklch(.78 .15 180), oklch(.78 .15 240), oklch(.78 .15 300), oklch(.78 .15 360))}
+  .bl-pick .bl-a .acc2-sw{background:var(--bl-a); box-shadow:0 0 0 3px color-mix(in srgb, var(--bl-a) 25%, transparent)}
+  .bl-pick .bl-b .acc2-sw{background:var(--bl-b); box-shadow:0 0 0 3px color-mix(in srgb, var(--bl-b) 25%, transparent)}
+  .bl-pick .bl-a input[type=range]::-webkit-slider-thumb{background:var(--bl-a)} .bl-pick .bl-b input[type=range]::-webkit-slider-thumb{background:var(--bl-b)}
+  .bl-pick .bl-a input[type=range]::-moz-range-thumb{background:var(--bl-a)} .bl-pick .bl-b input[type=range]::-moz-range-thumb{background:var(--bl-b)}
+  .bl-foot{display:flex; align-items:center; gap:12px; width:min(440px, 100%)}
+  .bl-prev{flex:1 1 auto; height:10px; background:var(--blend)}
   body[data-skin="term"][data-barblend] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) !important; --bc:var(--bl-b)}
   body[data-skin="term"][data-barblend="track"] .bar{container-type:inline-size}
   body[data-skin="term"][data-barblend="track"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--bl-a), var(--bl-b))}
@@ -6190,8 +6204,14 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row col"><div class="lbl"><b>Console</b><small>Where the console sits. The shortcut shows and hides it from <span class="set-nw">anywhere. <button type="button" class="set-tip" aria-label="More about this" data-tip="At the side is a column to the right of every page, when the window has room. Floating is a window you can move and resize. Hidden closes it. Drag the console's header to pull it off the side.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="conSeg"></div><button class="ghost small" id="conKeyBtn" title="Press this, then the keys you want"></button></div></div>
             <div class="set-row"><div class="lbl"><b>Bakery layout</b><small>Board puts the best three side by side. Listing is one <span class="set-nw">table. <button type="button" class="set-tip" aria-label="More about this" data-tip="This is Coffer's front page. The same switch is on the page itself.">?</button></span></small></div><div class="seg" id="bkSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Progress bars</b><small>How a bar is drawn wherever one appears.</small></div><div class="seg" id="barSeg"></div></div>
-            <div class="set-row col"><div class="lbl"><b>Bar colour</b><small>One colour, or a blend from the theme's colour into its second <span class="set-nw">colour. <button type="button" class="set-tip" aria-label="More about this" data-tip="Blend puts the whole blend on every bar. By progress stretches it over the whole track, so a bar shows as much of it as it has filled. Bars that are full or ready stay green. Settings, Theme sets the second colour.">?</button></span></small></div><div class="seg" id="blendSeg"></div></div>
+            <div class="set-row col"><div class="lbl"><b>Bar colour</b><small>One colour, or a blend from one colour into <span class="set-nw">another. <button type="button" class="set-tip" aria-label="More about this" data-tip="Blend puts the whole blend on every bar. By progress stretches it over the whole track, so a bar shows as much of it as it has filled. Bars that are full or ready stay green. Blend colours, below, picks the two colours.">?</button></span></small></div><div class="seg" id="blendSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Figure colour</b><small>The same blend on levels, experience and gold figures.</small></div><div class="seg" id="tblendSeg"></div></div>
+            <div class="set-row col hidden" id="blendRow"><div class="lbl"><b>Blend colours</b><small>The colour the blend starts with, and the colour it ends on. The same pair on every theme.</small></div>
+              <div class="bl-pick">
+                <div class="acc2-row bl-a"><small class="bl-l">From</small><i class="acc2-sw"></i><input type="range" id="blendA" min="0" max="359" step="1" aria-label="Hue the blend starts with"><small id="blendAVal"></small></div>
+                <div class="acc2-row bl-b"><small class="bl-l">To</small><i class="acc2-sw"></i><input type="range" id="blendB" min="0" max="359" step="1" aria-label="Hue the blend ends on"><small id="blendBVal"></small></div>
+                <div class="bl-foot"><span class="bl-prev" aria-hidden="true"></span><button class="ghost small hidden" id="blendReset">Theme's own</button></div>
+              </div></div>
             <div class="set-row col"><div class="lbl"><b>Backdrop</b><small>What sits behind the panes. Clean is a soft glow with no <span class="set-nw">pattern. <button type="button" class="set-tip" aria-label="More about this" data-tip="Dots, Grid, Lines and Weave are faint patterns. Flat is the theme's plain colour.">?</button></span></small></div><div class="seg" id="bdSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Wide window</b><small>On a wide monitor the room beside a page fills with extra <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="The most useful come first, so more room only ever adds less essential ones. A pane's x hides it.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="wfSeg"></div><button class="ghost small hidden" id="wfShowAll" title="Bring back the panes you hid"></button></div></div>
             <div class="set-row"><div class="lbl"><b>Page layouts</b><small>Edit, on the line at the top of a page, moves and hides its <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="This puts every page back to how it started, with nothing hidden, and the console back at the side.">?</button></span></small></div><button class="ghost small" id="layoutResetBtn">Reset every page's layout</button></div>
@@ -7565,7 +7585,7 @@ async function backupDaily(){
 // rest of the code never knows profiles exist); inactive ones are stashed under PROF_KEY.
 // Switching = stash current, restore (or create) the other. Nothing is ever merged.
 const PROF_KEY = "osrs_todo_profiles_v1";
-const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","bootHold","tourDone"];
+const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","blendHues","bootHold","tourDone"];
 function profStore(){ try{ return JSON.parse(localStorage.getItem(PROF_KEY)) || {stash:{}}; }catch(e){ return {stash:{}}; } }
 function profSaveStore(p){ localStorage.setItem(PROF_KEY, JSON.stringify(p)); }
 function profName(){ return (state.playerMeta && state.playerMeta.displayName) || state.username || ""; }
@@ -11512,6 +11532,31 @@ function setSkin(id){
 const TERM_ART_THEMES = new Set(["mortimer", "parchment", "crystal", "air", "water", "earth", "fire", "mind", "nature", "law", "chaos", "death", "blood", "cosmic", "astral", "lava"]);
 // The second colour's hue a theme was given in Settings, Theme, or null for the theme's own pair.
 function acc2Hue(t){ const v = state.acc2 && state.acc2[t]; return typeof v === "number" && isFinite(v) ? Math.round(v) : null; }
+// The blend's two ends, when they were chosen in Settings, Appearance: hues, the same for every
+// theme. An end that was not chosen stays the theme's: the accent, and the second colour.
+function blendHue(k){ const v = state.blendHues && state.blendHues[k]; return typeof v === "number" && isFinite(v) ? Math.round(v) : null; }
+function blendApply(){
+  const b = document.body;
+  [["a", "blendA"], ["b", "blendB"]].forEach(([k, d])=>{
+    const h = blendHue(k);
+    if(h != null){ b.dataset[d] = "1"; b.style.setProperty("--bl-" + k + "h", h); }
+    else { delete b.dataset[d]; b.style.removeProperty("--bl-" + k + "h"); }
+  });
+}
+// The oklch hue of whatever colour a custom property holds, so a slider can rest on it.
+function cssHue(name){
+  try{
+    const t = document.createElement("i"); t.style.cssText = "position:absolute;visibility:hidden;color:var(" + name + ")"; document.body.appendChild(t);
+    const c = getComputedStyle(t).color; t.remove();
+    let m = /oklch\(\s*[\d.]+%?\s+[\d.]+\s+([\d.]+)/.exec(c); if(m) return Math.round(+m[1]) % 360;
+    let r, g, bl; m = /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(c);
+    if(m){ r = +m[1]; g = +m[2]; bl = +m[3]; } else { m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c); if(!m) return 60; r = m[1] / 255; g = m[2] / 255; bl = m[3] / 255; }
+    const lin = x=>x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); r = lin(r); g = lin(g); bl = lin(bl);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl), mm = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl), ss = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+    const a = 1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * ss, bb = 0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * ss;
+    return Math.round(((Math.atan2(bb, a) * 180 / Math.PI) + 360) % 360);
+  }catch(e){ return 60; }
+}
 // The oklch hue of the theme's own second colour, so the slider rests where the pair is.
 function acc2ThemeHue(){
   const hex = (getComputedStyle(document.body).getPropertyValue("--acc2") || "").trim();
@@ -11534,6 +11579,7 @@ function applyTheme(){
   else { delete document.body.dataset.acc2; document.body.style.removeProperty("--acc2-h"); }
   // a theme whose second colour is its accent has nothing to blend into: the styles give it one
   try{ const cs = getComputedStyle(document.body), v = n=>(cs.getPropertyValue(n) || "").trim().toLowerCase(); if(v("--acc2") === v("--gold")) document.body.dataset.blendown = "1"; else delete document.body.dataset.blendown; }catch(e){}
+  blendApply();
   if(typeof applyType === "function") applyType();
   // the painted scene: on for the themes that have one, unless turned off in Look
   const mode = ["focused", "illustrated", "off"].includes(state.themeArt) ? state.themeArt : "focused";
@@ -22687,6 +22733,21 @@ function renderLookSettings(){
     const cur = state.textBlend ? "blend" : "solid";
     tbseg.innerHTML = [["solid", "Solid colour"], ["blend", "Blend"]].map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-tblend="${id}">${label}</button>`).join("");
     tbseg.querySelectorAll("[data-tblend]").forEach(b=>b.onclick = ()=>{ state.textBlend = b.dataset.tblend === "blend"; save(); applySkin(); renderLookSettings(); });
+  }
+  // the blend's two colours: shown while a blend is on; a slider rests on the theme's colour until moved
+  const blrow = $("#blendRow");
+  if(blrow){
+    blrow.classList.toggle("hidden", !(document.body.dataset.barblend || state.textBlend));
+    const any = blendHue("a") != null || blendHue("b") != null, rs = $("#blendReset");
+    [["a", "blendA", "--bl-a"], ["b", "blendB", "--bl-b"]].forEach(([k, id, v])=>{
+      const sl = $("#" + id), val = $("#" + id + "Val"); if(!sl) return;
+      const own = blendHue(k);
+      sl.value = own != null ? own : cssHue(v);
+      if(val) val.textContent = own != null ? own + "\u00b0" : "";
+      sl.oninput = ()=>{ state.blendHues = Object.assign({}, state.blendHues, {[k]: +sl.value}); blendApply(); if(val) val.textContent = sl.value + "\u00b0"; if(rs) rs.classList.remove("hidden"); };
+      sl.onchange = ()=>save();
+    });
+    if(rs){ rs.classList.toggle("hidden", !any); rs.onclick = ()=>{ delete state.blendHues; save(); blendApply(); renderLookSettings(); }; }
   }
   const lrb = $("#layoutResetBtn");
   if(lrb) lrb.onclick = ()=>{
