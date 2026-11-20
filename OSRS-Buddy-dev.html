@@ -5574,65 +5574,71 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   body[data-skin="term"] .bq-heart::before{color:var(--acc2)}
   /* Settings, Theme: the hue slider */
   .acc2-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
-  /* ============ BLEND ============
-     Bars, and the figures, can run from the accent into the second colour instead of being one
-     colour (Settings, Appearance: body[data-barblend="blend|track"], body[data-textblend]).
-     --bl-a and --bl-b are the two ends. A theme whose second colour is its accent (no pair of its
-     own, body[data-blendown]) gets the accent turned along the wheel for the far end, so there is
-     always something to blend into; the slider in Settings, Theme sets it for any theme.
-     blend: each fill carries the whole blend. track: the blend is as wide as the track, so a bar
-     shows as much of it as it has filled (the track is a container; 100cqw is its width).
-     Bars that stand apart (full, ready, a skill near its level) blend in their own pair. */
-  /* Two families of bars. The first is every ordinary bar: --bar1 when it is one colour (the text
-     colour until it is given its own), --blend when it blends. The second is the bars that mean
-     something by standing apart (full, ready, a skill close to its level, Most trained): --bar2,
-     green until it is given its own, and --blend2. Settings, Theme sets all four ends per theme. */
-  body[data-skin="term"]{--bl-a:var(--gold); --bl-b:var(--acc2); --blend:linear-gradient(90deg, var(--bl-a), var(--bl-b));
-    --bar1:var(--acc2); --bar2:var(--k-g); --b2-a:var(--k-g); --b2-b:var(--k-g); --blend2:linear-gradient(90deg, var(--b2-a), var(--b2-b))}
+  label.acc2-sw{position:relative; overflow:hidden; cursor:pointer}
+  label.acc2-sw input[type=color]{position:absolute; inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px); padding:0; border:0; opacity:0; cursor:pointer}
+  label.acc2-sw:hover, label.acc2-sw:focus-within{outline:2px solid var(--text); outline-offset:2px}
+  /* ============ BARS' COLOURS AND :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > iS, THE TEXT COLOUR, OUTLINES ============
+     All of it is chosen in Settings, Theme, per theme. A colour in the save is a hue (drawn at a
+     fixed lightness and strength) or a picked colour; the script writes it to a property and
+     these rules take it from there.
+     Two families of bars. The first is every ordinary bar: --bar1 (the text colour until it is
+     given its own). The second is the bars that stand apart (full, ready, a skill close to its
+     level, Most trained): --bar2, green until it is given its own. --bl-a/--bl-b and
+     --b2-a/--b2-b are each family's two colours for the fills that use two.
+     body[data-barblend] is the fill, drawn through --fill1/--fill2 (--tip1/--tip2 is the colour at
+     the end, for the bar styles that light their tip):
+       blend   one colour into the other, on every bar        mirror  out to the second and back
+       track   the same, spread over the whole track          shade   one colour, dark to bright
+       fade    one colour, fading in from nothing             (none)  one colour
+     track makes the bar a container; 100cqw is the track's width. */
+  body[data-skin="term"]{--bl-a:var(--gold); --bl-b:var(--acc2); --bar1:var(--acc2); --bar2:var(--k-g); --b2-a:var(--k-g); --b2-b:var(--k-g); --fill1:var(--bar1); --fill2:var(--bar2); --tip1:var(--bar1); --tip2:var(--bar2)}
   @supports (color:oklch(from red l c h)){
     body[data-skin="term"][data-blendown]{--bl-b:oklch(from var(--gold) l c calc(h + 58))}
     body[data-skin="term"]{--b2-b:oklch(from var(--k-g) l c calc(h + 58))}
   }
-  /* the two ends chosen in Settings, Appearance (hues; the lightness and strength are fixed so any
-     pair reads on the dark grounds) */
-  body[data-skin="term"][data-blend-a]{--bl-a:oklch(.78 .15 var(--bl-ah)); --bar1:var(--bl-a)}
-  body[data-skin="term"][data-blend-b]{--bl-b:oklch(.78 .15 var(--bl-bh))}
-  body[data-skin="term"][data-bar2-a]{--b2-a:oklch(.78 .15 var(--b2-ah)); --bar2:var(--b2-a)}
-  body[data-skin="term"][data-bar2-b]{--b2-b:oklch(.78 .15 var(--b2-bh))}
+  body[data-skin="term"][data-blend-a]{--bl-a:var(--c-a1); --bar1:var(--c-a1)}
+  body[data-skin="term"][data-blend-b]{--bl-b:var(--c-a2)}
+  body[data-skin="term"][data-bar2-a]{--b2-a:var(--c-b1); --bar2:var(--c-b1)}
+  body[data-skin="term"][data-bar2-b]{--b2-b:var(--c-b2)}
+  body[data-skin="term"]:is([data-barblend="blend"], [data-barblend="track"]){--fill1:linear-gradient(90deg, var(--bl-a), var(--bl-b)); --fill2:linear-gradient(90deg, var(--b2-a), var(--b2-b)); --tip1:var(--bl-b); --tip2:var(--b2-b)}
+  body[data-skin="term"][data-barblend="mirror"]{--fill1:linear-gradient(90deg, var(--bl-a), var(--bl-b) 50%, var(--bl-a)); --fill2:linear-gradient(90deg, var(--b2-a), var(--b2-b) 50%, var(--b2-a)); --tip1:var(--bl-a); --tip2:var(--b2-a)}
+  body[data-skin="term"][data-barblend="shade"]{--fill1:linear-gradient(90deg, color-mix(in oklab, var(--bar1) 36%, #000), var(--bar1) 62%, color-mix(in oklab, var(--bar1) 70%, #fff)); --fill2:linear-gradient(90deg, color-mix(in oklab, var(--bar2) 36%, #000), var(--bar2) 62%, color-mix(in oklab, var(--bar2) 70%, #fff));
+    --tip1:color-mix(in oklab, var(--bar1) 70%, #fff); --tip2:color-mix(in oklab, var(--bar2) 70%, #fff)}
+  body[data-skin="term"][data-barblend="fade"]{--fill1:linear-gradient(90deg, color-mix(in srgb, var(--bar1) 5%, transparent), var(--bar1)); --fill2:linear-gradient(90deg, color-mix(in srgb, var(--bar2) 5%, transparent), var(--bar2))}
+  body[data-skin="term"][data-barblend] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--fill1) !important; --bc:var(--tip1)}
+  body[data-skin="term"][data-barblend] :is(.bar:is(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--fill2) !important; --bc:var(--tip2)}
+  body[data-skin="term"][data-barblend="track"] .bar{container-type:inline-size}
+  body[data-skin="term"][data-barblend="track"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--fill1) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--bl-a), var(--bl-b))}
+  body[data-skin="term"][data-barblend="track"] :is(.bar:is(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--fill2) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--b2-a), var(--b2-b))}
+  /* brackets draws its fill as cells: the fill goes under the same cells */
+  body[data-skin="term"][data-barblend][data-bars="brackets"] .bar > i{-webkit-mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px)}
+  /* the small bar a log line can carry, and Coffer's */
+  body[data-skin="term"][data-barblend] .ht-log .o .bar{background:var(--fill1) 0 0 / var(--p) 100% no-repeat, var(--line)}
+  body[data-skin="term"][data-barblend="track"] .ht-log .o .bar{background:linear-gradient(var(--line), var(--line)) 100% 0 / calc(100% - var(--p)) 100% no-repeat, var(--fill1)}
+  body[data-skin="term"][data-barblend] .cf-lrow:not(.short) .cf-lbar{background:var(--fill1) !important}
+  /* figures: levels, experience, gold. The colour is cut out of the bars' two colours. */
+  body[data-skin="term"][data-textblend] :is(.skx-r .v:not(.g, .o), .skx-kv b, .ht-sk .lv, .bq-gp, .cf-hpay, .bq-tg, .bq-ls td.gp, .tf-row > b){
+    background:linear-gradient(100deg, var(--bl-a), var(--bl-b)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
+  /* the text colour as a picked colour (as a hue it is set where the second colour is) */
+  body[data-skin="term"][data-acc2="c"]{--acc2:var(--acc2-c); --acc2-dim:color-mix(in oklab, var(--acc2-c) 68%, #000)}
+  /* outlines, tinted: the lines round panes and between rows */
+  body[data-skin="term"][data-outline][data-theme]{--line:color-mix(in srgb, var(--ol-c) 32%, transparent); --hair:color-mix(in srgb, var(--ol-c) 20%, transparent); --border:color-mix(in srgb, var(--ol-c) 50%, transparent)}
+
+  /* the pickers in Settings, Theme. A swatch is a label over a colour input, so a click opens the
+     colour picker; --sw is the colour a row shows. */
   .bl-pick{display:grid; gap:9px; justify-items:start; width:100%}
   #settingsModal .set-row .bl-pick .acc2-row{width:min(440px, 100%)}
   .bl-pick .bl-l{min-width:3.4em}
   .bl-pick input[type=range]{background:linear-gradient(90deg, oklch(.78 .15 0), oklch(.78 .15 60), oklch(.78 .15 120), oklch(.78 .15 180), oklch(.78 .15 240), oklch(.78 .15 300), oklch(.78 .15 360))}
-  .bl-pick .bl-a .acc2-sw{background:var(--bl-a); box-shadow:0 0 0 3px color-mix(in srgb, var(--bl-a) 25%, transparent)}
-  .bl-pick .bl-b .acc2-sw{background:var(--bl-b); box-shadow:0 0 0 3px color-mix(in srgb, var(--bl-b) 25%, transparent)}
-  .bl-pick .bl-a input[type=range]::-webkit-slider-thumb{background:var(--bl-a)} .bl-pick .bl-b input[type=range]::-webkit-slider-thumb{background:var(--bl-b)}
-  .bl-pick .bl-a input[type=range]::-moz-range-thumb{background:var(--bl-a)} .bl-pick .bl-b input[type=range]::-moz-range-thumb{background:var(--bl-b)}
-  .bl-pick .bl-c .acc2-sw{background:var(--b2-a); box-shadow:0 0 0 3px color-mix(in srgb, var(--b2-a) 25%, transparent)}
-  .bl-pick .bl-d .acc2-sw{background:var(--b2-b); box-shadow:0 0 0 3px color-mix(in srgb, var(--b2-b) 25%, transparent)}
-  .bl-pick .bl-c input[type=range]::-webkit-slider-thumb{background:var(--b2-a)} .bl-pick .bl-d input[type=range]::-webkit-slider-thumb{background:var(--b2-b)}
-  .bl-pick .bl-c input[type=range]::-moz-range-thumb{background:var(--b2-a)} .bl-pick .bl-d input[type=range]::-moz-range-thumb{background:var(--b2-b)}
-  .bl-pick .bl-a.solid .acc2-sw{background:var(--bar1); box-shadow:0 0 0 3px color-mix(in srgb, var(--bar1) 25%, transparent)} .bl-pick .bl-a.solid input[type=range]::-webkit-slider-thumb{background:var(--bar1)}
-  .bl-pick .bl-c.solid .acc2-sw{background:var(--bar2); box-shadow:0 0 0 3px color-mix(in srgb, var(--bar2) 25%, transparent)} .bl-pick .bl-c.solid input[type=range]::-webkit-slider-thumb{background:var(--bar2)}
+  .bl-a{--sw:var(--bl-a)} .bl-a.solid{--sw:var(--bar1)} .bl-b{--sw:var(--bl-b)} .bl-c{--sw:var(--b2-a)} .bl-c.solid{--sw:var(--bar2)} .bl-d{--sw:var(--b2-b)} .ol-row{--sw:var(--border)}
+  :is(.bl-pick, .ol-row) .acc2-sw, .ol-row.acc2-row .acc2-sw{background:var(--sw); box-shadow:0 0 0 3px color-mix(in srgb, var(--sw) 25%, transparent)}
+  :is(.bl-pick .acc2-row, .ol-row) input[type=range]::-webkit-slider-thumb{background:var(--sw)}
+  :is(.bl-pick .acc2-row, .ol-row) input[type=range]::-moz-range-thumb{background:var(--sw)}
   .bl-foot{display:flex; align-items:center; gap:12px; width:min(440px, 100%)}
-  .bl-prev{flex:1 1 auto; height:10px; background:var(--blend)} .bl-prev.solid{background:var(--bar1)}
-  .bl-prev2{background:var(--blend2)} .bl-prev2.solid{background:var(--bar2)}
+  .bl-prev{flex:1 1 auto; height:10px; background:var(--fill1, var(--gold))} .bl-prev2{background:var(--fill2, var(--gold))}
   #settingsModal .acc2-row button{flex:none; white-space:nowrap}
-  body[data-skin="term"][data-barblend] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) !important; --bc:var(--bl-b)}
-  body[data-skin="term"][data-barblend] :is(.bar:is(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend2) !important; --bc:var(--b2-b)}
-  body[data-skin="term"][data-barblend="track"] :is(.bar:is(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend2) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--b2-a), var(--b2-b))}
-  body[data-skin="term"][data-barblend][data-bars="brackets"] :is(.bar:is(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{-webkit-mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px)}
-  body[data-skin="term"][data-barblend="track"] .bar{container-type:inline-size}
-  body[data-skin="term"][data-barblend="track"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{background:var(--blend) 0 0 / 100cqw 100% no-repeat !important; --bc:color-mix(in oklab, var(--bl-a), var(--bl-b))}
-  /* brackets draws its fill as cells: the blend goes under the same cells */
-  body[data-skin="term"][data-barblend][data-bars="brackets"] :is(.bar:not(.full, .ready, .ht-sk.near *, .ht-more .blk:not(.wk) *)) > i{-webkit-mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px)}
-  /* the small bar a log line can carry, and Coffer's */
-  body[data-skin="term"][data-barblend] .ht-log .o .bar{background:var(--blend) 0 0 / var(--p) 100% no-repeat, var(--line)}
-  body[data-skin="term"][data-barblend="track"] .ht-log .o .bar{background:linear-gradient(var(--line), var(--line)) 100% 0 / calc(100% - var(--p)) 100% no-repeat, var(--blend)}
-  body[data-skin="term"][data-barblend] .cf-lrow:not(.short) .cf-lbar{background:var(--blend) !important}
-  /* figures: levels, experience, gold. The colour is cut out of the blend. */
-  body[data-skin="term"][data-textblend] :is(.skx-r .v:not(.g, .o), .skx-kv b, .ht-sk .lv, .bq-gp, .cf-hpay, .bq-tg, .bq-ls td.gp, .tf-row > b){
-    background:linear-gradient(100deg, var(--bl-a), var(--bl-b)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
-
+  #settingsModal .acc2-row small[id$="Val"]{min-width:4.6em}
+  #colDefault{border-color:var(--gold-dim); color:var(--gold)}
   .acc2-sw{flex:none; width:24px; height:24px; border-radius:50%; background:var(--acc2, var(--gold)); border:1px solid var(--line); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc2, var(--gold)) 25%, transparent)}
   .acc2-row input[type=range]{flex:1 1 200px; width:auto; height:10px; margin:0; border-radius:5px; appearance:none; -webkit-appearance:none; outline:0; cursor:pointer;
     background:linear-gradient(90deg, oklch(.8 .11 0), oklch(.8 .11 60), oklch(.8 .11 120), oklch(.8 .11 180), oklch(.8 .11 240), oklch(.8 .11 300), oklch(.8 .11 360))}
@@ -6257,22 +6263,26 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         <section class="set-pane hidden" data-setpane="theme">
           <div class="set-group">
             <div class="set-row col"><div class="lbl"><b>Theme</b><small>Each circle is a theme. Runes carry their own colours.</small></div><div class="su-themes set-themes" id="themePick"></div></div>
-            <div class="set-row term-only"><div class="lbl"><b>Text colour</b><small>Figures, the prompt and the small labels take <span class="set-nw">it. <button type="button" class="set-tip" aria-label="More about this" data-tip="Slide to choose its hue for this theme. Theme's own puts it back. Bars take it too, until they are given a colour of their own below.">?</button></span></small></div><div class="acc2-row"><i class="acc2-sw" id="acc2Sw"></i><input type="range" id="acc2Hue" min="0" max="359" step="1" aria-label="Hue of the text colour"><small id="acc2Val"></small><button class="ghost small" id="acc2Reset">Theme's own</button></div></div>
-            <div class="set-row term-only"><div class="lbl"><b>Figures</b><small>Levels, experience and gold: one colour, or a blend of the bars' two colours.</small></div><div class="seg" id="tblendSeg"></div></div>
-            <div class="set-row col term-only"><div class="lbl"><b>Bars</b><small>One colour, or a blend from one colour into <span class="set-nw">another. <button type="button" class="set-tip" aria-label="More about this" data-tip="Blend puts the whole blend on every bar. By progress stretches it over the whole track, so a bar shows as much of it as it has filled. The colours are kept for this theme.">?</button></span></small></div>
+            <div class="set-row"><div class="lbl"><b>Scene art</b><small>The picture a theme <span class="set-nw">carries. <button type="button" class="set-tip" aria-label="More about this" data-tip="Focused shows a little of it, Illustrated shows more, Off shows none.">?</button></span></small></div><div class="seg" id="artSeg"></div></div>
+          </div>
+          <div class="set-group term-only">
+            <div class="set-row"><div class="lbl"><b>Colours</b><small>Everything below is kept for this theme. Default puts all of it back the way the theme came.</small></div><button class="ghost small" id="colDefault">Default colours</button></div>
+            <div class="set-row"><div class="lbl"><b>Text colour</b><small>Figures, the prompt and the small labels take <span class="set-nw">it. <button type="button" class="set-tip" aria-label="More about this" data-tip="Slide for a hue, or click the square for any colour. Bars take it too, until they are given a colour of their own below.">?</button></span></small></div><div class="acc2-row tx-row"><label class="acc2-sw" title="Pick any colour"><input type="color" id="acc2HuePick" aria-label="Pick any colour: the text colour"></label><input type="range" id="acc2Hue" min="0" max="359" step="1" aria-label="Hue: the text colour"><small id="acc2HueVal"></small><button class="ghost small hidden" id="acc2Reset">Theme's own</button></div></div>
+            <div class="set-row"><div class="lbl"><b>Outlines</b><small>Tints the lines round panes and between rows. The theme's own lines until a colour is picked.</small></div><div class="acc2-row ol-row"><label class="acc2-sw" title="Pick any colour"><input type="color" id="olHuePick" aria-label="Pick any colour: the outlines"></label><input type="range" id="olHue" min="0" max="359" step="1" aria-label="Hue: the outlines"><small id="olHueVal"></small><button class="ghost small hidden" id="olReset">Theme's own</button></div></div>
+            <div class="set-row"><div class="lbl"><b>Figures</b><small>Levels, experience and gold: one colour, or a blend of the bars' two colours.</small></div><div class="seg" id="tblendSeg"></div></div>
+            <div class="set-row col"><div class="lbl"><b>Bars</b><small>How a bar is filled, and in what <span class="set-nw">colours. <button type="button" class="set-tip" aria-label="More about this" data-tip="Blend runs one colour into another on every bar. By progress spreads that over the whole track, so a bar shows as much of it as it has filled. Mirror goes out to the second colour and back. Gradient is one colour from dark to bright. Fade is one colour, fading in.">?</button></span></small></div>
               <div class="seg" id="blendSeg"></div>
               <div class="bl-pick">
-                <div class="acc2-row bl-a" id="blendARow"><small class="bl-l" id="blendALab">Colour</small><i class="acc2-sw"></i><input type="range" id="blendA" min="0" max="359" step="1" aria-label="Hue of the bars"><small id="blendAVal"></small></div>
-                <div class="acc2-row bl-b" id="blendBRow"><small class="bl-l">Into</small><i class="acc2-sw"></i><input type="range" id="blendB" min="0" max="359" step="1" aria-label="Hue the bars blend into"><small id="blendBVal"></small></div>
-                <div class="bl-foot"><span class="bl-prev" id="blendPrev" aria-hidden="true"></span><button class="ghost small hidden" id="blendReset">Theme's own</button></div>
+                <div class="acc2-row bl-a" id="blendARow"><small class="bl-l" id="blendALab">Colour</small><label class="acc2-sw" title="Pick any colour"><input type="color" id="blendAPick" aria-label="Pick any colour: the bars"></label><input type="range" id="blendA" min="0" max="359" step="1" aria-label="Hue: the bars"><small id="blendAVal"></small></div>
+                <div class="acc2-row bl-b" id="blendBRow"><small class="bl-l">Into</small><label class="acc2-sw" title="Pick any colour"><input type="color" id="blendBPick" aria-label="Pick any colour: what the bars blend into"></label><input type="range" id="blendB" min="0" max="359" step="1" aria-label="Hue: what the bars blend into"><small id="blendBVal"></small></div>
+                <div class="bl-foot"><span class="bl-prev" aria-hidden="true"></span><button class="ghost small hidden" id="blendReset">Theme's own</button></div>
               </div></div>
-            <div class="set-row col term-only"><div class="lbl"><b>Other bars</b><small>The bars that stand apart: full or ready, a skill close to its level, and Most trained. Green until they are given a colour.</small></div>
+            <div class="set-row col"><div class="lbl"><b>Other bars</b><small>The bars that stand apart: full or ready, a skill close to its level, and Most trained. Green until they are given a colour.</small></div>
               <div class="bl-pick">
-                <div class="acc2-row bl-c" id="bar2ARow"><small class="bl-l" id="bar2ALab">Colour</small><i class="acc2-sw"></i><input type="range" id="bar2A" min="0" max="359" step="1" aria-label="Hue of the other bars"><small id="bar2AVal"></small></div>
-                <div class="acc2-row bl-d" id="bar2BRow"><small class="bl-l">Into</small><i class="acc2-sw"></i><input type="range" id="bar2B" min="0" max="359" step="1" aria-label="Hue the other bars blend into"><small id="bar2BVal"></small></div>
-                <div class="bl-foot"><span class="bl-prev bl-prev2" id="bar2Prev" aria-hidden="true"></span><button class="ghost small hidden" id="bar2Reset">Theme's own</button></div>
+                <div class="acc2-row bl-c" id="bar2ARow"><small class="bl-l" id="bar2ALab">Colour</small><label class="acc2-sw" title="Pick any colour"><input type="color" id="bar2APick" aria-label="Pick any colour: the other bars"></label><input type="range" id="bar2A" min="0" max="359" step="1" aria-label="Hue: the other bars"><small id="bar2AVal"></small></div>
+                <div class="acc2-row bl-d" id="bar2BRow"><small class="bl-l">Into</small><label class="acc2-sw" title="Pick any colour"><input type="color" id="bar2BPick" aria-label="Pick any colour: what the other bars blend into"></label><input type="range" id="bar2B" min="0" max="359" step="1" aria-label="Hue: what the other bars blend into"><small id="bar2BVal"></small></div>
+                <div class="bl-foot"><span class="bl-prev bl-prev2" aria-hidden="true"></span><button class="ghost small hidden" id="bar2Reset">Theme's own</button></div>
               </div></div>
-            <div class="set-row"><div class="lbl"><b>Scene art</b><small>The picture a theme <span class="set-nw">carries. <button type="button" class="set-tip" aria-label="More about this" data-tip="Focused shows a little of it, Illustrated shows more, Off shows none.">?</button></span></small></div><div class="seg" id="artSeg"></div></div>
           </div>
         </section>
         <section class="set-pane hidden" data-setpane="type">
@@ -7636,7 +7646,7 @@ async function backupDaily(){
 // rest of the code never knows profiles exist); inactive ones are stashed under PROF_KEY.
 // Switching = stash current, restore (or create) the other. Nothing is ever merged.
 const PROF_KEY = "osrs_todo_profiles_v1";
-const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","blendHues","barCol","bootHold","tourDone"];
+const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","blendHues","barCol","outline","bootHold","tourDone"];
 function profStore(){ try{ return JSON.parse(localStorage.getItem(PROF_KEY)) || {stash:{}}; }catch(e){ return {stash:{}}; } }
 function profSaveStore(p){ localStorage.setItem(PROF_KEY, JSON.stringify(p)); }
 function profName(){ return (state.playerMeta && state.playerMeta.displayName) || state.username || ""; }
@@ -11551,7 +11561,8 @@ const BACKDROPS = [["clean", "Clean"], ["dots", "Dots"], ["grid", "Grid"], ["lin
 const BAR_STYLES = [["solid", "Solid"], ["hair", "Hairline"], ["lit", "Lit tip"], ["ten", "Ten cells"], ["brackets", "Brackets"], ["dots", "Dotted"]];
 // What a bar is coloured with: one colour, or a blend from the accent into the second colour
 // (Josh, 2026-11-20). track stretches the blend over the whole track. Styles under "BLEND".
-const BAR_BLENDS = [["solid", "Solid colour"], ["blend", "Blend"], ["track", "Blend by progress"]];
+const BAR_BLENDS = [["solid", "Solid"], ["blend", "Blend"], ["track", "By progress"], ["mirror", "Mirror"], ["shade", "Gradient"], ["fade", "Fade"]];
+const BAR_TWO = new Set(["blend", "track", "mirror"]);   // the fills that use two colours
 const SKINS = [["term", "Terminal", "Monospace, hairlines, a command line on Home."], ["classic", "Classic", "The look before the redesign, exactly as it was."]];
 function applySkin(){
   if(!state.skin){ state.skin = "term"; if(!state.theme || state.theme === "parchment") state.theme = "mortimer"; save(); }
@@ -11559,7 +11570,7 @@ function applySkin(){
   document.body.dataset.tiles = state.tiles === "orderly" ? "orderly" : "mosaic";
   document.body.dataset.backdrop = BACKDROPS.some(b=>b[0] === state.backdrop) ? state.backdrop : "clean";
   document.body.dataset.bars = BAR_STYLES.some(b=>b[0] === state.barStyle) ? state.barStyle : "solid";
-  if(state.barBlend === "blend" || state.barBlend === "track") document.body.dataset.barblend = state.barBlend; else delete document.body.dataset.barblend;
+  if(state.barBlend !== "solid" && BAR_BLENDS.some(b=>b[0] === state.barBlend)) document.body.dataset.barblend = state.barBlend; else delete document.body.dataset.barblend;
   if(state.textBlend) document.body.dataset.textblend = "1"; else delete document.body.dataset.textblend;
   let touch = false; try{ touch = matchMedia("(pointer:coarse)").matches || !!phonePreview; }catch(e){}
   document.body.classList.toggle("dock", touch);
@@ -11586,8 +11597,12 @@ function acc2Hue(t){ const v = state.acc2 && state.acc2[t]; return typeof v === 
 // The bars' colours, when they were chosen in Settings, Theme: hues, kept per theme (state.barCol).
 // a1 and a2 are the ordinary bars' colour and what it blends into; b1 and b2 the same for the bars
 // that stand apart. One that was not chosen stays the theme's.
-const BAR_COLS = [["a1", "blendA", "--bl-ah"], ["a2", "blendB", "--bl-bh"], ["b1", "bar2A", "--b2-ah"], ["b2", "bar2B", "--b2-bh"]];
-function barHue(k, t){ t = t || state.theme || DEFAULT_THEME; const v = state.barCol && state.barCol[t] && state.barCol[t][k]; return typeof v === "number" && isFinite(v) ? Math.round(v) : null; }
+const BAR_COLS = [["a1", "blendA", "--c-a1"], ["a2", "blendB", "--c-a2"], ["b1", "bar2A", "--c-b1"], ["b2", "bar2B", "--c-b2"]];
+// A colour kept in the save is a hue (a number, drawn at a fixed lightness and strength) or a
+// colour from the picker ("#rrggbb"). colKept tidies one; colCss is what the styles are given.
+function colKept(v){ return typeof v === "number" && isFinite(v) ? Math.round(v) : (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null); }
+function colCss(v, l, c){ v = colKept(v); return typeof v === "number" ? "oklch(" + (l || .78) + " " + (c || .15) + " " + v + ")" : v; }
+function barVal(k, t){ t = t || state.theme || DEFAULT_THEME; return colKept(state.barCol && state.barCol[t] && state.barCol[t][k]); }
 function blendApply(){
   // a pair chosen before these were kept per theme goes to the theme that is on
   if(state.blendHues){
@@ -11598,10 +11613,21 @@ function blendApply(){
   }
   const b = document.body;
   BAR_COLS.forEach(([k, d, v])=>{
-    const h = barHue(k);
-    if(h != null){ b.dataset[d] = "1"; b.style.setProperty(v, h); }
+    const c = colCss(barVal(k));
+    if(c){ b.dataset[d] = "1"; b.style.setProperty(v, c); }
     else { delete b.dataset[d]; b.style.removeProperty(v); }
   });
+}
+// The colour a custom property holds as "#rrggbb", for a colour input to open on.
+function cssHex(name){
+  try{
+    const t = document.createElement("i"); t.style.cssText = "position:absolute;visibility:hidden;color:var(" + name + ")"; document.body.appendChild(t);
+    const c = getComputedStyle(t).color; t.remove();
+    const cv = cssHex.cv || (cssHex.cv = document.createElement("canvas")); cv.width = cv.height = 1;
+    const x = cv.getContext("2d", {willReadFrequently:true}); x.fillStyle = "#000"; x.fillRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    return "#" + [d[0], d[1], d[2]].map(n=>n.toString(16).padStart(2, "0")).join("");
+  }catch(e){ return "#888888"; }
 }
 // The oklch hue of whatever colour a custom property holds, so a slider can rest on it.
 function cssHue(name){
@@ -11634,9 +11660,14 @@ function applyTheme(){
   const t = state.theme || DEFAULT_THEME;
   document.body.dataset.theme = t;
   document.body.classList.toggle("rune", RUNE_THEMES.has(t));
-  const h2 = acc2Hue(t);
-  if(h2 != null){ document.body.dataset.acc2 = "1"; document.body.style.setProperty("--acc2-h", h2); }
-  else { delete document.body.dataset.acc2; document.body.style.removeProperty("--acc2-h"); }
+  // the text colour: a hue, or a picked colour
+  const v2 = colKept(state.acc2 && state.acc2[t]), bs = document.body.style;
+  if(typeof v2 === "number"){ document.body.dataset.acc2 = "1"; bs.setProperty("--acc2-h", v2); bs.removeProperty("--acc2-c"); }
+  else if(v2){ document.body.dataset.acc2 = "c"; bs.setProperty("--acc2-c", v2); bs.removeProperty("--acc2-h"); }
+  else { delete document.body.dataset.acc2; bs.removeProperty("--acc2-h"); bs.removeProperty("--acc2-c"); }
+  // outlines, when a colour was picked for them
+  const olc = colCss(state.outline && state.outline[t], .74, .12);
+  if(olc){ document.body.dataset.outline = "1"; bs.setProperty("--ol-c", olc); } else { delete document.body.dataset.outline; bs.removeProperty("--ol-c"); }
   // a theme whose second colour is its accent has nothing to blend into: the styles give it one
   try{ const cs = getComputedStyle(document.body), v = n=>(cs.getPropertyValue(n) || "").trim().toLowerCase(); if(v("--acc2") === v("--gold")) document.body.dataset.blendown = "1"; else delete document.body.dataset.blendown; }catch(e){}
   blendApply();
@@ -22791,36 +22822,53 @@ function renderLookSettings(){
   const tbseg = $("#tblendSeg");
   if(tbseg){
     const cur = state.textBlend ? "blend" : "solid";
-    tbseg.innerHTML = [["solid", "Solid colour"], ["blend", "Blend"]].map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-tblend="${id}">${label}</button>`).join("");
+    tbseg.innerHTML = [["solid", "Solid"], ["blend", "Blend"]].map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-tblend="${id}">${label}</button>`).join("");
     tbseg.querySelectorAll("[data-tblend]").forEach(b=>b.onclick = ()=>{ state.textBlend = b.dataset.tblend === "blend"; save(); applySkin(); renderLookSettings(); });
   }
-  // the bars' colours, kept per theme. A slider rests on the colour in use until it is moved; the
-  // second slider of a pair shows only while the bars blend.
+  // ---- colours, per theme (Settings, Theme) ----
   {
-    const blOn = !!document.body.dataset.barblend, thm = state.theme || DEFAULT_THEME;
-    [["blend", ["a1", "a2"], ["--bar1", "--bl-b"], "--bl-a"], ["bar2", ["b1", "b2"], ["--bar2", "--b2-b"], "--b2-a"]].forEach(([id, keys, rest, restBlend])=>{
-      const A = $("#" + id + "A"), B = $("#" + id + "B"); if(!A || !B) return;
-      const lab = $("#" + id + "ALab"), rowA = $("#" + id + "ARow"), rowB = $("#" + id + "BRow"), prev = $("#" + id + "Prev"), rs = $("#" + id + "Reset");
-      if(lab) lab.textContent = blOn ? "From" : "Colour";
-      if(rowA) rowA.classList.toggle("solid", !blOn);
-      if(rowB) rowB.classList.toggle("hidden", !blOn);
-      if(prev) prev.classList.toggle("solid", !blOn);
-      [[A, keys[0], blOn ? restBlend : rest[0]], [B, keys[1], rest[1]]].forEach(([sl, k, v])=>{
-        const own = barHue(k), val = $("#" + sl.id + "Val");
-        sl.value = own != null ? own : cssHue(v);
-        if(val) val.textContent = own != null ? own + "\u00b0" : "";
-        sl.oninput = ()=>{
-          const cur = Object.assign({}, state.barCol && state.barCol[thm]); cur[k] = +sl.value;
-          state.barCol = Object.assign({}, state.barCol, {[thm]: cur}); blendApply();
-          if(val) val.textContent = sl.value + "\u00b0"; if(rs) rs.classList.remove("hidden");
-        };
-        sl.onchange = ()=>save();
-      });
-      if(rs){
-        rs.classList.toggle("hidden", !keys.some(k=>barHue(k) != null));
-        rs.onclick = ()=>{ const cur = Object.assign({}, state.barCol && state.barCol[thm]); keys.forEach(k=>delete cur[k]); state.barCol = Object.assign({}, state.barCol, {[thm]: cur}); save(); blendApply(); renderLookSettings(); };
+    const thm = state.theme || DEFAULT_THEME, mode = document.body.dataset.barblend || "solid", two = BAR_TWO.has(mode), deg = "\u00b0";
+    // one colour: a square that opens the colour picker, a hue slider, and what is set. Until a
+    // colour is chosen the slider and the picker rest on the colour in use (the property rest).
+    const ctl = (id, get, set, rest, apply)=>{
+      const sl = $("#" + id), pk = $("#" + id + "Pick"), val = $("#" + id + "Val"); if(!sl) return;
+      const own = get();
+      sl.value = typeof own === "number" ? own : cssHue(rest);
+      if(val) val.textContent = typeof own === "number" ? own + deg : (own || "");
+      if(pk){
+        pk.value = cssHex(rest);
+        pk.oninput = ()=>{ set(pk.value); apply(); sl.value = cssHue(rest); if(val) val.textContent = pk.value; };
+        pk.onchange = ()=>{ save(); renderLookSettings(); };
       }
+      sl.oninput = ()=>{ set(+sl.value); apply(); if(val) val.textContent = sl.value + deg; if(pk) pk.value = cssHex(rest); };
+      sl.onchange = ()=>{ save(); renderLookSettings(); };
+    };
+    const reset = (id, has, clear)=>{ const b = $("#" + id); if(!b) return; b.classList.toggle("hidden", !has); b.onclick = ()=>{ clear(); save(); applyTheme(); renderLookSettings(); }; };
+    const kept = key=>colKept(state[key] && state[key][thm]), keep = key=>v=>{ state[key] = Object.assign({}, state[key], {[thm]: v}); };
+    ctl("acc2Hue", ()=>kept("acc2"), keep("acc2"), "--acc2", applyTheme);
+    reset("acc2Reset", kept("acc2") != null, ()=>{ if(state.acc2) delete state.acc2[thm]; });
+    ctl("olHue", ()=>kept("outline"), keep("outline"), "--border", applyTheme);
+    reset("olReset", kept("outline") != null, ()=>{ if(state.outline) delete state.outline[thm]; });
+    const barKeep = k=>v=>{ const cur = Object.assign({}, state.barCol && state.barCol[thm]); cur[k] = v; state.barCol = Object.assign({}, state.barCol, {[thm]: cur}); };
+    [["blend", ["a1", "a2"], two ? "--bl-a" : "--bar1", "--bl-b"], ["bar2", ["b1", "b2"], two ? "--b2-a" : "--bar2", "--b2-b"]].forEach(([id, keys, restA, restB])=>{
+      const lab = $("#" + id + "ALab"), rowA = $("#" + id + "ARow"), rowB = $("#" + id + "BRow");
+      if(lab) lab.textContent = two ? "From" : "Colour";
+      if(rowA) rowA.classList.toggle("solid", !two);
+      if(rowB) rowB.classList.toggle("hidden", !two);
+      ctl(id + "A", ()=>barVal(keys[0]), barKeep(keys[0]), restA, blendApply);
+      ctl(id + "B", ()=>barVal(keys[1]), barKeep(keys[1]), restB, blendApply);
+      reset(id + "Reset", keys.some(k=>barVal(k) != null), ()=>{ const cur = Object.assign({}, state.barCol && state.barCol[thm]); keys.forEach(k=>delete cur[k]); state.barCol = Object.assign({}, state.barCol, {[thm]: cur}); });
     });
+    // Default colours: everything in this card, for this theme, back to how the theme came
+    const cd = $("#colDefault");
+    if(cd){
+      cd.disabled = !(kept("acc2") != null || kept("outline") != null || ["a1", "a2", "b1", "b2"].some(k=>barVal(k) != null) || state.textBlend || mode !== "solid");
+      cd.onclick = ()=>{
+        if(state.acc2) delete state.acc2[thm]; if(state.outline) delete state.outline[thm]; if(state.barCol) delete state.barCol[thm];
+        state.textBlend = false; state.barBlend = "solid";
+        save(); applyTheme(); renderLookSettings(); toast("This theme's colours are back to default");
+      };
+    }
   }
   const lrb = $("#layoutResetBtn");
   if(lrb) lrb.onclick = ()=>{
@@ -22851,17 +22899,6 @@ function renderLookSettings(){
   const cur = state.theme || DEFAULT_THEME;
   tp.innerHTML = THEMES.map(([id,label,ic])=>`<button class="su-theme ${id===cur?"on":""}" data-settheme="${id}"><img src="${WIKI+ic}" alt=""><span>${label}</span></button>`).join("");
   tp.querySelectorAll("[data-settheme]").forEach(b=>b.onclick=()=>{ if(state.theme !== b.dataset.settheme){ state.theme = b.dataset.settheme; save(); applyTheme(); } renderLookSettings(); });
-  // the second colour's hue, per theme; the slider sits on the theme's own pair until moved
-  const hs = $("#acc2Hue"), hr = $("#acc2Reset"), hv = $("#acc2Val");
-  if(hs){
-    const own = acc2Hue(cur), custom = own != null;
-    hs.value = custom ? own : acc2ThemeHue();
-    if(hv) hv.textContent = custom ? own + "°" : "";
-    if(hr) hr.classList.toggle("hidden", !custom);
-    hs.oninput = ()=>{ state.acc2 = Object.assign({}, state.acc2, {[cur]: +hs.value}); applyTheme(); if(hv) hv.textContent = hs.value + "°"; if(hr) hr.classList.remove("hidden"); };
-    hs.onchange = ()=>save();
-    if(hr) hr.onclick = ()=>{ if(state.acc2) delete state.acc2[cur]; save(); applyTheme(); renderLookSettings(); };
-  }
   // type size and weight
   const tsz = $("#tsize"), twt = $("#tweight"), tsv = $("#tsizeVal"), twv = $("#tweightVal"), tyr = $("#typeReset");
   if(tsz && twt){
