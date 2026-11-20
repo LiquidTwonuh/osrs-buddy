@@ -2743,6 +2743,52 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   /* --- bars mode: a proper bar graph, bars grow from the baseline, height swells with activity --- */
   .ribbon{display:flex; align-items:flex-end; justify-content:center; height:106px; gap:2px; width:100%; margin:0 auto; padding:6px 2px 0}
   .heatwrap.mode-bars{overflow-x:auto}
+  /* every day is drawn; what does not fit scrolls. Scroll's own bar is put away for the scroller under it */
+  .heatwrap.hs{overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain}
+  .heatwrap.hs::-webkit-scrollbar{display:none}
+  .heatwrap.hs.fits{overflow-x:hidden}
+  .heatwrap.hs.pans{cursor:grab} .heatwrap.hs.panning{cursor:grabbing; user-select:none}
+  .heatwrap.hs.panning :is(.rib-day, .heat-cell){pointer-events:none}
+  .rib-in{width:max-content; margin:0 auto}
+  .rib-in .ribbon{width:max-content; justify-content:flex-start}
+  .rib-months{position:relative; height:15px; margin:3px 2px 0}
+  .rib-months span{position:absolute; top:0; font-size:10.5px; line-height:15px; color:var(--muted); white-space:nowrap; padding-left:4px; border-left:1px solid var(--border)}
+  .rib-months span.yr, .heat-months .hm.yr{color:var(--gold)}
+  /* Home's small heatmap: a thin bar of the theme's colour */
+  .heatwrap.hs-native{overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--gold) 42%, transparent) transparent}
+  .heatwrap.hs-native::-webkit-scrollbar{height:6px} .heatwrap.hs-native::-webkit-scrollbar-track{background:transparent}
+  .heatwrap.hs-native::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--gold) 42%, transparent); border-radius:3px}
+  /* the scroller: the whole range as a faint strip, and a window on what is showing */
+  .heat-scrub{position:relative; height:30px; margin:8px auto 2px; max-width:100%; cursor:pointer; touch-action:none; user-select:none}
+  .hs-track{position:absolute; inset:0 0 12px; border-radius:6px; background:var(--inset); border:1px solid var(--border); overflow:hidden}
+  .hs-strip{position:absolute; inset:3px 4px; display:flex; gap:1px}
+  .hs-strip i{flex:1 1 0; min-width:0; border-radius:1px; background:var(--acc2, var(--gold))}
+  .hs-track em{position:absolute; top:0; bottom:0; border-left:1px solid color-mix(in srgb, var(--text) 26%, transparent); font-style:normal}
+  .heat-scrub .hs-track em{font-size:0}
+  .heat-scrub::after{content:""; display:block}
+  .hs-thumb{position:absolute; top:-2px; height:22px; min-width:22px; border-radius:7px; border:1px solid var(--gold); background:color-mix(in srgb, var(--gold) 16%, transparent);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 10%, transparent); cursor:grab; outline:0; transition:background .15s, box-shadow .15s}
+  .hs-thumb::before, .hs-thumb::after{content:""; position:absolute; top:6px; bottom:6px; width:1px; background:var(--gold); opacity:.7}
+  .hs-thumb::before{left:5px} .hs-thumb::after{right:5px}
+  .hs-thumb:hover, .hs-thumb.drag, .hs-thumb:focus-visible{background:color-mix(in srgb, var(--gold) 28%, transparent); box-shadow:0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent)}
+  .hs-thumb.drag{cursor:grabbing}
+  .hs-marks{position:absolute; left:0; right:0; bottom:0; height:11px}
+  .hs-tag{position:absolute; bottom:-3px; transform:translateX(-50%); font-size:10.5px; line-height:13px; color:var(--muted); white-space:nowrap; pointer-events:none; transition:color .2s}
+  .heat-scrub.live .hs-tag, .heat-scrub:hover .hs-tag{color:var(--text)}
+  /* the expanded view */
+  .heat-xl-btn{margin-left:auto}
+  .heat-xl{position:fixed; inset:0; z-index:58; display:grid; place-items:center; padding:4vh 3vw}
+  .heat-xl-back{position:absolute; inset:0; background:rgba(0,0,0,.62); animation:heatXlFade .22s ease}
+  .heat-xl-box{position:relative; width:min(1680px, 100%); max-height:100%; overflow:auto; background:var(--bg); border:1px solid var(--gold-dim); border-radius:14px; box-shadow:0 30px 90px rgba(0,0,0,.6); animation:heatXlIn .28s cubic-bezier(.2,.7,.2,1)}
+  .heat-xl-box > .panel{margin:0; border:0; background:transparent; padding:20px 24px 22px}
+  .heat-xl .heatwrap.big{--hgap:6px; padding-bottom:8px}
+  .heat-xl .heat-months{height:17px} .heat-xl .heat-months .hm{font-size:12px}
+  .heat-xl .heat-daylabels span{font-size:11px}
+  .heat-xl .rib-months span{font-size:11.5px}
+  .heat-xl .heat-scrub{height:34px; margin-top:12px}
+  @keyframes heatXlFade{from{opacity:0}}
+  @keyframes heatXlIn{from{opacity:0; transform:translateY(10px) scale(.985)}}
+  @media (prefers-reduced-motion:reduce){ .heat-xl-back, .heat-xl-box{animation:none} .hs-thumb{transition:none} }
   .rib-day{flex:0 0 var(--ribcol,8px); min-width:0; height:100%; display:flex; align-items:flex-end; justify-content:center; cursor:pointer}
   /* slim bars with a small corner (fully round tips on thin bars looked unfortunate), same edge and sheen as the calendar cells */
   .rib-bar{width:100%; border-radius:3px 3px 1px 1px; min-height:4px;
@@ -6292,14 +6338,15 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
 
     <!-- Sections. The heatmap leads because it's the reason anyone opens this page. -->
     <div class="scroll-sec" data-ssec="heat">
-    <div class="panel">
-      <div class="section-title center" style="margin-top:0"><h3>Activity heatmap</h3><span class="small muted" id="heatSub"></span></div>
+    <div class="panel" id="heatPanel">
+      <div class="section-title center" style="margin-top:0"><h3>Activity heatmap</h3><span class="small muted" id="heatSub"></span><button class="ghost small heat-xl-btn" id="heatXlBtn" type="button" title="A bigger heatmap, over the page">Expand</button></div>
       <div class="heat-stats" id="heatStats"></div>
       <div class="seg" id="heatRange"></div>
       <div class="seg seg-sub" id="heatStyle"></div>
       <div class="seg seg-sub" id="heatPal"></div>
       <div class="heat-focus" id="heatFocusWrap"></div>
       <div class="heatwrap big"><div id="heatmap" class="heatgrid"></div></div>
+      <div class="heat-scrub hidden" id="heatScrub"><div class="hs-track"></div><b class="hs-thumb" tabindex="0" role="slider" aria-label="Scroll through the days"></b><span class="hs-tag" aria-hidden="true"></span></div>
       <div class="act-legend" id="actLegend"></div>
 
     </div>
@@ -9033,12 +9080,13 @@ function drawHeatmap(id, WEEKS, tbd){
       const cur=new Date(startSunday); cur.setDate(startSunday.getDate() + w*7 + d);
       const iso=isoDate(cur);
       col.push({iso, future: cur>today, types: tbd[iso]||null, isToday: iso===todayISO()});
-      if(d===0) monthLabels.push(cur.getDate()<=7 ? cur.toLocaleDateString(undefined,{month:"short"}) : "");
+      if(d===0) monthLabels.push(cur.getDate()<=7 ? (cur.getMonth()===0 && WEEKS > 30 ? String(cur.getFullYear()) : cur.toLocaleDateString(undefined,{month:"short"})) : "");
     }
     cols.push(col);
   }
   const dayLabels=["","Mon","","Wed","","Fri",""];
-  const monthsRow=`<div class="heat-months">${monthLabels.map(m=>`<span class="hm">${m}</span>`).join("")}</div>`;
+  const monthsRow=`<div class="heat-months">${monthLabels.map(m=>`<span class="hm${/^\d{4}$/.test(m) ? " yr" : ""}">${m}</span>`).join("")}</div>`;
+  el.dataset.hsPer = 7; el.dataset.hsStart = isoDate(startSunday); el.dataset.hsOff = 26;
   const body=`<div class="heat-body">
     <div class="heat-daylabels">${dayLabels.map(l=>`<span>${l}</span>`).join("")}</div>
     ${cols.map(col=>`<div class="heat-col">${col.map(c=>{
@@ -9068,7 +9116,7 @@ function heatWeeksFor(range, tbd){
   if(range==="all"){
     const dates = Object.keys(tbd).sort();
     if(!dates.length) return 26;
-    return Math.max(8, Math.min(104, Math.ceil((dayDiff(dates[0], todayISO())+1)/7)+1));
+    return Math.max(8, Math.min(630, Math.ceil((dayDiff(dates[0], todayISO())+1)/7)+1));
   }
   return 13;
 }
@@ -9562,17 +9610,21 @@ function autoGainsHtml(iso){
 function rangeDays(range, tbd){
   const today=new Date(); today.setHours(0,0,0,0);
   let n = range==="week"?7 : range==="month"?30 : range==="3mo"?90 : range==="6mo"?180 : range==="1y"?365 : 0;
-  if(!n){ const ds=Object.keys(tbd).sort(); n = ds.length ? Math.min(400, dayDiff(ds[0], todayISO())+1) : 60; }
+  if(!n){ const ds=Object.keys(tbd).sort(); n = ds.length ? Math.min(4400, dayDiff(ds[0], todayISO())+1) : 60; }   // all time is all of it (twelve years at most)
   const days=[];
   for(let i=n-1;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); days.push(isoDate(d)); }
   return days;
 }
 // #4 — flowing timeline ribbon. Each day is a colored bar; thickness swells with how much you did.
-function drawRibbon(id, range, tbd, logBy){
+// opt.daily: never group into weeks; when the days do not fit, each keeps a bar of opt.minBar and
+// the strip is wider than its box, which scrolls (Scroll and Home). opt.h is the height, opt.xl the
+// bigger bars of the expanded view. Without opt it draws as it always did (the Recap).
+function drawRibbon(id, range, tbd, logBy, opt){
+  opt = opt || {};
   const el=$("#"+id); if(!el) return;
   const days=rangeDays(range, tbd);
   const weightOf=iso=> (logBy[iso]||[]).length + (tbd[iso]||[]).length;
-  const H=100, base=6, top=H-16;
+  const H=opt.h || 100, base=6, top=H-16;
   // Measure the chart's own box, not the outer wrapper, or a long range comes out a
   // little too wide for the space and puts a scrollbar under it.
   const box = el.getBoundingClientRect().width || (el.closest(".heatwrap") || el).clientWidth || 820;
@@ -9580,7 +9632,7 @@ function drawRibbon(id, range, tbd, logBy){
   // A bar needs about 8px to carry its stacked colours, edge and sheen. Below that (six
   // months or a year on a normal window) a bar per day turns to noise, so group the days
   // into weeks and keep the same look instead of flattening it.
-  const weekly = avail / days.length < 8;
+  const weekly = !opt.daily && avail / days.length < 8;
   const buckets = [];
   if(weekly){
     // group back from today so the newest week is always complete up to now
@@ -9590,12 +9642,16 @@ function drawRibbon(id, range, tbd, logBy){
   // Every bar gets a set width and an even gap, and the group sits in the middle. Letting
   // columns stretch to fill the panel is what spread a week's seven bars edge to edge.
   const n = buckets.length;
-  const cap = n <= 10 ? 28 : n <= 45 ? 14 : 9;
+  const cap = opt.xl ? (n <= 10 ? 46 : n <= 45 ? 24 : 16) : (n <= 10 ? 28 : n <= 45 ? 14 : 9);
   const per = avail / n;                                   // room each bar has, gap included
-  let barW = cap, gap = Math.round(cap * 0.5);
-  if(barW + gap > per){                                    // tighter range: shrink to fit
-    barW = Math.max(1, Math.floor(per * 0.66));
-    gap  = Math.max(0, Math.floor(per) - barW);
+  let barW = cap, gap = Math.round(cap * 0.5), wide = false;
+  const minBar = opt.minBar || 8, minGap = opt.xl ? 4 : 3;
+  if(barW + gap > per){
+    if(opt.daily && per < minBar + minGap){ barW = minBar; gap = minGap; wide = true; }   // every day keeps its bar; the strip scrolls
+    else {                                                 // tighter range: shrink to fit
+      barW = Math.max(1, Math.floor(per * 0.66));
+      gap  = Math.max(0, Math.floor(per) - barW);
+    }
   }
 
   const DOW = d => new Date(d+"T12:00:00");
@@ -9623,12 +9679,152 @@ function drawRibbon(id, range, tbd, logBy){
       iso: active.length ? active.reduce((x,y)=> weightOf(y) > weightOf(x) ? y : x) : b[b.length-1]};
   });
   const maxW = heatFocus ? HEAT_LEVELS : Math.max(1, ...bars.map(x=>x.w));
-  el.innerHTML = `<div class="ribbon" style="gap:${gap}px; --ribcol:${barW}px">${bars.map(x=>{
+  // a long strip says where it is: the month under its first day, the year under each January
+  const marks = opt.daily && n > 45 ? `<div class="rib-months">${days.map((d, i)=>{
+    if(d.slice(8) !== "01") return "";
+    const jan = d.slice(5, 7) === "01";
+    return `<span class="${jan ? "yr" : ""}" style="left:${i * (barW + gap)}px">${jan ? d.slice(0, 4) : new Date(d + "T12:00:00").toLocaleDateString(undefined, {month:"short"})}</span>`;
+  }).join("")}</div>` : "";
+  el.dataset.hsUnit = barW + gap; el.dataset.hsPer = weekly ? 7 : 1; el.dataset.hsStart = days[0] || ""; el.dataset.hsOff = 2;
+  el.innerHTML = `${opt.daily ? `<div class="rib-in${wide ? " wide" : ""}">` : ""}<div class="ribbon" style="gap:${gap}px; --ribcol:${barW}px${opt.h ? `; height:${H + 6}px` : ""}">${bars.map(x=>{
     const h = x.w ? Math.round(base + (top-base)*(x.w/maxW)) : 4;
     const bg = x.paint.filled ? x.paint.bg : "var(--border)";
     return `<div class="rib-day ${x.today?"today":""} ${x.w?"has":""} ${x.prio?"prio":""} ${x.mt?`ms ms-${x.mt}`:""} ${x.mile?"mile":""}" data-iso="${x.iso}"${x.b.length>1 ? ` data-span="${x.b[0]}|${x.b[x.b.length-1]}"` : ""} title="${escapeHtml(x.title||"")}"><div class="rib-bar" style="height:${h}px;background:${bg};${x.paint.prim?`color:${x.paint.prim}`:""}"></div></div>`;
-  }).join("")}</div>${weekly?`<div class="rib-cap">Each bar is one week</div>`:""}`;
+  }).join("")}</div>${marks}${opt.daily ? "</div>" : ""}${weekly?`<div class="rib-cap">Each bar is one week</div>`:""}`;
 }
+
+// ============ THE HEATMAP'S SCROLLER ============
+// Every day is drawn, so a long range is wider than its box. The box scrolls with its own bar put
+// away, and this takes its place under the heatmap: a faint strip of the whole range, brighter
+// where you played, with year or month marks, and a window showing what is on screen. Drag the
+// window, press the strip to go there, or drag the heatmap itself. A new range opens on today; a
+// redraw of the same range stays where it was.
+let heatLastTbd = {};
+function heatScrollSync(sw, key, was){
+  const sc = $("#heatScrub"); if(!sw || !sc) return;
+  heatScrollWire(sw, sc);
+  // less than a day's width of overhang (a ring round the last day) is not worth a scroller
+  const over = sw.scrollWidth - sw.clientWidth > Math.max(10, heatScrubSpan(sw).unit);
+  sw.classList.toggle("fits", !over);
+  sc.classList.toggle("hidden", !over);
+  sw.classList.toggle("pans", over);
+  if(!over){ sw.scrollLeft = 0; sw._hsKey = key; return; }
+  if(sw._hsKey !== key || was == null) sw.scrollLeft = sw.scrollWidth;
+  else sw.scrollLeft = Math.max(0, sw.scrollWidth - sw.clientWidth - was);
+  sw._hsKey = key;
+  heatScrubTrack(sw, sc); heatScrubPlace(sw, sc);
+}
+// what the strip covers: the first day drawn, how many days, and how many pixels a day takes
+function heatScrubSpan(sw){
+  const el = $("#heatmap"), d = el ? el.dataset : {};
+  const unit = +d.hsUnit || 11, per = +d.hsPer || 1, off = +d.hsOff || 0, start = d.hsStart || todayISO();
+  const total = Math.max(1, dayDiff(start, todayISO()) + 1);
+  return {unit, per, off, start, total};
+}
+function heatScrubTrack(sw, sc){
+  const sp = heatScrubSpan(sw), tr = sc.querySelector(".hs-track"); if(!tr) return;
+  const t0 = new Date(sp.start + "T12:00:00");
+  const iso = i=>{ const x = new Date(t0); x.setDate(x.getDate() + i); return isoDate(x); };
+  // the strip: up to 180 slices, each as bright as the share of its days you played
+  const n = Math.min(180, sp.total), each = sp.total / n; let strip = "";
+  for(let k = 0; k < n; k++){
+    const a = Math.floor(k * each), b = Math.max(a + 1, Math.floor((k + 1) * each)); let on = 0;
+    for(let i = a; i < b; i++){ const t = heatLastTbd[iso(i)]; if(t && t.length) on++; }
+    strip += `<i style="opacity:${(0.1 + 0.9 * (on / (b - a))).toFixed(2)}"></i>`;
+  }
+  // the marks: years on a long range, months on a short one
+  const byYear = sp.total > 420; let marks = "";
+  for(let i = 0; i < sp.total; i++){
+    const d = iso(i);
+    if(d.slice(8) !== "01" || (byYear && d.slice(5, 7) !== "01")) continue;
+    marks += `<em style="left:${(i / sp.total * 100).toFixed(2)}%">${byYear ? d.slice(0, 4) : new Date(d + "T12:00:00").toLocaleDateString(undefined, {month:"short"})}</em>`;
+  }
+  tr.innerHTML = `<div class="hs-strip">${strip}</div>${marks}`;
+}
+function heatScrubPlace(sw, sc){
+  const th = sc.querySelector(".hs-thumb"), tag = sc.querySelector(".hs-tag"); if(!th) return;
+  const W = sw.scrollWidth || 1, w = Math.max(3, sw.clientWidth / W * 100), l = Math.min(100 - w, sw.scrollLeft / W * 100);
+  th.style.width = w.toFixed(2) + "%"; th.style.left = l.toFixed(2) + "%";
+  // the days on screen, said in words on the window
+  const sp = heatScrubSpan(sw), t0 = new Date(sp.start + "T12:00:00");
+  const at = px=>{ const i = Math.max(0, Math.min(sp.total - 1, Math.floor(Math.max(0, px - sp.off) / sp.unit) * sp.per)); const x = new Date(t0); x.setDate(x.getDate() + i); return x; };
+  const a = at(sw.scrollLeft), b = at(sw.scrollLeft + sw.clientWidth - 1);
+  const f = (x, y)=>x.toLocaleDateString(undefined, y ? {day:"numeric", month:"short", year:"numeric"} : {day:"numeric", month:"short"});
+  if(tag){ tag.textContent = `${f(a, a.getFullYear() !== b.getFullYear())} to ${f(b, true)}`; tag.style.left = Math.max(8, Math.min(92, l + w / 2)).toFixed(2) + "%"; }
+  th.setAttribute("aria-valuetext", tag ? tag.textContent : "");
+}
+function heatScrollWire(sw, sc){
+  if(sw._hsWired) return; sw._hsWired = true;
+  const calm = ()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let raf = 0, hideT = 0;
+  const say = ()=>{ sc.classList.add("live"); clearTimeout(hideT); hideT = setTimeout(()=>sc.classList.remove("live"), 1100); };
+  sw.addEventListener("scroll", ()=>{
+    sw._hsRight = sw.scrollWidth - sw.clientWidth - sw.scrollLeft;
+    if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; heatScrubPlace(sw, sc); say(); });
+  }, {passive:true});
+  // the window: drag it
+  const th = sc.querySelector(".hs-thumb"), tr = sc.querySelector(".hs-track");
+  th.addEventListener("pointerdown", e=>{
+    e.preventDefault(); e.stopPropagation();
+    const x0 = e.clientX, s0 = sw.scrollLeft, k = sw.scrollWidth / (sc.clientWidth || 1);
+    th.classList.add("drag"); try{ th.setPointerCapture(e.pointerId); }catch(err){}
+    const mv = ev=>{ sw.scrollLeft = s0 + (ev.clientX - x0) * k; };
+    const up = ()=>{ th.classList.remove("drag"); th.removeEventListener("pointermove", mv); th.removeEventListener("pointerup", up); th.removeEventListener("pointercancel", up); };
+    th.addEventListener("pointermove", mv); th.addEventListener("pointerup", up); th.addEventListener("pointercancel", up);
+  });
+  th.addEventListener("keydown", e=>{
+    const step = sw.clientWidth * 0.8, to = {ArrowLeft:sw.scrollLeft - step, ArrowRight:sw.scrollLeft + step, Home:0, End:sw.scrollWidth}[e.key];
+    if(to == null) return; e.preventDefault(); sw.scrollTo({left:to, behavior: calm() ? "auto" : "smooth"});
+  });
+  // the strip: press anywhere on it to go there
+  sc.addEventListener("pointerdown", e=>{
+    if(e.target.closest(".hs-thumb")) return;
+    const r = sc.getBoundingClientRect(), f = (e.clientX - r.left) / (r.width || 1);
+    sw.scrollTo({left: f * sw.scrollWidth - sw.clientWidth / 2, behavior: calm() ? "auto" : "smooth"});
+  });
+  sc.addEventListener("wheel", e=>{ e.preventDefault(); sw.scrollLeft += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); }, {passive:false});
+  // the heatmap itself: drag with the mouse to pan. A drag is not a press, so the day under it stays shut.
+  sw.addEventListener("pointerdown", e=>{
+    if(e.pointerType !== "mouse" || e.button !== 0 || sw.scrollWidth - sw.clientWidth <= 2) return;
+    const x0 = e.clientX, s0 = sw.scrollLeft; let moved = false;
+    const mv = ev=>{ const dx = ev.clientX - x0; if(!moved && Math.abs(dx) < 6) return; moved = true; sw.classList.add("panning"); sw.scrollLeft = s0 - dx; };
+    const up = ()=>{ window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); sw.classList.remove("panning"); if(moved){ sw._hsPanned = true; setTimeout(()=>{ sw._hsPanned = false; }, 60); } };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  });
+  sw.addEventListener("click", e=>{ if(sw._hsPanned){ e.stopPropagation(); e.preventDefault(); sw._hsPanned = false; } }, true);
+}
+// ---- the expanded view: the whole heatmap panel lifted over the page, drawn bigger ----
+// The panel itself moves into the overlay and back, so every control in it keeps working and
+// there is one heatmap, not two. Esc, the Close button or the dimmed page put it back.
+function heatXl(on){
+  const p = $("#heatPanel"); if(!p) return;
+  let host = $("#heatXlHost");
+  if(on === undefined) on = !host;
+  if(on){
+    if(host) return;
+    host = document.createElement("div"); host.id = "heatXlHost"; host.className = "heat-xl";
+    host.innerHTML = `<div class="heat-xl-back"></div><div class="heat-xl-box"></div>`;
+    const ph = document.createElement("div"); ph.id = "heatXlPh"; ph.style.height = p.offsetHeight + "px";
+    p.parentNode.insertBefore(ph, p);
+    document.body.appendChild(host); host.querySelector(".heat-xl-box").appendChild(p);
+    host.querySelector(".heat-xl-back").onclick = ()=>heatXl(false);
+  } else {
+    if(!host) return;
+    const ph = $("#heatXlPh"); if(ph){ ph.parentNode.insertBefore(p, ph); ph.remove(); }
+    host.remove();
+  }
+  const b = $("#heatXlBtn"); if(b){ b.textContent = on ? "Close" : "Expand"; b.title = on ? "Back to the page (Esc)" : "A bigger heatmap, over the page"; }
+  try{ closeDayPopover(); }catch(e){}
+  renderHeatmap();
+}
+(function(){
+  const b = $("#heatXlBtn"); if(b) b.onclick = ()=>heatXl();
+  document.addEventListener("keydown", e=>{
+    if(e.key !== "Escape" || !$("#heatXlHost")) return;
+    const pop = $("#dayPop"); if(pop && !pop.classList.contains("hidden")) return;   // Esc shuts the day first
+    e.preventDefault(); heatXl(false);
+  });
+})();
 
 // Gold "priority touched" pills for an entry that advanced a priority.
 function prioTagsHtml(e){
@@ -9737,19 +9933,22 @@ function renderHeatmap(){
   // null unless one skill is focused; tally scoped to the days this range shows
   heatFocus = buildHeatFocus(heatFocusKey(), visibleIsos(mode, range, tbd));
   const sw = $("#heatmap") && $("#heatmap").closest(".heatwrap");
+  const xl = !!(sw && sw.closest(".heat-xl"));     // the expanded view draws everything bigger
+  const hsWas = sw ? sw.scrollWidth - sw.clientWidth - sw.scrollLeft : null;   // how far from today the box stood
+  heatLastTbd = tbd;
   if(mode==="bars"){
-    drawRibbon("heatmap", range, tbd, logBy);
+    drawRibbon("heatmap", range, tbd, logBy, {daily:true, xl, h: xl ? 250 : 0, minBar: xl ? 13 : 8});
     $("#heatmap").className = "";
-    if(sw) sw.className = "heatwrap big mode-bars";
+    if(sw) sw.className = "heatwrap big mode-bars hs";
   } else if(range==="week"){
     // seven cells plus gaps have to fit the panel; 42px is a ceiling, not a promise
     if(sw){
       const w = sw.clientWidth || 820;
-      sw.style.setProperty("--cell", Math.max(18, Math.min(42, Math.floor(w/7) - 10))+"px");
+      sw.style.setProperty("--cell", Math.max(18, Math.min(xl ? 72 : 42, Math.floor(w/7) - 10))+"px");
     }
     drawWeekStrip("heatmap", tbd);
     $("#heatmap").className = "";
-    if(sw) sw.className = "heatwrap big mode-calendar";
+    if(sw) sw.className = "heatwrap big mode-calendar hs";
   } else {
     let weeks = heatWeeksFor(range, tbd);
     if(sw){ // size cells to fill the panel: chunky for short ranges, compact for long ones.
@@ -9758,15 +9957,16 @@ function renderHeatmap(){
       const width = sw.clientWidth || 820;
       const gap = parseFloat(getComputedStyle(sw).getPropertyValue("--hgap")) || 5;
       const LABELS = 28; // day-label column + its margin
-      const cell = Math.max(5, Math.min(34, Math.floor((width - LABELS) / weeks) - gap));
+      // a day never shrinks under a size you can press; a long range is wider than the box and scrolls
+      const cell = Math.max(xl ? 20 : 13, Math.min(xl ? 44 : 34, Math.floor((width - LABELS) / weeks) - gap));
       sw.style.setProperty("--cell", cell+"px");
-      // the wrap clips, so drop weeks rather than draw past the edge on a narrow screen
-      weeks = Math.max(4, Math.min(weeks, Math.floor((width - LABELS) / (cell + gap))));
+      $("#heatmap").dataset.hsUnit = cell + gap;
     }
     drawHeatmap("heatmap", weeks, tbd);
     $("#heatmap").className = "heatgrid";
-    if(sw) sw.className = "heatwrap big mode-calendar";
+    if(sw) sw.className = "heatwrap big mode-calendar hs";
   }
+  try{ heatScrollSync(sw, mode + "|" + range + "|" + (xl ? 1 : 0), hsWas); }catch(e){ console.error(e); }
   // Home widget: its own range and display mode. It's a different shape of space to the
   // Scroll's, so it keeps its own two settings rather than inheriting them. Palette and
   // skill focus stay shared, because those are about how you read colour.
@@ -9776,9 +9976,15 @@ function renderHeatmap(){
   const hEl = $("#heatmapHome");
   if(hEl){
     if(hMode==="bars"){
-      drawRibbon("heatmapHome", hRange, tbd, logBy);
+      const hWas = hw ? hw.scrollWidth - hw.clientWidth - hw.scrollLeft : null;
+      drawRibbon("heatmapHome", hRange, tbd, logBy, {daily:true});
       hEl.className = "";
-      if(hw) hw.className = "heatwrap mode-bars";
+      if(hw){
+        hw.className = "heatwrap mode-bars hs-native";
+        const key = "bars|" + hRange;                      // a new range opens on today; a redraw stays where it was
+        if(hw._hsKey !== key || hWas == null) hw.scrollLeft = hw.scrollWidth; else hw.scrollLeft = Math.max(0, hw.scrollWidth - hw.clientWidth - hWas);
+        hw._hsKey = key;
+      }
     } else if(hRange==="week"){
       if(hw){
         const w = hw.clientWidth || 600;
@@ -23989,6 +24195,7 @@ function animMove(root, sel, attr, fn){
   });
 }
 function switchView(name){
+  try{ if($("#heatXlHost")) heatXl(false); }catch(e){}
   if(name==="stats") name="home"; // legacy saved view
   if(!VIEW_TITLES[name]) name="home";
   try{ termPathSet(name); }catch(e){}
