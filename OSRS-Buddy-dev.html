@@ -2652,6 +2652,18 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .hg-ready{font-size:11.5px; color:var(--green); padding:6px 0 2px}
   .bar.ready i{background:var(--green)}
   .ready-tag{color:var(--green)}
+  /* Goals: what the app knows by the name you are typing */
+  .goal-sug{margin-top:8px; border:1px solid var(--border); border-radius:11px; background:var(--inset); overflow:hidden; animation:paneIn .2s cubic-bezier(.2,.7,.2,1)}
+  .gs-h{display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; padding:7px 12px 6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--gold-dim); border-bottom:1px solid var(--border)}
+  .gs-h span{letter-spacing:0; text-transform:none; color:var(--muted)}
+  .goal-sug .gs-row{display:flex; align-items:center; gap:10px; width:100%; min-height:0; padding:8px 12px; text-align:left; background:none; border:0; border-top:1px solid var(--border); border-radius:0; box-shadow:none; color:var(--text); font:inherit; cursor:pointer; transition:background .14s}
+  .goal-sug .gs-row:first-of-type{border-top:0}
+  .goal-sug .gs-row:hover, .goal-sug .gs-row.on{background:var(--panel2)}
+  .goal-sug .gs-row.on{box-shadow:inset 2px 0 0 var(--gold)}
+  .goal-sug .gs-row.dim{opacity:.55}
+  .gs-ic{flex:none; width:22px; height:22px; display:grid; place-items:center; font-size:15px} .gs-ic img{width:20px; height:20px; object-fit:contain}
+  .gs-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px} .gs-t b{font-size:13.5px} .gs-t small{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  @media (prefers-reduced-motion:reduce){ .goal-sug{animation:none} .goal-sug .gs-row{transition:none} }
   .check-badge.nudge{animation:tickPulse 2.2s ease-in-out infinite; border-radius:6px}
   .hg-row.expandable{cursor:pointer; border-radius:6px}
   .hg-row.expandable:hover{background:var(--btnlo)}
@@ -6612,9 +6624,10 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         </select>
       </div>
       <div class="row" style="margin-top:10px">
-        <input type="text" id="customText" class="grow" placeholder="Add a custom to-do — e.g. Farm 100 ranarrs, or 'Finish these quests'" style="min-width:220px">
+        <input type="text" id="customText" class="grow" placeholder="Add a to-do, or start typing a quest, skill, boss or diary" style="min-width:220px" autocomplete="off">
         <button class="primary" id="addCustomBtn">Add to-do</button>
       </div>
+      <div class="goal-sug hidden" id="goalSug"></div>
       <p class="muted small" style="margin:6px 2px 0">Tip: after adding one, use <b>+ Step</b> on it to break it into checkable steps.</p>
       <div id="todoList"></div>
     </div>
@@ -10131,6 +10144,11 @@ function goalDone(g){
 
 // Unified progress for auto (game-stat) and custom (manual / sub-step) goals.
 function goalProgress(g){
+  if(g.kind==="custom" && g.link){
+    const st = goalLinkState(g);
+    return {custom:true, linked:true, hasSteps: st.total > 0, doneSteps: st.done, totalSteps: st.total,
+            pct: st.finished ? 100 : st.total ? st.done / st.total * 100 : 0, done: st.finished, stepsAllDone:false, st};
+  }
   if(g.kind==="custom"){
     const steps = g.steps||[];
     if(steps.length){
@@ -10148,6 +10166,156 @@ function goalProgress(g){
   const pct = (cur===null||cur===undefined||cur<0) ? (done?100:0)
     : Math.max(0, Math.min(100, (cur/g.target)*100));
   return {custom:false, cur, done, pct};
+}
+
+// ============ GOALS THAT READ THE REST OF THE APP ============
+// A linked goal points at something another page already tracks: a quest (Quest Hub) or a diary
+// tier (Achievements). It is never ticked by hand. It is done when that thing is, and its bar is
+// the steps or tasks ticked over there.
+function questStepTally(n){
+  const ours = QSTEPS && QSTEPS.quests && QSTEPS.quests[n], saved = state.questGuides || {};
+  const secs = ours && ours.quick ? ours.quick : (saved[n] || {}).sections;
+  const ticks = ((state.questSteps || {})[n]) || {};
+  if(!secs) return {total:0, done:Object.keys(ticks).length};
+  let idx = 0, total = 0, done = 0;
+  secs.forEach(sec=>(sec.steps || []).forEach(st=>{ const i = idx++; if(st.note) return; total++; if(ticks[i]) done++; }));
+  return {total, done};
+}
+function goalLinkState(g){
+  const L = g.link || {};
+  try{
+    if(L.type === "quest"){
+      const db = questDB(), n = L.key, fin = questDone(n), t = questStepTally(n);
+      const st = db ? questStatus(n, db) : "blocked";
+      const line = fin ? "Complete" : questInProgress(n) ? "In progress in game" : !db ? "Quest data is still loading" : st === "ready" ? "Ready to start" : "Needs " + (questMissingText(n, db) || "more first");
+      return {type:"quest", finished:fin, total:t.total, done:fin ? t.total : t.done, line, ready: st === "ready", unit:"steps"};
+    }
+    if(L.type === "diary"){
+      const [region, tier] = String(L.key).split("|"), dd = diaryData();
+      const r = dd && dd.regions.find(x=>x.name === region), t = r && r.tiers.find(x=>x.tier === tier);
+      if(!t) return {type:"diary", finished:false, total:0, done:0, line:"Diary data is still loading", unit:"tasks"};
+      return {type:"diary", finished:!!t.complete, total:t.total, done:t.done, line:t.complete ? "Complete" : t.known ? "" : "From RuneLite's count", unit:"tasks"};
+    }
+  }catch(e){ console.error(e); }
+  return {type:L.type || "", finished:false, total:0, done:0, line:"", unit:"steps"};
+}
+function goalLinked(type, key){ return (state.goals || []).find(g=>g.link && g.link.type === type && g.link.key === key) || null; }
+function addLinkedGoal(type, key, label){
+  if(goalLinked(type, key)){ toast("Already in your goals: " + label); return false; }
+  state.goals.push({id:"g"+Date.now()+Math.random().toString(36).slice(2,6), kind:"custom", link:{type, key}, label, steps:[], done:false, note:"", addedAt:Date.now()});
+  save(); renderTodo(); toast("Tracking: " + label);
+  return true;
+}
+function goalLinkOpen(g){
+  const L = g.link || {};
+  if(L.type === "quest"){ switchView("quests"); setTimeout(()=>{ try{ qpOpen(L.key); }catch(e){} }, 120); }
+  else if(L.type === "diary"){ switchView("clog"); try{ setAchSec("diaries"); }catch(e){} }
+}
+function linkItemHtml(g, p){
+  const st = p.st || {}, quest = st.type === "quest";
+  const count = p.hasSteps ? `<span>${p.doneSteps}/${p.totalSteps} ${st.unit}</span><span>·</span><span>${Math.floor(p.pct)}%</span>` : "";
+  const line = st.line ? `<span class="${st.ready && !p.done ? "ready-tag" : ""}">${escapeHtml(st.line)}</span>` : "";
+  return `<div class="item ${p.done?"done":""}" style="align-items:flex-start">
+    <span class="micon"><span class="ficon" style="display:inline-flex">${quest ? "🧭" : "🗺️"}</span></span>
+    <div class="grow" style="min-width:0">
+      <div class="row" style="gap:8px">
+        <span class="name">${escapeHtml(g.label)}</span>
+        <span class="pill auto">${quest ? "quest" : "diary"}</span>
+      </div>
+      <div class="row small muted" style="gap:8px;margin:5px 0 4px; flex-wrap:wrap">${count}${count && line ? "<span>·</span>" : ""}${line}</div>
+      <div class="bar ${p.done?"full":""}"><i style="width:${p.pct}%"></i></div>
+    </div>
+    <button class="ghost small" data-linkopen="${g.id}" title="${quest ? "Open it in Quest Hub" : "Open the diaries"}">Open ›</button>
+    <span class="check-badge" title="${p.done ? "Done" : "Ticks itself when it is done"}">${p.done?"✅":"⬜"}</span>
+    <button class="ghost small danger" title="Delete" data-del="${g.id}">✕</button>
+  </div>`;
+}
+// ---- suggestions while you type ----
+// The words you type are matched against what the app knows by name. A number in the line is the
+// target (80 mining, zulrah 500); without one, the next round figure above where you are.
+const GOAL_SUG_SKIP = new Set(["a","an","the","to","do","get","finish","complete","done","quest","quests","diary","diaries","level","lvl","kc","kill","kills","kill count","train","reach","of","for","and"]);
+const GOAL_SUG_SHORT = {ds1:"dragon slayer i", ds2:"dragon slayer ii", mm1:"monkey madness i", mm2:"monkey madness ii", dt1:"desert treasure i", dt2:"desert treasure ii", sote:"song of the elves",
+  rfd:"recipe for disaster", sotf:"sins of the father", bcs:"beneath cursed sands", akd:"a kingdom divided", wgs:"while guthix sleeps", lunars:"lunar diplomacy",
+  ardy:"ardougne", fally:"falador", lumby:"lumbridge", mory:"morytania", fremmy:"fremennik", wildy:"wilderness", kourend:"kourend", varrock:"varrock", wc:"woodcutting", rc:"runecraft", con:"construction", agil:"agility", herb:"herblore", fm:"firemaking", hp:"hitpoints"};
+const GOAL_KC_STEPS = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000];
+function goalSugMatch(name, toks){
+  const words = String(name).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+  return toks.every(t=>words.some(w=>w.startsWith(t)));
+}
+function goalSuggest(text){
+  const raw = String(text || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").trim();
+  if(raw.length < 2) return [];
+  // the names players actually type
+  const short = GOAL_SUG_SHORT[raw.replace(/\s+/g, "")] || raw.split(/\s+/).map(t=>GOAL_SUG_SHORT[t] || t).join(" ");
+  const all = short.split(/\s+/), nums = all.filter(t=>/^\d+$/.test(t)).map(Number);
+  const toks = all.filter(t=>!/^\d+$/.test(t) && !GOAL_SUG_SKIP.has(t));
+  if(!toks.length || toks.join("").length < 2) return [];
+  const num = nums.length ? nums[nums.length - 1] : null, out = [];
+  const rank = name=>String(name).toLowerCase().startsWith(toks.join(" ")) ? 0 : 1;
+  // quests
+  try{
+    const db = questDB();
+    if(db){
+      const hits = Object.keys(db.quests).filter(n=>goalSugMatch(qpLabel(n) + " " + n, toks)).map(n=>({n, st:questStatus(n, db)}));
+      const ord = {ready:0, blocked:1, done:2};
+      hits.sort((a, b)=>(ord[a.st] - ord[b.st]) || (rank(qpLabel(a.n)) - rank(qpLabel(b.n))) || a.n.length - b.n.length);
+      hits.slice(0, 4).forEach(({n, st})=>{
+        const had = goalLinked("quest", n), t = questStepTally(n);
+        out.push({tag:"quest", icon:"🧭", title:qpLabel(n), dim: st === "done",
+          sub: had ? "Already in your goals" : st === "done" ? "Complete" : st === "ready" ? "Ready to start" + (t.total ? `, ${t.total} steps` : "") : "Needs " + (questMissingText(n, db) || "more first"),
+          add: ()=>addLinkedGoal("quest", n, qpLabel(n))});
+      });
+    }
+  }catch(e){}
+  // diary tiers: a region, and a tier if one is named
+  try{
+    const dd = diaryData();
+    if(dd){
+      const tierWord = DIARY_TIERS.find(t=>toks.includes(t)), rest = toks.filter(t=>!DIARY_TIERS.includes(t));
+      if(rest.length) dd.regions.filter(r=>goalSugMatch(r.name, rest)).slice(0, 2).forEach(r=>{
+        const t = tierWord ? r.tiers.find(x=>x.tier === tierWord) : (r.tiers.find(x=>!x.complete && x.total) || r.tiers[r.tiers.length - 1]);
+        if(!t || !t.total) return;
+        const label = `${r.name} ${t.tier} diary`, key = r.name + "|" + t.tier;
+        out.push({tag:"diary", icon:"🗺️", title:label, dim:t.complete, sub: goalLinked("diary", key) ? "Already in your goals" : t.complete ? "Complete" : `${t.done} of ${t.total} tasks done`, add: ()=>addLinkedGoal("diary", key, label)});
+      });
+    }
+  }catch(e){}
+  // skills: the level named, or the next ten and 99
+  try{
+    SKILL_ORDER.filter(k=>toks.length === 1 && toks[0].length >= 3 && goalSugMatch(nice(k), toks)).slice(0, 1).forEach(k=>{
+      const cur = live ? lvlOf(k) : null;
+      const targets = num && num >= 2 && num <= 99 ? [num] : [...new Set([Math.min(99, (Math.floor((cur || 1) / 10) + 1) * 10), 99])];
+      targets.filter(t=>cur == null || t > cur || num).forEach(t=>out.push({tag:"skill", img:skillIconUrl(k), title:`${t} ${nice(k)}`, sub: cur == null ? "Ticks itself from your stats" : cur >= t ? "You are already there" : `You are ${cur}. Ticks itself from your stats.`, dim: cur != null && cur >= t,
+        add: ()=>addGoal({kind:"skill", metric:k, targetType:"level", target:t, note:""})}));
+    });
+  }catch(e){}
+  // bosses and activities: the count named, or the next round one
+  try{
+    [["boss", (live && live.bosses) || {}, "kills", "KC"], ["activity", (live && live.activities) || {}, "score", ""]].forEach(([kind, bucket, field, unit])=>{
+      Object.keys(bucket).filter(k=>goalSugMatch(nice(k), toks)).sort((a, b)=>rank(nice(a)) - rank(nice(b)) || a.length - b.length).slice(0, 2).forEach(k=>{
+        const cur = Math.max(0, +(bucket[k] && bucket[k][field]) || 0);
+        const t = num && num > 0 ? num : (GOAL_KC_STEPS.find(x=>x > cur) || cur * 2);
+        out.push({tag: kind === "boss" ? "boss" : "activity", img:metricIconUrl(kind, k), title:`${fmt(t)} ${nice(k)}${unit ? " " + unit : ""}`, sub:`You are at ${fmt(cur)}. Ticks itself from your stats.`, dim: cur >= t,
+          add: ()=>addGoal({kind, metric:k, target:t, note:""})});
+      });
+    });
+  }catch(e){}
+  return out.slice(0, 8);
+}
+let goalSugList = [], goalSugAt = -1;
+function goalSugDraw(){
+  const box = $("#goalSug"), inp = $("#customText"); if(!box || !inp) return;
+  goalSugList = goalSuggest(inp.value); if(goalSugAt >= goalSugList.length) goalSugAt = -1;
+  if(!goalSugList.length){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="gs-h">Track one of these and it ticks itself <span>arrow keys to pick, Enter alone adds a plain to-do</span></div>` + goalSugList.map((x, i)=>
+    `<button type="button" class="gs-row${i === goalSugAt ? " on" : ""}${x.dim ? " dim" : ""}" data-gsug="${i}"><span class="gs-ic">${x.img ? `<img src="${x.img}" alt="" onerror="this.remove()">` : x.icon || ""}</span><span class="gs-t"><b>${escapeHtml(x.title)}</b><small>${escapeHtml(x.sub || "")}</small></span><span class="pill auto">${x.tag}</span></button>`).join("");
+}
+function goalSugPick(i){
+  const x = goalSugList[i]; if(!x) return;
+  try{ x.add(); }catch(e){ console.error(e); }
+  const inp = $("#customText"); if(inp){ inp.value = ""; inp.focus(); }
+  goalSugAt = -1; goalSugDraw();
 }
 
 function addCustomGoal(text){
@@ -10177,7 +10345,7 @@ function renderTodo(){
     renderHomeTodos();
     return;
   }
-  list.innerHTML = shown.map(({g,p})=> p.custom ? customItemHtml(g,p) : autoItemHtml(g,p)).join("");
+  list.innerHTML = shown.map(({g,p})=> p.linked ? linkItemHtml(g,p) : p.custom ? customItemHtml(g,p) : autoItemHtml(g,p)).join("");
   wireTodoEvents();
   renderHomeTodos();
 }
@@ -10312,6 +10480,7 @@ function customItemHtml(g,p){
 }
 
 function wireTodoEvents(){
+  $$("#todoList [data-linkopen]").forEach(b=>b.onclick=()=>{ const g = state.goals.find(x=>x.id===b.dataset.linkopen); if(g) goalLinkOpen(g); });
   $$("#todoList [data-del]").forEach(b=>b.onclick=()=>{
     state.goals = state.goals.filter(x=>x.id!==b.dataset.del); save(); renderTodo();
   });
@@ -10628,8 +10797,17 @@ $("#addGoalBtn").onclick = ()=>{
     target, note:$("#gNote").value.trim()});
   $("#gTarget").value=""; $("#gNote").value="";
 };
-$("#addCustomBtn").onclick = ()=>{ addCustomGoal($("#customText").value); $("#customText").value=""; };
-$("#customText").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#addCustomBtn").click(); });
+$("#addCustomBtn").onclick = ()=>{ addCustomGoal($("#customText").value); $("#customText").value=""; goalSugAt = -1; goalSugDraw(); };
+$("#customText").addEventListener("keydown",e=>{
+  const n = goalSugList.length;
+  if(e.key==="ArrowDown" && n){ e.preventDefault(); goalSugAt = (goalSugAt + 1) % n; goalSugDraw(); }
+  else if(e.key==="ArrowUp" && n){ e.preventDefault(); goalSugAt = goalSugAt <= 0 ? -1 : goalSugAt - 1; goalSugDraw(); }
+  else if(e.key==="Escape" && n){ e.preventDefault(); e.stopPropagation(); goalSugAt = -1; goalSugList = []; const b = $("#goalSug"); if(b){ b.classList.add("hidden"); b.innerHTML = ""; } }
+  else if(e.key==="Enter"){ if(goalSugAt >= 0 && goalSugList[goalSugAt]){ e.preventDefault(); goalSugPick(goalSugAt); } else $("#addCustomBtn").click(); }
+});
+$("#customText").addEventListener("input", ()=>{ goalSugAt = -1; goalSugDraw(); });
+$("#customText").addEventListener("focus", goalSugDraw);
+$("#goalSug").addEventListener("click", e=>{ const b = e.target.closest("[data-gsug]"); if(b) goalSugPick(+b.dataset.gsug); });
 $("#logAddBtn").onclick = saveLogEntry;
 $("#logCancelBtn").onclick = resetLogForm;
 $("#logMile").onclick = ()=>{ logMilestone=!logMilestone; $("#logMile").classList.toggle("on", logMilestone); };
@@ -21598,6 +21776,7 @@ function qpPopupHtml(n, db){
       <button class="ghost small" data-qpdone2="${e(n)}">${st==="done"?"✅ Done":"⬜ Mark done"}</button>
       ${n!==state.qpTarget?`<button class="ghost small" data-qpfocus="${e(n)}" title="Chart the route to this quest">🧭 Plan this</button>`:""}
       <button class="ghost small" data-qppin="${e(n)}" title="${qpBoardHas(n)?"Take it off the board":"Pin to the board"}">${qpBoardHas(n)?"📌 Pinned":"📌 Pin"}</button>
+      <button class="ghost small" data-qpgoal="${e(n)}" title="${goalLinked("quest", n) ? "Open it in Goals" : "Add it to Goals. It ticks itself when the quest is done."}">${goalLinked("quest", n) ? "🎯 In Goals" : "🎯 Track as a goal"}</button>
       <button class="ghost small" data-qfold="${e(n)}" title="Put in a folder">📁 Folder</button>
       <button class="ghost small" data-qpnotes="${e(n)}" title="A note with the requirements and rewards">📝 Notes</button>
       <a class="ghost small" href="${wiki}" target="_blank" rel="noopener">Wiki ↗</a>
@@ -21677,6 +21856,11 @@ function qpPopWire(db){
     $("#view-quests").scrollIntoView({behavior:"smooth", block:"start"});
   });
   $$("#qpq [data-qpdone2]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const n = b.dataset.qpdone2; qpTick(n, !questDone(n)); });
+  $$("#qpq [data-qpgoal]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const n = b.dataset.qpgoal;
+    if(goalLinked("quest", n)){ try{ qpClose(); }catch(err){} switchView("goals"); }
+    else { addLinkedGoal("quest", n, qpLabel(n)); qpOpen(n, {keep:true}); }
+  });
   $$("#qpq [data-qpdone]").forEach(c=>c.onchange=()=>qpTick(c.dataset.qpdone, c.checked));
   $$("#qpq [data-qppin]").forEach(b=>b.onclick=()=>{
     const n = b.dataset.qppin;
