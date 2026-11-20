@@ -3072,69 +3072,78 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .mt-tour-acts [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){ .mt-tour-spot, .mt-tour-card, .mt-tour{transition:none; animation:none} }
   /* ============ CRAZY (the -crazy commands) ============
-     Overdrive: every pane wears a thick rounded band, and the colours run round it like water in
-     a pipe. The band is a conic gradient in the pane's border box, turned by --cz-a; the pane's
-     own fill (--cz-fill) is laid over the padding box so only the band shows. Each pane is a beat
-     behind its neighbour, so the flow is not in step. The window has the same band, thicker, set
-     in from its edge. Three sets of colours (--cz-stops): cyber (cyan to violet to magenta),
-     rainbow, and theme (the theme's colour and its second colour). Until the app closes.
-     --cz is a registered colour so the glow can run through the hues; --cz-a is the turn. */
+     Overdrive: every pane wears a thick rounded band with power running through it. The band is
+     drawn in the pane's border box, under the pane's own fill (--cz-fill, on the padding box):
+     the colours (--cz-stops) drift round slowly (--cz-a), and over them two white-hot surges race
+     round (--cz-s, eased so they rush and coast), while the glow swells in time (--cz-p). Each
+     pane is a beat behind its neighbour. The window has the same band at the same width, in room
+     the page makes for it, and a mat in the page's colour fills that room: the content shows
+     through a rounded opening that lines up with the sidebar and the command bar, so a pane that
+     scrolls leaves through the opening's edge and never runs under the window's band.
+     Three sets of colours: cyber, rainbow, theme. Until the app closes.
+     Registered properties, so they can be animated: --cz colour, --cz-a and --cz-s turns, --cz-p. */
   @property --cz{syntax:"<color>"; inherits:true; initial-value:#2ff3ff}
   @property --cz-a{syntax:"<angle>"; inherits:false; initial-value:0deg}
+  @property --cz-s{syntax:"<angle>"; inherits:false; initial-value:0deg}
+  @property --cz-p{syntax:"<number>"; inherits:false; initial-value:0}
   @keyframes czCyber{0%,100%{--cz:#2ff3ff} 22%{--cz:#3b8bff} 48%{--cz:#a24dff} 72%{--cz:#ff4de1} 88%{--cz:#7af7ff}}
   @keyframes czRainbow{0%,100%{--cz:#ff3d3d} 16%{--cz:#ffa63d} 33%{--cz:#f4ff3d} 50%{--cz:#3dff7c} 66%{--cz:#3dc8ff} 83%{--cz:#a93dff}}
-  @keyframes czTheme{0%,100%{--cz:var(--gold)} 35%{--cz:var(--acc2, var(--gold2))} 65%{--cz:color-mix(in oklab, var(--gold) 55%, #fff)} 85%{--cz:var(--acc2, var(--gold-dim))}}
+  @keyframes czTheme{0%,100%{--cz:var(--cz-1)} 35%{--cz:var(--cz-2)} 65%{--cz:var(--cz-3)} 85%{--cz:var(--cz-2)}}
   @keyframes czTurn{to{--cz-a:360deg}}
+  @keyframes czSurge{to{--cz-s:360deg}}
+  @keyframes czPulse{0%,100%{--cz-p:0} 38%{--cz-p:1} 62%{--cz-p:.25}}
   @keyframes czBar{to{background-position:200% 0}}
-  @keyframes czBeat{0%,100%{opacity:.75} 50%{opacity:1}}
-  body[data-crazy]{--cz-w:5px; --cz-r:22px; --cz-fill:color-mix(in srgb, var(--panel) 50%, var(--bg))}
+  @keyframes czBeat{0%,100%{opacity:.7} 40%{opacity:1}}
+  body[data-crazy]{--cz-w:6px; --cz-r:22px; --cz-fill:color-mix(in srgb, var(--panel) 50%, var(--bg));
+    /* a surge: a tail that builds, a white head, then nothing; two of them, opposite each other */
+    --cz-surge:transparent 0 6%, color-mix(in srgb, #fff 35%, transparent) 17%, color-mix(in srgb, #fff 80%, transparent) 22%, #fff 24%, transparent 25.5%, transparent 56%, color-mix(in srgb, #fff 35%, transparent) 67%, color-mix(in srgb, #fff 80%, transparent) 72%, #fff 74%, transparent 75.5%, transparent}
   body[data-crazy][data-skin="classic"]{--cz-fill:var(--panel)}
   body[data-crazy="cyber"]{--cz-name:czCyber; --cz-1:#2ff3ff; --cz-2:#a24dff; --cz-3:#ff4de1;
-    --cz-stops:#2ff3ff, #c9fdff 5%, #2ff3ff 11%, #3b8bff 26%, #a24dff 44%, #ff4de1 60%, #ffb3f2 65%, #ff4de1 70%, #a24dff 82%, #3b8bff 92%, #2ff3ff}
+    --cz-stops:#2ff3ff, #3b8bff 16%, #a24dff 34%, #ff4de1 50%, #a24dff 66%, #3b8bff 84%, #2ff3ff}
   body[data-crazy="rainbow"]{--cz-name:czRainbow; --cz-1:#ff3d3d; --cz-2:#3dff7c; --cz-3:#3dc8ff;
     --cz-stops:#ff3d3d, #ffa63d 14%, #f4ff3d 28%, #3dff7c 43%, #3dc8ff 57%, #5b6bff 71%, #a93dff 84%, #ff3d9a 93%, #ff3d3d}
-  body[data-crazy="theme"]{--cz-name:czTheme; --cz-1:var(--gold); --cz-2:var(--bl-b, var(--acc2, var(--gold2))); --cz-3:color-mix(in oklab, var(--gold) 55%, #fff);
-    --cz-stops:var(--cz-1), var(--cz-3) 6%, var(--cz-1) 13%, var(--cz-2) 38%, var(--cz-1) 55%, var(--cz-3) 61%, var(--cz-1) 68%, var(--cz-2) 86%, var(--cz-1)}
+  body[data-crazy="theme"]{--cz-name:czTheme; --cz-1:var(--bl-a, var(--gold)); --cz-2:var(--bl-b, var(--acc2, var(--gold2))); --cz-3:color-mix(in oklab, var(--cz-1) 60%, var(--cz-2));
+    --cz-stops:var(--cz-1), var(--cz-2) 25%, var(--cz-1) 50%, var(--cz-2) 75%, var(--cz-1)}
   body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .daypop, #settingsModal, .goal-sug, .heat-xl-box){
     border:var(--cz-w) solid transparent !important; border-radius:var(--cz-r) !important;
-    background:linear-gradient(var(--cz-fill), var(--cz-fill)) padding-box, conic-gradient(from var(--cz-a), var(--cz-stops)) border-box !important;
-    animation:var(--cz-name) 3.4s linear infinite, czTurn 6.5s linear infinite;
-    box-shadow:0 0 3px color-mix(in srgb, var(--cz) 75%, transparent), 0 0 9px color-mix(in srgb, var(--cz) 45%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent) !important}
+    background:linear-gradient(var(--cz-fill), var(--cz-fill)) padding-box, conic-gradient(from var(--cz-s), var(--cz-surge)) border-box, conic-gradient(from var(--cz-a), var(--cz-stops)) border-box !important;
+    animation:var(--cz-name) 3.4s linear infinite, czTurn 9s linear infinite, czSurge 2.6s cubic-bezier(.62,0,.3,1) infinite, czPulse 2.6s ease-in-out infinite;
+    box-shadow:0 0 calc(3px + var(--cz-p) * 3px) color-mix(in srgb, var(--cz) 80%, transparent), 0 0 calc(6px + var(--cz-p) * 5px) color-mix(in srgb, var(--cz) 48%, transparent), inset 0 0 calc(20px + var(--cz-p) * 14px) color-mix(in srgb, var(--cz) 11%, transparent) !important}
   body[data-crazy] :is(#settingsModal, .daypop, .goal-sug, .heat-xl-box, .term-float){--cz-fill:var(--panel)}
   /* list rows are too many and too small for a band: a round edge and the glow */
   body[data-crazy] .item{animation:var(--cz-name) 3.4s linear infinite; border-color:var(--cz) !important; border-radius:14px !important;
-    box-shadow:0 0 0 1px color-mix(in srgb, var(--cz) 55%, transparent), 0 0 14px color-mix(in srgb, var(--cz) 30%, transparent) !important}
-  /* each pane a beat behind the last: the water is not in step from one pane to the next */
-  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+2){animation-delay:-.85s}
-  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+3){animation-delay:-1.7s}
-  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n){animation-delay:-2.55s}
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--cz) 55%, transparent), 0 0 9px color-mix(in srgb, var(--cz) 30%, transparent) !important}
+  /* each pane a beat behind the last: the surges are not in step from one pane to the next */
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+2){animation-delay:-.65s}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+3){animation-delay:-1.3s}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n){animation-delay:-1.95s}
   body[data-crazy] :is(.bar, .bar i, .hs-strip i){border-radius:999px !important}
-  body[data-crazy] .bar i, body[data-crazy] .hs-strip i{background:linear-gradient(90deg, var(--cz-1), var(--cz-2), var(--cz-3), var(--cz-1)) 0 0 / 200% 100% !important; animation:czBar 1.6s linear infinite; box-shadow:0 0 8px color-mix(in srgb, var(--cz-2) 60%, transparent)}
+  body[data-crazy] .bar i, body[data-crazy] .hs-strip i{background:linear-gradient(90deg, var(--cz-1), var(--cz-2), var(--cz-3), var(--cz-1)) 0 0 / 200% 100% !important; animation:czBar 1.1s linear infinite; box-shadow:0 0 8px color-mix(in srgb, var(--cz-2) 60%, transparent)}
   body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on{animation:var(--cz-name) 3.4s linear infinite; color:var(--cz) !important; text-shadow:0 0 10px color-mix(in srgb, var(--cz) 70%, transparent)}
   body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name){animation:var(--cz-name) 3.4s linear infinite; text-shadow:0 0 14px color-mix(in srgb, var(--cz) 55%, transparent)}
-  /* the window's own band: the same water, thicker, and a glow that breathes. The page makes room
-     for it: the gutter grows by the band's footprint (--cz-room), and the sidebar and the command
-     bar follow, so the band is as far from the panes as the panes are from each other and its
-     corners are concentric with theirs. */
-  #czFrame{position:fixed; inset:3px; z-index:9500; pointer-events:none; padding:7px; border-radius:calc(var(--cz-r) + 17px) !important;
-    background:conic-gradient(from var(--cz-a), var(--cz-stops));
+  /* the window: the same band at the same width, a glow that beats, and the mat */
+  #czFrame{position:fixed; inset:4px; z-index:9500; pointer-events:none; padding:var(--cz-w); border-radius:calc(var(--cz-r) + 16px) !important;
+    background:conic-gradient(from var(--cz-s), var(--cz-surge)), conic-gradient(from var(--cz-a), var(--cz-stops));
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation:czTurn 5s linear infinite; filter:drop-shadow(0 0 5px var(--cz-2))}
-  #czGlow{position:fixed; inset:3px; border-radius:calc(var(--cz-r) + 17px) !important; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
-    box-shadow:inset 0 0 70px color-mix(in srgb, var(--cz) 34%, transparent), inset 0 0 14px color-mix(in srgb, var(--cz) 60%, transparent)}
+    animation:czTurn 9s linear infinite, czSurge 2.6s cubic-bezier(.62,0,.3,1) infinite; filter:drop-shadow(0 0 3px var(--cz-2))}
+  #czGlow{position:fixed; inset:4px; border-radius:calc(var(--cz-r) + 16px) !important; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 2.6s ease-in-out infinite;
+    box-shadow:inset 0 0 60px color-mix(in srgb, var(--cz) 30%, transparent), inset 0 0 12px color-mix(in srgb, var(--cz) 55%, transparent)}
+  #czMat{display:none}
   @media (min-width:701px){
     body[data-crazy]:not(.dock){--cz-room:10px; --cz-pad:calc(var(--gap, 10px) + var(--cz-room))}
     body[data-crazy]:not(.dock) .app{padding:var(--cz-pad)}
     body[data-crazy]:not(.dock) .sidebar{top:var(--cz-pad); height:calc(100vh - var(--cz-pad) * 2)}
+    /* the mat: the page's colour everywhere outside a rounded opening the size of the content.
+       Above the page and its sticky bars (25), under the popups (60 and up). */
+    body[data-crazy]:not(.dock) #czMat{display:block; position:fixed; inset:var(--cz-pad); z-index:30; pointer-events:none; border-radius:var(--cz-r) !important; box-shadow:0 0 0 100vmax var(--bg)}
     body[data-skin="term"][data-crazy]:not(.dock) #termPath.term-path{top:var(--cz-pad);
-      /* the last two shadows are covers in the page's colour: what scrolls up goes behind the bar
-         instead of showing above it and round its corners */
-      box-shadow:0 0 3px color-mix(in srgb, var(--cz) 75%, transparent), 0 0 9px color-mix(in srgb, var(--cz) 45%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent),
-        0 0 0 calc(var(--gap, 10px) / 2) var(--bg), 0 calc(-1 * var(--cz-pad)) 0 calc(var(--gap, 10px) / 2) var(--bg) !important}
+      /* the last shadow is a cover in the page's colour: what scrolls up goes behind the bar
+         instead of showing round its corners */
+      box-shadow:0 0 calc(3px + var(--cz-p) * 3px) color-mix(in srgb, var(--cz) 80%, transparent), 0 0 calc(6px + var(--cz-p) * 5px) color-mix(in srgb, var(--cz) 48%, transparent), inset 0 0 calc(20px + var(--cz-p) * 14px) color-mix(in srgb, var(--cz) 11%, transparent), 0 0 0 calc(var(--gap, 10px) / 2) var(--bg) !important}
   }
   /* a phone, or a narrow window: no band round the window (it would sit on the dock), thinner bands */
-  @media (max-width:700px){ body[data-crazy]{--cz-w:4px; --cz-r:18px} #czFrame{display:none} #czGlow{inset:0; border-radius:0} }
-  body.dock #czFrame{display:none} body.dock #czGlow{inset:0; border-radius:0}
+  @media (max-width:700px){ body[data-crazy]{--cz-w:4px; --cz-r:18px} #czFrame{display:none} #czGlow{inset:0; border-radius:0 !important} }
+  body.dock #czFrame{display:none} body.dock #czGlow{inset:0; border-radius:0 !important}
   @media (prefers-reduced-motion:reduce){
     body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box), body[data-crazy] .bar i, body[data-crazy] .hs-strip i, body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on, body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name), #czFrame, #czGlow{animation:none}
     body[data-crazy]{--cz:var(--cz-1)}
@@ -17286,13 +17295,13 @@ const CRAZY_NAMES = {cyber:"Overdrive", rainbow:"Rainbow overdrive", theme:"Over
 function crazySet(mode){
   const b = document.body, cur = b.dataset.crazy || "";
   if(!mode || mode === "off" || mode === cur){
-    delete b.dataset.crazy; ["czFrame", "czGlow"].forEach(id=>{ const e = document.getElementById(id); if(e) e.remove(); });
+    delete b.dataset.crazy; ["czFrame", "czGlow", "czMat"].forEach(id=>{ const e = document.getElementById(id); if(e) e.remove(); });
     if(cur) setTimeout(()=>{ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 60);
     return cur ? "Overdrive is off." : "Overdrive is not on.";
   }
   b.dataset.crazy = mode;
   if(!cur) setTimeout(()=>{ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 60);
-  ["czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
+  ["czMat", "czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
   return `${CRAZY_NAMES[mode]} is on. The same command again turns it off.`;
 }
 [["crazy", "cyber", "Overdrive: every pane and the window itself get a thick glowing band, with cyan, violet and magenta running round it.", "Overdrive: thick glowing bands, cyan through violet to magenta."],
