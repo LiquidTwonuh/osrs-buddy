@@ -17163,7 +17163,7 @@ function arcadeReveal(go){
   if(!arcadeOpen){ arcadeOpen = true; b.classList.remove("hidden"); b.classList.add("nav-secret"); try{ dockRender(); }catch(e){} }
   if(go) switchView("arcade");
 }
-termDef(["arcade", "games", "corner"], "arcade", "Opens the Game corner. It stays off the sidebar until this is typed, then sits there lit until the app closes.", "App", ()=>({hint:`<u>enter</u> opens the Game corner`, run:()=>{ const was = arcadeOpen; arcadeReveal(true); termOut(was ? "The Game corner is open already." : "The Game corner is open. It stays in the sidebar until the app closes."); }}), {bare:true});
+termDef(["arcade", "games", "corner"], "arcade", "Opens the Game corner. It stays off the sidebar until this is typed, then sits there lit until the app closes.", "App", ()=>({hint:`<u>enter</u> opens the Game corner`, run:()=>{ const was = arcadeOpen; arcadeReveal(true); termOut(was ? "The Game corner is open already." : "The Game corner is open. It stays in the sidebar until the app closes."); }}), {bare:true, egg:"The Game corner and its games."});
 termDef(["reset"], "reset layout", "Puts every page's panes, Home's widgets and the console back where they started. Settings, Appearance has the same button.", "App", rest=>/^layout$/i.test(rest.trim()) ? {hint:`<u>enter</u> resets the layout of every page`, run:()=>layoutReset("all")} : "reset takes layout: -reset layout", {soft:true});
 termDef(["panes"], "panes reset", "Puts Home's panes back where they started.", "App", rest=>rest.trim().toLowerCase() === "reset" ? {hint:`<u>enter</u> puts Home's panes back`, run:()=>{ htArrReset(); termOut("Home's panes are back where they started."); }} : "panes takes reset", {soft:true});
 // ============ CRAZY ============
@@ -17181,15 +17181,15 @@ function crazySet(mode){
   ["czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
   return `${CRAZY_NAMES[mode]} is on. The same command again turns it off.`;
 }
-[["crazy", "cyber", "Overdrive: every pane and the window itself glow and run from cyan through violet to magenta."],
- ["crazyrainbow", "rainbow", "Overdrive in every colour, shifting through the rainbow."],
- ["crazytheme", "theme", "Overdrive in the colours of the theme you have on."]].forEach(([name, mode, about])=>{
+[["crazy", "cyber", "Overdrive: every pane and the window itself glow and run from cyan through violet to magenta.", "Overdrive: everything glows, cyan through violet to magenta."],
+ ["crazyrainbow", "rainbow", "Overdrive in every colour, shifting through the rainbow.", "Overdrive through the rainbow."],
+ ["crazytheme", "theme", "Overdrive in the colours of the theme you have on.", "Overdrive in your theme's colours."]].forEach(([name, mode, about, egg])=>{
   termDef([name], name + " [off]", about + " The same command again, or " + name + " off, stops it. It lasts until the app closes.", "App", rest=>{
     const w = String(rest || "").trim().toLowerCase().replace(/^-/, "");
     if(w && w !== "off") return name + " takes nothing, or off";
     const on = document.body.dataset.crazy === mode;
     return {hint:`<u>enter</u> ${w === "off" || on ? "turns overdrive off" : "turns " + CRAZY_NAMES[mode].toLowerCase() + " on"}`, run:()=>termOut(crazySet(w === "off" ? "off" : mode))};
-  }, {soft:true});
+  }, {soft:true, egg});
 });
 termDef(["tour"], "tour", "A short walk through the pages and the terminal, and what each is for.", "App", ()=>({hint:`<u>enter</u> starts the tour`, quiet:true, run:()=>tourStart({})}), {bare:true});
 termDef(["boot"], "boot [first]", "Plays the launch screen again. boot first previews a first launch with its tour; your save is not touched.", "App", rest=>{
@@ -17217,13 +17217,24 @@ termDef(["unalias"], "unalias <name>", "Removes a command you made.", "App", res
   return {hint:`<u>enter</u> removes <span class="y">${tE(name)}</span>`, run:()=>{ delete al[name]; save(); termOut(`Removed ${tE(name)}.`); }};
 });
 termDef(["exit"], "exit", "Puts the command line away.", "App", ()=>({hint:`<u>enter</u> puts the command line away`, run:()=>{ tpClose(true); tlClose(); }, quiet:true}), {bare:true});
+// ---- the hidden commands ----
+// A command defined with egg (a line saying what it is) is one of the fun ones: left out of -help
+// and never completed from its first letters, though it runs when typed in full. -egg, or
+// -secret, lists them; that pair is hidden the same way (Josh, 2026-11-20).
+termDef(["buddy"], "buddy", "Plays the farewell to the app's old name, OSRS Buddy.", "App", ()=>({hint:`<u>enter</u> plays the farewell to Old Buddy`, quiet:true, run:()=>farewellPlay(true)}), {bare:true, egg:"The farewell to the app's old name."});
+termDef(["egg", "secret"], "egg", "Lists the hidden commands. secret does the same.", "App", ()=>({hint:`<u>enter</u> lists the hidden commands`, run:()=>{
+  const eggs = TERM_CMD_LIST.filter(c=>typeof c.egg === "string"), w = Math.max(...eggs.map(c=>c.name.length)) + 3;
+  termOut(termLn(`<b>Hidden commands</b>`) + eggs.map(c=>termLn(termBtn("-" + c.name, "-" + c.name) + " ".repeat(w - c.name.length) + `<span class="dim">${tE(c.egg)}</span>`)).join("")
+    + termLn(`<span class="dim">Click one to run it. None of them are listed in -help.</span>`));
+}}), {bare:true, egg:true});
+
 termDef(["help", "man", "h", "?"], "help [command]", "Lists the commands, or says what one does.", "App", rest=>{
   const one = rest.trim().replace(/^-+/, "").toLowerCase(), d = one ? TERM_CMDS[one] : null;
   if(one && !d) return `No command called ${one}. help lists them.`;
   if(d) return {hint:`<u>enter</u> says what ${tE(d.name)} does`, run:()=>termOut(termLn(`<b>${tE(d.use)}</b>`) + termLn(tE(d.about)) + (d.names.length > 1 ? termLn(`<span class="dim">Also: ${tE(d.names.slice(1).join(", "))}</span>`) : ""))};
   return {hint:`<u>enter</u> lists the commands`, run:()=>{
     const groups = ["Go", "Write", "Look up", "App"];
-    termOut(groups.map(g=>termLn(`<span class="dim">${tE(g.toLowerCase().padEnd(8, " "))}</span>` + TERM_CMD_LIST.filter(c=>c.group === g).map(c=>termBtn("help " + c.name, c.name)).join(" "))).join("")
+    termOut(groups.map(g=>termLn(`<span class="dim">${tE(g.toLowerCase().padEnd(8, " "))}</span>` + TERM_CMD_LIST.filter(c=>c.group === g && !c.egg).map(c=>termBtn("help " + c.name, c.name)).join(" "))).join("")
       + termLn(`<span class="dim">A hyphen in front means "this is a command": -log, -help. ~ is a path: ~ is Home, ~/scroll/journal a section. Join two with &amp;&amp;. Tab completes, the up arrow brings back the last line. Anything that is not a command is read as before: an action, a page, a skill, a question, or a note. Click a name for what it does.</span>`));
   }};
 });
@@ -17263,7 +17274,7 @@ function termResolve(raw, depth){
   if(r) return Object.assign({cmd:true}, r);
   if(strict){
     // a hyphen promises a command: complete the name if it can only be one, and say so if it is none
-    const hits = TERM_CMD_LIST.filter(c=>c.names.some(n=>n.startsWith(w0)));
+    const hits = TERM_CMD_LIST.filter(c=>!c.egg && c.names.some(n=>n.startsWith(w0)));
     if(hits.length === 1 && !/\s/.test(v)) return {hint:`<u>tab</u> completes <span class="c">-${tE(hits[0].name)}</span>: ${tE(hits[0].about)}`, fill:"-" + hits[0].name + " ", cmd:true, run:()=>{ const rr = termResolve("-" + hits[0].name); if(rr) rr.run(); }};
     const msg = hits.length > 1 && !/\s/.test(v) ? `-${w0} could be ${hits.map(c=>c.name).join(", ")}` : `No command called -${w0}. -help lists them.`;
     return {hint:tE(msg), cmd:true, run:()=>termOut(`<span class="warn">${tE(msg)}</span>`)};
