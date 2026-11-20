@@ -3072,10 +3072,13 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .mt-tour-acts [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){ .mt-tour-spot, .mt-tour-card, .mt-tour{transition:none; animation:none} }
   /* ============ CRAZY (the -crazy commands) ============
-     Overdrive: every pane's border and glow runs through a set of hues, each pane a beat behind
-     its neighbour so the light travels, and a ring of light circles the window. Three sets:
-     cyber (cyan to violet to magenta), rainbow, and theme (the theme's own two colours). Until the
-     app closes. --cz is a registered colour so it can be animated; --cz-a turns the ring. */
+     Overdrive: every pane wears a thick rounded band, and the colours run round it like water in
+     a pipe. The band is a conic gradient in the pane's border box, turned by --cz-a; the pane's
+     own fill (--cz-fill) is laid over the padding box so only the band shows. Each pane is a beat
+     behind its neighbour, so the flow is not in step. The window has the same band, thicker, set
+     in from its edge. Three sets of colours (--cz-stops): cyber (cyan to violet to magenta),
+     rainbow, and theme (the theme's colour and its second colour). Until the app closes.
+     --cz is a registered colour so the glow can run through the hues; --cz-a is the turn. */
   @property --cz{syntax:"<color>"; inherits:true; initial-value:#2ff3ff}
   @property --cz-a{syntax:"<angle>"; inherits:false; initial-value:0deg}
   @keyframes czCyber{0%,100%{--cz:#2ff3ff} 22%{--cz:#3b8bff} 48%{--cz:#a24dff} 72%{--cz:#ff4de1} 88%{--cz:#7af7ff}}
@@ -3084,26 +3087,39 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   @keyframes czTurn{to{--cz-a:360deg}}
   @keyframes czBar{to{background-position:200% 0}}
   @keyframes czBeat{0%,100%{opacity:.75} 50%{opacity:1}}
-  body[data-crazy="cyber"]{--cz-name:czCyber; --cz-1:#2ff3ff; --cz-2:#a24dff; --cz-3:#ff4de1}
-  body[data-crazy="rainbow"]{--cz-name:czRainbow; --cz-1:#ff3d3d; --cz-2:#3dff7c; --cz-3:#3dc8ff}
-  body[data-crazy="theme"]{--cz-name:czTheme; --cz-1:var(--gold); --cz-2:var(--acc2, var(--gold2)); --cz-3:color-mix(in oklab, var(--gold) 55%, #fff)}
-  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box){
-    animation:var(--cz-name) 3.4s linear infinite; border-color:var(--cz) !important;
-    box-shadow:0 0 0 1px color-mix(in srgb, var(--cz) 55%, transparent), 0 0 18px color-mix(in srgb, var(--cz) 38%, transparent), inset 0 0 22px color-mix(in srgb, var(--cz) 9%, transparent) !important}
-  /* each pane a beat behind the last: the light moves across the page instead of blinking as one */
+  body[data-crazy]{--cz-w:5px; --cz-r:22px; --cz-fill:color-mix(in srgb, var(--panel) 50%, var(--bg))}
+  body[data-crazy][data-skin="classic"]{--cz-fill:var(--panel)}
+  body[data-crazy="cyber"]{--cz-name:czCyber; --cz-1:#2ff3ff; --cz-2:#a24dff; --cz-3:#ff4de1;
+    --cz-stops:#2ff3ff, #c9fdff 5%, #2ff3ff 11%, #3b8bff 26%, #a24dff 44%, #ff4de1 60%, #ffb3f2 65%, #ff4de1 70%, #a24dff 82%, #3b8bff 92%, #2ff3ff}
+  body[data-crazy="rainbow"]{--cz-name:czRainbow; --cz-1:#ff3d3d; --cz-2:#3dff7c; --cz-3:#3dc8ff;
+    --cz-stops:#ff3d3d, #ffa63d 14%, #f4ff3d 28%, #3dff7c 43%, #3dc8ff 57%, #5b6bff 71%, #a93dff 84%, #ff3d9a 93%, #ff3d3d}
+  body[data-crazy="theme"]{--cz-name:czTheme; --cz-1:var(--gold); --cz-2:var(--bl-b, var(--acc2, var(--gold2))); --cz-3:color-mix(in oklab, var(--gold) 55%, #fff);
+    --cz-stops:var(--cz-1), var(--cz-3) 6%, var(--cz-1) 13%, var(--cz-2) 38%, var(--cz-1) 55%, var(--cz-3) 61%, var(--cz-1) 68%, var(--cz-2) 86%, var(--cz-1)}
+  body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .daypop, #settingsModal, .goal-sug, .heat-xl-box){
+    border:var(--cz-w) solid transparent !important; border-radius:var(--cz-r) !important;
+    background:linear-gradient(var(--cz-fill), var(--cz-fill)) padding-box, conic-gradient(from var(--cz-a), var(--cz-stops)) border-box !important;
+    animation:var(--cz-name) 3.4s linear infinite, czTurn 6.5s linear infinite;
+    box-shadow:0 0 5px color-mix(in srgb, var(--cz) 70%, transparent), 0 0 24px color-mix(in srgb, var(--cz) 42%, transparent), inset 0 0 26px color-mix(in srgb, var(--cz) 10%, transparent) !important}
+  body[data-crazy] :is(#settingsModal, .daypop, .goal-sug, .heat-xl-box, .term-float){--cz-fill:var(--panel)}
+  /* list rows are too many and too small for a band: a round edge and the glow */
+  body[data-crazy] .item{animation:var(--cz-name) 3.4s linear infinite; border-color:var(--cz) !important; border-radius:14px !important;
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--cz) 55%, transparent), 0 0 14px color-mix(in srgb, var(--cz) 30%, transparent) !important}
+  /* each pane a beat behind the last: the water is not in step from one pane to the next */
   body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+2){animation-delay:-.85s}
   body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n+3){animation-delay:-1.7s}
   body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box):nth-child(4n){animation-delay:-2.55s}
+  body[data-crazy] :is(.bar, .bar i, .hs-strip i){border-radius:999px !important}
   body[data-crazy] .bar i, body[data-crazy] .hs-strip i{background:linear-gradient(90deg, var(--cz-1), var(--cz-2), var(--cz-3), var(--cz-1)) 0 0 / 200% 100% !important; animation:czBar 1.6s linear infinite; box-shadow:0 0 8px color-mix(in srgb, var(--cz-2) 60%, transparent)}
   body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on{animation:var(--cz-name) 3.4s linear infinite; color:var(--cz) !important; text-shadow:0 0 10px color-mix(in srgb, var(--cz) 70%, transparent)}
   body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name){animation:var(--cz-name) 3.4s linear infinite; text-shadow:0 0 14px color-mix(in srgb, var(--cz) 55%, transparent)}
-  /* the window's own frame: a ring of light that circles it, and a glow that breathes */
-  #czFrame{position:fixed; inset:0; z-index:9500; pointer-events:none; padding:3px;
-    background:conic-gradient(from var(--cz-a), var(--cz-1), var(--cz-2), var(--cz-3), transparent 38%, transparent 52%, var(--cz-2), var(--cz-1));
+  /* the window's own band: the same water, thicker, set in from the edge, and a glow that breathes */
+  #czFrame{position:fixed; inset:5px; z-index:9500; pointer-events:none; padding:8px; border-radius:30px;
+    background:conic-gradient(from var(--cz-a), var(--cz-stops));
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation:czTurn 2.8s linear infinite; filter:drop-shadow(0 0 6px var(--cz-2))}
-  #czGlow{position:fixed; inset:0; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
+    animation:czTurn 5s linear infinite; filter:drop-shadow(0 0 8px var(--cz-2))}
+  #czGlow{position:fixed; inset:5px; border-radius:30px; z-index:9499; pointer-events:none; animation:var(--cz-name) 3.4s linear infinite, czBeat 1.7s ease-in-out infinite;
     box-shadow:inset 0 0 70px color-mix(in srgb, var(--cz) 34%, transparent), inset 0 0 14px color-mix(in srgb, var(--cz) 60%, transparent)}
+  @media (max-width:700px){ body[data-crazy]{--cz-w:4px; --cz-r:18px} #czFrame{inset:3px; padding:5px; border-radius:22px} #czGlow{inset:3px; border-radius:22px} }
   @media (prefers-reduced-motion:reduce){
     body[data-crazy] :is(.panel, #homeTerm section, .sidebar, .term-path, .term-rail, .term-float, .set-group, .stat, .item, .daypop, #settingsModal, .goal-sug, .heat-xl-box), body[data-crazy] .bar i, body[data-crazy] .hs-strip i, body[data-crazy] .navitem.active, body[data-crazy] :is(.seg, .set-rail) button.on, body[data-crazy] :is(h2, h3, .brand, .sh-word, .ht-name), #czFrame, #czGlow{animation:none}
     body[data-crazy]{--cz:var(--cz-1)}
@@ -17216,7 +17232,7 @@ function crazySet(mode){
   ["czGlow", "czFrame"].forEach(id=>{ if(!document.getElementById(id)){ const e = document.createElement("div"); e.id = id; e.setAttribute("aria-hidden", "true"); b.appendChild(e); } });
   return `${CRAZY_NAMES[mode]} is on. The same command again turns it off.`;
 }
-[["crazy", "cyber", "Overdrive: every pane and the window itself glow and run from cyan through violet to magenta.", "Overdrive: everything glows, cyan through violet to magenta."],
+[["crazy", "cyber", "Overdrive: every pane and the window itself get a thick glowing band, with cyan, violet and magenta running round it.", "Overdrive: thick glowing bands, cyan through violet to magenta."],
  ["crazyrainbow", "rainbow", "Overdrive in every colour, shifting through the rainbow.", "Overdrive through the rainbow."],
  ["crazytheme", "theme", "Overdrive in the colours of the theme you have on.", "Overdrive in your theme's colours."]].forEach(([name, mode, about, egg])=>{
   termDef([name], name + " [off]", about + " The same command again, or " + name + " off, stops it. It lasts until the app closes.", "App", rest=>{
