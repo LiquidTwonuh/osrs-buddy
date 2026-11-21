@@ -4449,6 +4449,10 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
      it. Settings, Appearance turns the typing off and it is a plain path again. */
   body[data-skin="term"] .term-path{position:relative; display:block; overflow:visible}
   body[data-skin="term"]:not(.dock) .term-path{position:sticky; top:var(--gap); z-index:25}
+  /* Once the page has scrolled (tp-stuck, set by the script) the bar is the top of the window:
+     the strip above it is covered, and it is solid, so nothing passes over or through it. */
+  body[data-skin="term"].tp-stuck:not(.dock) #termPath.term-path{background:color-mix(in srgb, var(--panel) 50%, var(--bg)); -webkit-backdrop-filter:none; backdrop-filter:none}
+  body[data-skin="term"].tp-stuck:not(.dock) #termPath.term-path::before{content:""; position:absolute; left:-1px; right:-1px; bottom:100%; height:calc(var(--gap) + 2px); background:var(--bg); pointer-events:none}
   body[data-skin="term"] .tp-row{display:flex; align-items:baseline; gap:0; min-width:0; margin:0; white-space:nowrap; cursor:text}
   body[data-skin="term"] .tp-pre{flex:none}
   body[data-skin="term"] #tpIn{flex:1 1 80px; min-width:60px; width:auto; height:auto; min-height:0; margin:0 0 0 8px; padding:0; background:none; border:0; outline:0; box-shadow:none;
@@ -5639,6 +5643,24 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   #settingsModal .acc2-row button{flex:none; white-space:nowrap}
   #settingsModal .acc2-row small[id$="Val"]{min-width:4.6em}
   #settingsModal .set-default{border-color:var(--gold-dim); color:var(--gold); white-space:nowrap}
+  /* Settings, Presets */
+  .ps-new{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .ps-new input[type=text]{flex:1 1 220px; max-width:340px; min-width:0}
+  #settingsModal .ps-row .lbl{display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:3px 12px}
+  .ps-row .ps-ic{grid-row:1 / span 2; width:26px; height:26px; object-fit:contain}
+  .ps-row .ps-name{display:flex; align-items:center; gap:9px; min-width:0; flex-wrap:wrap}
+  .ps-row .ps-name b{overflow-wrap:anywhere}
+  .ps-row .ps-name input[type=text]{flex:1 1 160px; min-width:0; padding:4px 8px}
+  .ps-row .ps-on{font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold)}
+  .ps-row .ps-chips{display:inline-flex; gap:4px}
+  .ps-row .ps-chips i{width:11px; height:11px; border:1px solid var(--line, var(--border))}
+  #settingsModal .ps-row small{grid-column:2}
+  #settingsModal .ps-row .set-ctl button{white-space:nowrap}
+  .ps-row.on{box-shadow:inset 2px 0 0 var(--gold)}
+  .ps-row.new{animation:psIn .32s cubic-bezier(.2,.7,.2,1)}
+  .ps-none{margin:0; padding:4px 0 2px; color:var(--muted); font-size:12.5px; line-height:1.5}
+  @keyframes psIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){ .ps-row.new{animation:none} }
   .acc2-sw{flex:none; width:24px; height:24px; border-radius:50%; background:var(--acc2, var(--gold)); border:1px solid var(--line); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc2, var(--gold)) 25%, transparent)}
   .acc2-row input[type=range]{flex:1 1 200px; width:auto; height:10px; margin:0; border-radius:5px; appearance:none; -webkit-appearance:none; outline:0; cursor:pointer;
     background:linear-gradient(90deg, oklch(.8 .11 0), oklch(.8 .11 60), oklch(.8 .11 120), oklch(.8 .11 180), oklch(.8 .11 240), oklch(.8 .11 300), oklch(.8 .11 360))}
@@ -6225,6 +6247,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         <button data-settab="appearance"><i>◧</i>Appearance</button>
         <button data-settab="theme"><i>◉</i>Theme</button>
         <button data-settab="type"><i>A</i>Type</button>
+        <button data-settab="presets"><i>◈</i>Presets</button>
         <div class="sr-h">Data</div>
         <button data-settab="claude"><i>✦</i>Claude</button>
         <button data-settab="backups"><i>⇓</i>Backups</button>
@@ -6304,6 +6327,17 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row term-only"><div class="lbl"><b>Size</b><small>Grows the letters without moving the layout. Takes a picked face.</small></div><div class="type-row"><input type="range" id="tsize" min="90" max="125" step="5" aria-label="Type size"><small id="tsizeVal"></small></div></div>
             <div class="set-row"><div class="lbl"><b>Weight</b><small>Thickens the text in either look, regular to <span class="set-nw">bold. <button type="button" class="set-tip" aria-label="More about this" data-tip="Regular text rises first, and the heavier text follows as the slider passes it. The terminal keeps its own.">?</button></span></small></div><div class="type-row"><input type="range" id="tweight" min="400" max="700" step="50" aria-label="Type weight"><small id="tweightVal"></small></div></div>
             <div class="set-row"><div class="lbl"><b>Reset to default</b><small>Font, size and weight back to how the look comes.</small></div><button class="ghost small set-default" id="typeReset">Reset to default</button></div>
+          </div>
+        </section>
+        <section class="set-pane hidden" data-setpane="presets">
+          <div class="set-group">
+            <div class="set-row col"><div class="lbl"><b>Save this look</b><small>Keeps how the app looks right now under a name. Save as many as you <span class="set-nw">like. <button type="button" class="set-tip" aria-label="More about this" data-tip="A preset holds the look, the theme and the colours you gave it, how bars and figures are filled, the bar style, the backdrop, scene art, and the font, size and weight. Where your panes sit is not part of one.">?</button></span></small></div>
+              <div class="ps-new"><input type="text" id="presetName" maxlength="40" placeholder="Name it" autocomplete="off" aria-label="A name for the preset"><button class="small" id="presetSave">Save preset</button></div></div>
+            <div class="set-row hidden" id="presetUndoRow"><div class="lbl"><b>Go back</b><small id="presetUndoNote"></small></div><button class="ghost small set-default" id="presetUndo">Put it back</button></div>
+          </div>
+          <div class="set-group">
+            <div class="set-h">Your presets</div>
+            <div id="presetList"></div>
           </div>
         </section>
         <section class="set-pane hidden" data-setpane="claude">
@@ -7649,7 +7683,7 @@ async function backupDaily(){
 // rest of the code never knows profiles exist); inactive ones are stashed under PROF_KEY.
 // Switching = stash current, restore (or create) the other. Nothing is ever merged.
 const PROF_KEY = "osrs_todo_profiles_v1";
-const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","blendHues","barCol","outline","bootHold","tourDone"];
+const PROFILE_SHARED = ["theme","font","exactNums","tabMemory","autoRefresh","questDB","wikiCache","updCheck","lastView","setupDone","clogDB","boostDB","caDB","diaryDB","guideDB","mmgDB","priceMap","homeArr","homeHide","homeH","homeColW","homeSplit","wfHide","wfOrder","wfSize","wideFill","themeArt","termFloat","termRail","termLast","termKey","termCloseTips","backdrop","cofferLayout","pageEdit","pageOrder","barStyle","barBlend","textBlend","blendHues","barCol","outline","bootHold","tourDone","presets","skin","acc2","typeSize","typeWeight"];
 function profStore(){ try{ return JSON.parse(localStorage.getItem(PROF_KEY)) || {stash:{}}; }catch(e){ return {stash:{}}; } }
 function profSaveStore(p){ localStorage.setItem(PROF_KEY, JSON.stringify(p)); }
 function profName(){ return (state.playerMeta && state.playerMeta.displayName) || state.username || ""; }
@@ -17361,6 +17395,16 @@ termDef(["uptime"], "uptime", "How many days you have logged and the streak you 
 
 // ---- the app itself ----
 termDef(["theme"], "theme <name>", "Sets the colour theme.", "App", rest=>{ const r = rest.trim() ? termLoose("theme " + rest.trim()) : null; return r && /^theme /.test(r.fill || "") ? r : rest.trim() ? `No theme called ${rest.trim()}.` : "theme needs a name: theme night"; }, {soft:true});
+termDef(["preset", "presets"], "preset [name] | preset save <name>", "Puts a saved look on, or saves the one you have. On its own it lists them.", "App", rest=>{
+  const v = rest.trim(), list = presetList(), sv = v.match(/^save(?:\s+(.*))?$/i);
+  if(sv) return {hint:`<u>enter</u> saves this look${sv[1] ? ` as <span class="c">${tE(sv[1].trim())}</span>` : ""}`, run:()=>{ const r = presetSave(sv[1] || ""); try{ renderPresets(); }catch(e){} termLog("s", r.replaced ? `${r.name} now holds this look.` : `Saved this look as ${r.name}.`); }};
+  if(!v) return {hint:`<u>enter</u> lists your presets`, run:()=>termOut(list.length
+    ? termLn(`<b>Presets</b>`) + termLn(list.map(p=>termBtn("preset " + p.name, p.name)).join("  ")) + termLn(`<span class="dim">Click one to put it on. preset save and a name keeps the look you have now.</span>`)
+    : termLn(`No presets yet. <span class="dim">preset save and a name keeps the look you have now.</span>`))};
+  const low = v.toLowerCase(), p = list.find(x=>x.name.toLowerCase() === low) || list.find(x=>x.name.toLowerCase().startsWith(low));
+  if(!p) return `No preset called ${v}. preset lists them.`;
+  return {hint:`<u>enter</u> puts on <span class="c">${tE(p.name)}</span>`, fill:"preset " + p.name.toLowerCase(), run:()=>{ presetApply(p); try{ renderPresets(); }catch(e){} termLog("s", `${p.name} is on.`); }};
+}, {soft:true});
 termDef(["layout"], "layout mosaic | orderly", "Sets how Home's panes are arranged.", "App", rest=>{ const r = rest.trim() ? termLoose("layout " + rest.trim()) : null; return r && /^layout /.test(r.fill || "") ? r : "layout takes mosaic or orderly"; }, {soft:true});
 termDef(["fill"], "fill on | off", "Turns the extra panes on a wide window on or off.", "App", rest=>{
   const a = rest.trim().toLowerCase(); if(a !== "on" && a !== "off") return "fill takes on or off";
@@ -22789,10 +22833,137 @@ function renderFontPick(el){
   });
 }
 function renderFontSeg(){ renderFontPick($("#fontSeg")); }
+// ---- presets (Settings, Presets) ----
+// A preset is how the app looks, kept under a name: the look, the theme and the colours that theme
+// was given, how bars and figures are filled, the bar style, the backdrop, scene art, and the type.
+// Layout (where panes sit, the console, the command line) is not part of one. state.presets is a
+// list of {id, name, v} with no limit; v is always read through presetTidy, which gives every
+// preset the same keys in the same order, so two can be compared as text.
+function presetTidy(v){
+  v = v || {};
+  const pick = (list, x, d)=>list.some(b=>b[0] === x) ? x : d, bars = {};
+  ["a1", "a2", "b1", "b2"].forEach(k=>{ const c = colKept(v.bars && v.bars[k]); if(c != null) bars[k] = c; });
+  const size = Math.round(+v.size) || 100, weight = Math.round(+v.weight) || 400;
+  return {skin: v.skin === "classic" ? "classic" : "term", theme: pick(THEMES, v.theme, DEFAULT_THEME), art: ["focused", "illustrated", "off"].includes(v.art) ? v.art : "focused",
+    acc2: colKept(v.acc2), outline: colKept(v.outline), bars,
+    fill: pick(BAR_BLENDS, v.fill, "solid"), figures: !!v.figures, bar: pick(BAR_STYLES, v.bar, "solid"), backdrop: pick(BACKDROPS, v.backdrop, "clean"),
+    font: FONT_FAMILY[v.font] ? v.font : "garamond", size: Math.min(125, Math.max(90, size)), weight: Math.min(700, Math.max(400, weight))};
+}
+// the look as it is now, in a preset's shape
+function presetSnap(){
+  const t = state.theme || DEFAULT_THEME, bars = {};
+  ["a1", "a2", "b1", "b2"].forEach(k=>{ bars[k] = barVal(k, t); });
+  return presetTidy({skin: state.skin, theme: t, art: state.themeArt, acc2: state.acc2 && state.acc2[t], outline: state.outline && state.outline[t], bars,
+    fill: state.barBlend, figures: state.textBlend, bar: state.barStyle, backdrop: state.backdrop, font: state.font, size: state.typeSize, weight: state.typeWeight});
+}
+function presetSame(a, b){ return JSON.stringify(presetTidy(a)) === JSON.stringify(presetTidy(b)); }
+function presetList(){ return Array.isArray(state.presets) ? state.presets.filter(p=>p && p.id && p.v) : []; }
+// what the last Use replaced, so it can be put back: kept for this sitting only
+let presetBefore = null, presetEdit = null, presetNew = null;
+function presetPut(v){
+  v = presetTidy(v);
+  const t = v.theme, skinWas = state.skin === "classic" ? "classic" : "term";
+  const put = (key, val)=>{ const o = Object.assign({}, state[key]); if(val == null || (typeof val === "object" && !Object.keys(val).length)) delete o[t]; else o[t] = val; state[key] = o; };
+  state.skin = v.skin; state.theme = t; state.themeArt = v.art;
+  delete state.blendHues;
+  put("acc2", v.acc2); put("outline", v.outline); put("barCol", v.bars);
+  state.barBlend = v.fill; state.textBlend = v.figures; state.barStyle = v.bar; state.backdrop = v.backdrop;
+  if(v.font === "garamond") delete state.font; else state.font = v.font;
+  if(v.size === 100) delete state.typeSize; else state.typeSize = v.size;
+  if(v.weight === 400) delete state.typeWeight; else state.typeWeight = v.weight;
+  save(); applyTheme(); applyFont();
+  if(skinWas !== v.skin){ try{ renderHomeTerm(); }catch(e){} }
+  try{ if(!$("#settingsWrap").classList.contains("hidden")){ renderFontSeg(); renderLookSettings(); } }catch(e){}
+}
+function presetApply(p){
+  if(!p || !p.v) return;
+  const was = presetSnap();
+  if(!presetSame(was, p.v)) presetBefore = {v: was, name: p.name};
+  presetPut(p.v);
+}
+function presetAutoName(){
+  const t = THEMES.find(x=>x[0] === (state.theme || DEFAULT_THEME)), base = t ? t[1] : "Preset", have = new Set(presetList().map(p=>p.name.toLowerCase()));
+  if(!have.has(base.toLowerCase())) return base;
+  for(let n = 2; ; n++) if(!have.has((base + " " + n).toLowerCase())) return base + " " + n;
+}
+// Saves the look as it is. A name already in use is that preset, replaced.
+function presetSave(name){
+  name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40) || presetAutoName();
+  const list = presetList(), old = list.find(p=>p.name.toLowerCase() === name.toLowerCase());
+  let p;
+  if(old){ old.v = presetSnap(); old.name = name; p = old; }
+  else { p = {id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, v: presetSnap()}; list.push(p); }
+  state.presets = list; presetNew = p.id; save();
+  return {name: p.name, replaced: !!old};
+}
+function presetAbout(v){
+  v = presetTidy(v);
+  const lab = (list, id)=>{ const x = list.find(b=>b[0] === id); return x ? x[1] : id; };
+  return [lab(THEMES, v.theme), v.skin === "classic" ? "Classic look" : null,
+    v.fill !== "solid" ? lab(BAR_BLENDS, v.fill).toLowerCase() + " bars" : null, v.figures ? "blended figures" : null,
+    v.bar !== "solid" ? lab(BAR_STYLES, v.bar).toLowerCase() : null, v.backdrop !== "clean" ? lab(BACKDROPS, v.backdrop).toLowerCase() + " backdrop" : null,
+    v.art !== "focused" ? "scene art " + v.art : null,
+    v.font !== "garamond" ? lab(FONT_CHOICES, v.font) : null, v.size !== 100 ? v.size + "%" : null, v.weight !== 400 ? "weight " + v.weight : null].filter(Boolean).join(", ");
+}
+function renderPresets(){
+  const el = $("#presetList"); if(!el) return;
+  const list = presetList(), now = presetSnap();
+  const chip = (c, what)=>c ? `<i style="background:${c}" title="${what}"></i>` : "";
+  el.innerHTML = list.length ? list.map(p=>{
+    const v = presetTidy(p.v), th = THEMES.find(x=>x[0] === v.theme) || THEMES[0], on = presetSame(v, now), edit = presetEdit === p.id;
+    const chips = chip(colCss(v.acc2), "Text colour") + chip(colCss(v.outline, .74, .12), "Outlines") + chip(colCss(v.bars.a1), "Bars") + chip(colCss(v.bars.a2), "Bars, into") + chip(colCss(v.bars.b1), "Other bars") + chip(colCss(v.bars.b2), "Other bars, into");
+    return `<div class="set-row ps-row ${on ? "on" : ""} ${presetNew === p.id ? "new" : ""}" data-ps="${escapeHtml(p.id)}">
+      <div class="lbl"><img class="ps-ic" src="${WIKI + th[2]}" alt="">
+        <span class="ps-name">${edit ? `<input type="text" maxlength="40" value="${escapeHtml(p.name)}" aria-label="The preset's name">` : `<b>${escapeHtml(p.name)}</b>`}${on ? `<span class="ps-on">in use</span>` : ""}${chips ? `<span class="ps-chips">${chips}</span>` : ""}</span>
+        <small>${escapeHtml(presetAbout(v))}</small></div>
+      <div class="set-ctl">${edit ? `<button class="small" data-psact="name">Keep name</button>` : `<button class="small" data-psact="use" ${on ? "disabled" : ""}>Use</button><button class="ghost small ${on ? "hidden" : ""}" data-psact="update" title="Replace what this preset holds with the look you have now">Update</button><button class="ghost small" data-psact="rename">Rename</button><button class="ghost small" data-psact="delete">Delete</button>`}</div>
+    </div>`; }).join("") : `<p class="ps-none">Nothing saved yet. Set the app up the way you like it, then save it above.</p>`;
+  presetNew = null;
+  if(setCur === "presets") settingsHead();
+  const find = b=>list.find(p=>p.id === b.closest("[data-ps]").dataset.ps);
+  // a second press within four seconds, for the two that cannot be taken back
+  const sure = (b, word, fn)=>{ if(b.dataset.sure){ fn(); return; } const was = b.textContent; b.dataset.sure = "1"; b.textContent = word; setTimeout(()=>{ if(b.isConnected && b.dataset.sure){ delete b.dataset.sure; b.textContent = was; } }, 4000); };
+  el.querySelectorAll("[data-psact]").forEach(b=>b.onclick = ()=>{
+    const p = find(b), act = b.dataset.psact; if(!p) return;
+    if(act === "use"){ presetApply(p); renderPresets(); toast(p.name + " is on"); }
+    else if(act === "update") sure(b, "Press again to replace", ()=>{ p.v = presetSnap(); save(); renderPresets(); toast(p.name + " now holds this look"); });
+    else if(act === "delete") sure(b, "Press again to delete", ()=>{ state.presets = list.filter(x=>x !== p); save(); renderPresets(); toast(p.name + " is deleted"); });
+    else if(act === "rename"){ presetEdit = p.id; renderPresets(); const i = el.querySelector(".ps-name input"); if(i){ i.focus(); i.select(); } }
+    else if(act === "name"){ const i = el.querySelector(".ps-name input"); presetRename(p, i ? i.value : p.name); }
+  });
+  const inp = el.querySelector(".ps-name input");
+  if(inp) inp.onkeydown = e=>{
+    const p = find(inp);
+    if(e.key === "Enter"){ e.preventDefault(); presetRename(p, inp.value); }
+    else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); presetEdit = null; renderPresets(); }
+  };
+  const nm = $("#presetName"), sv = $("#presetSave");
+  if(nm && sv){
+    nm.placeholder = "Name it, or leave it for " + presetAutoName();
+    const go = ()=>{ const r = presetSave(nm.value); nm.value = ""; renderPresets(); toast(r.replaced ? r.name + " now holds this look" : "Saved as " + r.name); };
+    sv.onclick = go; nm.onkeydown = e=>{ if(e.key === "Enter"){ e.preventDefault(); go(); } };
+  }
+  const ur = $("#presetUndoRow"), ub = $("#presetUndo"), un = $("#presetUndoNote");
+  if(ur && ub){
+    const can = !!presetBefore && !presetSame(presetBefore.v, now);
+    ur.classList.toggle("hidden", !can);
+    if(can && un) un.textContent = "The look you had before " + presetBefore.name + " went on.";
+    ub.onclick = ()=>{ if(!presetBefore) return; const v = presetBefore.v; presetBefore = null; presetPut(v); renderPresets(); toast("The look you had is back"); };
+  }
+}
+function presetRename(p, name){
+  name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if(p && name){
+    if(presetList().some(x=>x !== p && x.name.toLowerCase() === name.toLowerCase())){ toast("Another preset already has that name", true); return; }
+    p.name = name; save();
+  }
+  presetEdit = null; renderPresets();
+}
 // Appearance, Theme and Type in Settings: the look, theme tiles, scene art, the sliders, size (a phone setting)
 function renderLookSettings(){
   const tp = $("#themePick"); if(!tp) return;
   settingsHead();
+  try{ renderPresets(); }catch(e){ console.error(e); }
   const sp = $("#skinPick"), skin = state.skin === "classic" ? "classic" : "term";
   if(sp){
     sp.innerHTML = SKINS.map(([id,label,sub])=>`<button class="skin-opt ${id===skin?"on":""}" data-setskin="${id}"><b>${label}</b><small>${sub}</small></button>`).join("");
@@ -22959,6 +23130,7 @@ const SET_SECS = {
   appearance:["Appearance", "The look, and how it lays itself out."],
   theme:["Theme", ()=>{ const id = state.theme || DEFAULT_THEME, t = THEMES.find(x=>x[0] === id); return (t ? t[1] + ". " : "") + "The colour the whole app takes."; }],
   type:["Type", "The face on the pages, and how heavy it draws."],
+  presets:["Presets", ()=>{ const n = presetList().length; return n ? (n === 1 ? "One look saved." : n + " looks saved.") + " Use puts one back on." : "Looks you saved, to put back on whenever you like."; }],
   claude:["Claude", "Optional. A question asked with -mort goes to Claude."],
   backups:["Backups", "A copy you keep, and the snapshots the app keeps."],
   devices:["Devices", "Your phone and your PC, over your own Wi-Fi."],
@@ -22985,6 +23157,7 @@ function settingsTab(t){
   t = SET_OLD[t] || t;
   if(!tabs.some(b=>b.dataset.settab===t && !b.classList.contains("hidden"))) t = "character";
   setCur = t; settingsHead();
+  if(t === "presets"){ presetEdit = null; try{ renderPresets(); }catch(e){} }
   $$("#settingsModal .set-tipbox").forEach(x=>x.remove()); $$("#settingsModal .set-tip.on").forEach(x=>x.classList.remove("on"));
   tabs.forEach(b=>b.classList.toggle("on", b.dataset.settab===t));
   const onb = tabs.find(b=>b.dataset.settab===t); if(onb && onb.scrollIntoView) try{ onb.scrollIntoView({block:"nearest", inline:"nearest"}); }catch(e){}
@@ -24789,6 +24962,8 @@ function closeSidebar(){ $("#sidebar").classList.remove("open"); $("#sbBackdrop"
 $("#hamb").onclick = openSidebar;
 // the phone top bar is clear at the top of the page and frosts once the page has scrolled
 (function(){ const tb = $(".topbar"); if(!tb) return; const sync = ()=>tb.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", sync, {passive:true}); sync(); })();
+// the Terminal look's command line: marked once the page has scrolled under it (styles: tp-stuck)
+(function(){ let on = false; const sync = ()=>{ const v = scrollY > 1; if(v !== on){ on = v; document.body.classList.toggle("tp-stuck", v); } }; addEventListener("scroll", sync, {passive:true}); sync(); })();
 // while a card, sheet or setup is open, body.modal holds the page behind it still (CSS, touch screens only)
 (function(){
   const ids = ["qpq","cfq","skq","suBack","settingsWrap","skillWrap","celebWrap"];
