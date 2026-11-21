@@ -5661,6 +5661,28 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .ps-none{margin:0; padding:4px 0 2px; color:var(--muted); font-size:12.5px; line-height:1.5}
   @keyframes psIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
   @media (prefers-reduced-motion:reduce){ .ps-row.new{animation:none} }
+  /* what a quest goal needs, under its row on Goals */
+  .item.gn-open{flex-wrap:wrap}
+  .gn{flex:0 0 100%; min-width:0; margin-top:6px; padding-top:11px; border-top:1px solid var(--border); animation:gnIn .26s cubic-bezier(.2,.7,.2,1)}
+  .item.gn-open > .grow{flex-basis:200px}
+  .gn-sum{margin-bottom:11px; font-size:12.5px; color:var(--muted)}
+  .item .gn-tog{flex:none; white-space:nowrap}
+  @keyframes gnIn{from{opacity:0; transform:translateY(-5px)} to{opacity:1; transform:none}}
+  /* the right-click menu: a verb, then the thing it acts on; Cancel last */
+  #ctxMenu{position:fixed; left:0; top:0; z-index:9995; min-width:176px; max-width:min(360px, calc(100vw - 12px)); padding:0 0 3px; overflow:hidden;
+    background:color-mix(in srgb, var(--panel) 70%, var(--bg)); border:1px solid var(--border); border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,.5);
+    color:var(--text); font-size:13px; line-height:1.3; user-select:none; -webkit-user-select:none; animation:ctxIn .1s ease-out}
+  #ctxMenu .ctx-h{padding:5px 11px 4px; margin-bottom:3px; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); background:var(--inset); border-bottom:1px solid var(--border)}
+  #ctxMenu button{display:block; width:100%; min-height:0; margin:0; padding:4px 11px; border:0; border-radius:0; background:none; box-shadow:none; transform:none;
+    color:var(--text); font:inherit; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer}
+  #ctxMenu button:hover, #ctxMenu button:focus-visible{background:var(--inset); outline:0}
+  #ctxMenu button:hover .v, #ctxMenu button:focus-visible .v{color:var(--gold)}
+  #ctxMenu .t{color:var(--k-c, var(--acc2, var(--gold)))}
+  #ctxMenu .t.s{color:var(--k-g, var(--green))} #ctxMenu .t.b{color:var(--k-y, var(--gold))} #ctxMenu .t.m{color:var(--k-o, var(--gold))} #ctxMenu .t.g{color:var(--k-y, var(--gold))}
+  body[data-skin="term"] #ctxMenu{font-family:var(--fm); font-size:12.5px; border-color:var(--line)}
+  body[data-skin="term"] #ctxMenu .ctx-h{border-color:var(--line)}
+  @keyframes ctxIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){ #ctxMenu, .gn{animation:none} }
   .acc2-sw{flex:none; width:24px; height:24px; border-radius:50%; background:var(--acc2, var(--gold)); border:1px solid var(--line); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc2, var(--gold)) 25%, transparent)}
   .acc2-row input[type=range]{flex:1 1 200px; width:auto; height:10px; margin:0; border-radius:5px; appearance:none; -webkit-appearance:none; outline:0; cursor:pointer;
     background:linear-gradient(90deg, oklch(.8 .11 0), oklch(.8 .11 60), oklch(.8 .11 120), oklch(.8 .11 180), oklch(.8 .11 240), oklch(.8 .11 300), oklch(.8 .11 360))}
@@ -10425,11 +10447,45 @@ function goalLinkOpen(g){
   if(L.type === "quest"){ switchView("quests"); setTimeout(()=>{ try{ qpOpen(L.key); }catch(e){} }, 120); }
   else if(L.type === "diary"){ switchView("clog"); try{ setAchSec("diaries"); }catch(e){} }
 }
+// Everything a quest goal still takes, drawn under its row on Goals: the levels the quests left
+// in its chain ask for (the highest per skill) against yours, quest points, and the chain itself,
+// what is left first and what is done after. Rows open the skill guide or the quest.
+function goalNeedsHtml(n){
+  const db = questDB();
+  if(!db || !db.quests[n]) return `<div class="gn"><div class="gn-sum">Quest data is still loading.</div></div>`;
+  const chain = qpClosure([n], db).filter(x=>x !== n), left = chain.filter(x=>!questDone(x)), done = chain.filter(x=>questDone(x));
+  const need = {}; let qp = 0;
+  [n].concat(left).forEach(x=>{
+    if(questDone(x)) return;
+    const q = db.quests[x];
+    Object.entries(q.reqs || {}).forEach(([sk, l])=>{ if(SKILL_ORDER.includes(sk)) need[sk] = Math.max(need[sk] || 0, l); });
+    qp = Math.max(qp, q.qp || 0);
+  });
+  const rows = Object.entries(need).map(([sk, l])=>({sk, l, have: live ? lvlOf(sk) : null, ok: !!live && lvlOf(sk) >= l})).sort((a, b)=>(a.ok - b.ok) || (b.l - a.l));
+  const short = rows.filter(r=>!r.ok).length;
+  const skillRows = rows.map(r=>`<div class="qpd-row ${r.have == null ? "" : r.ok ? "ok" : "no"}" data-skguide="${r.sk}" data-need="${r.l}" title="How to train ${nice(r.sk)} to ${r.l}">
+      <img src="${skillIconUrl(r.sk)}" alt="" onerror="this.style.display='none'"><span class="want">${r.l}</span> <span>${nice(r.sk)}</span>
+      <span class="have">${r.have == null ? "stats not loaded" : r.ok ? "you: " + r.have : "you: " + r.have + ", " + (r.l - r.have) + " to go"}</span></div>`).join("");
+  const myQp = qpMyQp(db);
+  const qpRow = qp ? `<div class="qpd-row ${myQp >= qp ? "ok" : "no"}"><span class="want">${qp}</span> <span>Quest points</span><span class="have">you: ${myQp}</span></div>` : "";
+  const none = t=>`<div class="qpd-row"><span class="have" style="margin:0">${t}</span></div>`;
+  const sum = questDone(n) ? "This quest is complete."
+    : [chain.length ? `${done.length} of ${chain.length} quests before it done` : "No other quest comes first",
+       rows.length ? (!live ? "load your character to check the levels" : short ? `${short} of ${rows.length} levels still short` : "every level met") : "no levels asked for"].join(" · ");
+  return `<div class="gn">
+    <div class="gn-sum">${sum}</div>
+    <div class="qpd-grid">
+      <div class="qpd-sec"><h5>Levels${rows.length ? (live ? ` (${rows.length - short} of ${rows.length} met)` : ` (${rows.length})`) : ""}</h5><div class="qpd-list">${skillRows + qpRow || none("Nothing asked for.")}</div></div>
+      <div class="qpd-sec"><h5>Quests still to do (${left.length})</h5><div class="qpd-list">${left.length ? left.map(t=>qpQuestRow(t, db)).join("") : none(chain.length ? "All of them are done." : "None come first.")}</div></div>
+      ${done.length ? `<div class="qpd-sec"><h5>Quests done (${done.length})</h5><div class="qpd-list">${done.map(t=>qpQuestRow(t, db)).join("")}</div></div>` : ""}
+    </div>
+  </div>`;
+}
 function linkItemHtml(g, p){
-  const st = p.st || {}, quest = st.type === "quest";
+  const st = p.st || {}, quest = st.type === "quest", needs = quest && !!g.needsOpen;
   const count = p.hasSteps ? `<span>${p.doneSteps}/${p.totalSteps} ${st.unit}</span><span>·</span><span>${Math.floor(p.pct)}%</span>` : "";
   const line = st.line ? `<span class="${st.ready && !p.done ? "ready-tag" : ""}">${escapeHtml(st.line)}</span>` : "";
-  return `<div class="item ${p.done?"done":""}" style="align-items:flex-start">
+  return `<div class="item ${p.done?"done":""} ${needs ? "gn-open" : ""}" style="align-items:flex-start"${quest ? ` data-gq="${escapeHtml((g.link || {}).key || "")}"` : ""}>
     <span class="micon"><span class="ficon" style="display:inline-flex">${quest ? "🧭" : "🗺️"}</span></span>
     <div class="grow" style="min-width:0">
       <div class="row" style="gap:8px">
@@ -10439,9 +10495,11 @@ function linkItemHtml(g, p){
       <div class="row small muted" style="gap:8px;margin:5px 0 4px; flex-wrap:wrap">${count}${count && line ? "<span>·</span>" : ""}${line}</div>
       <div class="bar ${p.done?"full":""}"><i style="width:${p.pct}%"></i></div>
     </div>
+    ${quest ? `<button class="small gn-tog" data-gneeds="${g.id}" aria-expanded="${needs}" title="Every level and quest on the way, and which you have">${needs ? "Hide what it needs" : "What it needs"}</button>` : ""}
     <button class="ghost small" data-linkopen="${g.id}" title="${quest ? "Open it in Quest Hub" : "Open the diaries"}">Open ›</button>
     <span class="check-badge" title="${p.done ? "Done" : "Ticks itself when it is done"}">${p.done?"✅":"⬜"}</span>
     <button class="ghost small danger" title="Delete" data-del="${g.id}">✕</button>
+    ${needs ? goalNeedsHtml(g.link.key) : ""}
   </div>`;
 }
 // ---- suggestions while you type ----
@@ -10695,6 +10753,8 @@ function customItemHtml(g,p){
 
 function wireTodoEvents(){
   $$("#todoList [data-linkopen]").forEach(b=>b.onclick=()=>{ const g = state.goals.find(x=>x.id===b.dataset.linkopen); if(g) goalLinkOpen(g); });
+  $$("#todoList [data-gneeds]").forEach(b=>b.onclick=()=>{ const g = state.goals.find(x=>x.id===b.dataset.gneeds); if(!g) return; if(g.needsOpen) delete g.needsOpen; else g.needsOpen = true; save(); renderTodo(); });
+  $$("#todoList .gn [data-qpgo]").forEach(b=>b.onclick=()=>qpOpen(b.dataset.qpgo));
   $$("#todoList [data-del]").forEach(b=>b.onclick=()=>{
     state.goals = state.goals.filter(x=>x.id!==b.dataset.del); save(); renderTodo();
   });
@@ -24964,6 +25024,125 @@ $("#hamb").onclick = openSidebar;
 (function(){ const tb = $(".topbar"); if(!tb) return; const sync = ()=>tb.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", sync, {passive:true}); sync(); })();
 // the Terminal look's command line: marked once the page has scrolled under it (styles: tp-stuck)
 (function(){ let on = false; const sync = ()=>{ const v = scrollY > 1; if(v !== on){ on = v; document.body.classList.toggle("tp-stuck", v); } }; addEventListener("scroll", sync, {passive:true}); sync(); })();
+// ============ THE RIGHT-CLICK MENU ============
+// A right-click on something the app knows by name (a quest, a skill, a boss, a money-maker, a
+// goal) opens a menu of what can be done with it, in the shape of the game's own: a heading, then
+// a verb and the thing on each line, Cancel last. Anywhere else, and in a text box or over
+// selected text, the usual menu opens. It closes on a press elsewhere, Esc, a scroll, or the
+// pointer wandering off it. Every line calls what a button on the page already calls.
+(function(){
+  const QUEST = ["qpopen", "skq", "rtq", "qptarget", "qpnode", "gpin", "qpplan", "qpgo", "q", "gq"], SKILL = ["skillinfo", "skopen", "skguide", "rkskill"];
+  const SEL = QUEST.concat(SKILL, ["bossinfo", "cfopen"]).map(a=>"[data-" + a + "]").join(", ") + ", #todoList .item";
+  const KC = [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
+  let menu = null, acts = [];
+  const wikiUrl = page=>"https://oldschool.runescape.wiki/w/" + encodeURIComponent(String(page).replace(/ /g, "_"));
+  const link = url=>{ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); };
+  function close(){ if(menu){ menu.remove(); menu = null; acts = []; } }
+  window.ctxClose = close;
+
+  function questItems(n, el){
+    const lab = qpLabel(n), g = goalLinked("quest", n), row = el.closest("#todoList .item");
+    const again = ()=>{ try{ qpStripsRefresh(); }catch(e){} try{ renderTodo(); }catch(e){} try{ const q = $("#qpq"); if(q && !q.classList.contains("hidden") && state.qpSel === n) qpOpen(n, {keep:true}); }catch(e){} };
+    const it = [["Open", lab, "q", ()=>qpOpen(n)]];
+    if(g){ if(!row) it.push(["Go-to goal", lab, "q", ()=>{ try{ qpClose(); }catch(e){} switchView("goals"); }]); }
+    else it.push(["Add-goal", lab, "q", ()=>{ addLinkedGoal("quest", n, lab); again(); }]);
+    it.push(qpBoardHas(n) ? ["Unpin", lab, "q", ()=>{ qpBoardRemove(n); toast(lab + " taken off the board"); again(); }]
+                          : ["Pin", lab, "q", ()=>{ if(qpBoardAdd(n)) toast(lab + " pinned to the board"); again(); }]);
+    it.push(["Plan-route", lab, "q", ()=>{ try{ qpClose(); }catch(e){} state.qpTarget = n; state.qpTab = "route"; save(); switchView("quests"); renderQuestPlanner(); }]);
+    it.push([questDone(n) ? "Mark-undone" : "Mark-done", lab, "q", ()=>{ qpTick(n, !questDone(n)); again(); }]);
+    it.push(["Wiki", lab, "q", ()=>link(wikiUrl(n))]);
+    if(row && g) it.push(["Remove-goal", lab, "g", ()=>{ state.goals = state.goals.filter(x=>x !== g); save(); renderTodo(); }]);
+    return it;
+  }
+  function skillItems(k, el){
+    const name = frSkName(k), lvl = live ? lvlOf(k) : null, want = +el.dataset.need || 0;
+    const goal = t=>["Add-goal", t + " " + name, "s", ()=>addGoal({kind:"skill", metric:k, targetType:"level", target:t, note:""})];
+    const it = [["Open", name, "s", ()=>openSkillModal(k)], ["Train-guide", name, "s", ()=>skillGuideOpen(k, want || (lvl != null && lvl < 99 ? lvl + 1 : 99))]];
+    if(lvl != null){
+      const ts = []; if(want > lvl && want <= 99) ts.push(want); if(lvl < 99) ts.push(lvl + 1); if(lvl < 98) ts.push(99);
+      ts.filter((t, i)=>ts.indexOf(t) === i).forEach(t=>it.push(goal(t)));
+    }
+    it.push(["Wiki", name, "s", ()=>link(wikiUrl(name))]);
+    return it;
+  }
+  function bossItems(k){
+    const name = nice(k), e = live && live.bosses && live.bosses[k], kc = e && e.kills > 0 ? e.kills : 0, t = KC.find(x=>x > kc);
+    const it = [["Open", name, "b", ()=>openBossModal(k)]];
+    if(live && t) it.push(["Add-goal", fmt(t) + " " + name + " kills", "b", ()=>addGoal({kind:"boss", metric:k, target:t, note:""})]);
+    it.push(["Wiki", name, "b", ()=>link(wikiUrl(name))]);
+    return it;
+  }
+  function methodItems(name){
+    const db = mmgDB(), m = db && db.methods.find(x=>x.name === name); if(!m) return null;
+    const it = [["Open", name, "m", ()=>cofferOpen(name)],
+      [cofferPins().includes(name) ? "Unpick" : "Pick", name, "m", ()=>cofferPinToggle(name)],
+      [cofferFavs().includes(name) ? "Unfavourite" : "Favourite", name, "m", ()=>cofferFavToggle(name)]];
+    if(!m.extra) it.push(["Hide", name, "m", ()=>{ try{ cofferClose(); }catch(e){} cofferHide(name); }]);
+    it.push(["Wiki-guide", name, "m", ()=>link(cofferGuideUrl(m))]);
+    return it;
+  }
+  function goalItems(row){
+    const nm = row.querySelector(".name"), lab = nm ? nm.textContent.trim() : "goal", it = [];
+    const press = q=>{ const b = row.querySelector(q); return b ? ()=>b.click() : null; };
+    const tog = press("[data-toggle]"), open = press("[data-linkopen]"), del = press("[data-del]");
+    if(open) it.push(["Open", lab, "g", open]);
+    if(tog) it.push([row.classList.contains("done") ? "Reopen" : "Complete", lab, "g", tog]);
+    if(del) it.push(["Remove-goal", lab, "g", del]);
+    return it.length ? it : null;
+  }
+  function itemsFor(el){
+    const d = el.dataset;
+    for(const a of QUEST){ const n = d[a]; if(n && !/^__/.test(n)){ const db = questDB(); return db && db.quests[n] ? questItems(n, el) : null; } }
+    for(const a of SKILL){ const k = d[a]; if(k) return SKILL_ORDER.includes(k) ? skillItems(k, el) : null; }
+    if(d.bossinfo) return bossItems(d.bossinfo);
+    if(d.cfopen) return methodItems(d.cfopen);
+    if(el.matches("#todoList .item")) return goalItems(el);
+    return null;
+  }
+  function open(x, y, items){
+    close();
+    acts = items.map(i=>i[3]);
+    menu = document.createElement("div"); menu.id = "ctxMenu"; menu.className = "tk"; menu.setAttribute("role", "menu");
+    menu.innerHTML = `<div class="ctx-h">Choose Option</div>` + items.map((i, n)=>`<button type="button" role="menuitem" data-ctx="${n}"><span class="v">${escapeHtml(i[0])}</span> <span class="t ${i[2]}">${escapeHtml(i[1])}</span></button>`).join("")
+      + `<button type="button" role="menuitem" data-ctx="-1"><span class="v">Cancel</span></button>`;
+    document.body.appendChild(menu);
+    // the pointer sits on the heading, the way the game's menu opens; kept inside the window
+    const w = menu.offsetWidth, h = menu.offsetHeight, m = 6;
+    menu.style.left = Math.round(Math.max(m, Math.min(x - w / 2, innerWidth - w - m))) + "px";
+    menu.style.top = Math.round(Math.max(m, Math.min(y - 9, innerHeight - h - m))) + "px";
+    menu.onclick = e=>{ const b = e.target.closest("[data-ctx]"); if(!b) return; const f = acts[+b.dataset.ctx]; close(); if(f){ try{ f(); }catch(err){ console.error(err); } } };
+    menu.oncontextmenu = e=>e.preventDefault();
+  }
+  document.addEventListener("contextmenu", e=>{
+    if(e.defaultPrevented) return;
+    const t = e.target; if(!t || !t.closest) return;
+    if(t.closest("#ctxMenu")){ e.preventDefault(); return; }
+    close();
+    if(t.closest("input, textarea, select, [contenteditable], a[href]")) return;
+    try{ const sel = getSelection(); if(sel && !sel.isCollapsed && sel.containsNode(t, true)) return; }catch(err){}
+    const el = t.closest(SEL); if(!el) return;
+    let items = null; try{ items = itemsFor(el); }catch(err){ console.error(err); }
+    if(!items || !items.length) return;
+    e.preventDefault();
+    open(e.clientX, e.clientY, items);
+  });
+  document.addEventListener("pointerdown", e=>{ if(menu && !e.target.closest("#ctxMenu")) close(); }, true);
+  document.addEventListener("keydown", e=>{
+    if(!menu) return;
+    if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault(); e.stopPropagation();
+      const bs = [...menu.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+      bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
+    }
+  }, true);
+  document.addEventListener("pointermove", e=>{
+    if(!menu || e.pointerType !== "mouse") return;
+    const r = menu.getBoundingClientRect(), pad = 30;
+    if(e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) close();
+  }, {passive:true});
+  addEventListener("wheel", close, {passive:true}); addEventListener("resize", close); addEventListener("blur", close);
+})();
 // while a card, sheet or setup is open, body.modal holds the page behind it still (CSS, touch screens only)
 (function(){
   const ids = ["qpq","cfq","skq","suBack","settingsWrap","skillWrap","celebWrap"];
