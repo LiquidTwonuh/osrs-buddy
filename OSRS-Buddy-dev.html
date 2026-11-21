@@ -5638,7 +5638,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .bl-prev{flex:1 1 auto; height:10px; background:var(--fill1, var(--gold))} .bl-prev2{background:var(--fill2, var(--gold))}
   #settingsModal .acc2-row button{flex:none; white-space:nowrap}
   #settingsModal .acc2-row small[id$="Val"]{min-width:4.6em}
-  #colDefault{border-color:var(--gold-dim); color:var(--gold)}
+  #settingsModal .set-default{border-color:var(--gold-dim); color:var(--gold); white-space:nowrap}
   .acc2-sw{flex:none; width:24px; height:24px; border-radius:50%; background:var(--acc2, var(--gold)); border:1px solid var(--line); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc2, var(--gold)) 25%, transparent)}
   .acc2-row input[type=range]{flex:1 1 200px; width:auto; height:10px; margin:0; border-radius:5px; appearance:none; -webkit-appearance:none; outline:0; cursor:pointer;
     background:linear-gradient(90deg, oklch(.8 .11 0), oklch(.8 .11 60), oklch(.8 .11 120), oklch(.8 .11 180), oklch(.8 .11 240), oklch(.8 .11 300), oklch(.8 .11 360))}
@@ -6099,6 +6099,18 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   }catch(e){ b.dataset.skin = "term"; b.dataset.theme = "mortimer"; }
 })();
 </script>
+<!-- The launch screen comes before the app's own markup, so nothing of the app can be painted
+     before the screen that covers it has been read. -->
+<div id="mtBoot" aria-hidden="true"><div class="mt-boot-in tk">
+  <div class="mt-boot-mark"><img class="mt-boot-img" src="data/mortimer-boot.png" alt="" onerror="this.remove()"><span class="mortimeter-mark" aria-hidden="true"><span class="helmet-plane"></span><i></i><b></b><em></em></span></div>
+  <div class="mt-boot-t">Mortimeter</div>
+  <div class="mt-boot-s">for Old School RuneScape</div>
+  <div class="mt-boot-q" id="mtBootQuip"></div>
+  <div class="mt-boot-log" id="mtBootLog"></div>
+  <div class="mt-boot-bar"><i id="mtBootBar"></i></div>
+  <div class="mt-boot-st" id="mtBootStatus">Getting things ready…</div>
+  <button class="primary" id="mtBootGo" hidden>Let's go</button>
+</div></div>
 <div class="app">
 
   <aside class="sidebar" id="sidebar">
@@ -6250,6 +6262,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
           </div>
           <div class="set-group term-only">
             <div class="set-h">Terminal look</div>
+            <div class="set-row"><div class="lbl"><b>Reset to default</b><small>Every choice in this card back to how the look comes. Where you moved your panes is left alone.</small></div><button class="ghost small set-default" id="lookDefault">Reset to default</button></div>
             <div class="set-row"><div class="lbl"><b>Home layout</b><small>Mosaic is uneven on purpose. Orderly lines every edge <span class="set-nw">up. <button type="button" class="set-tip" aria-label="More about this" data-tip="In Mosaic, drag a pane by its header to move it.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="tilesSeg"></div><button class="ghost small hidden" id="tilesReset" title="Put Home's panes back where they started">Reset panes</button></div></div>
             <div class="set-row"><div class="lbl"><b>Command line</b><small>The line at the top of every page. Press / to start <span class="set-nw">typing. <button type="button" class="set-tip" aria-label="More about this" data-tip="It takes commands: cd scroll, stats mining, log mined for an hour, -help for the list. Off leaves the line as a plain path.">?</button></span></small></div><div class="seg" id="tpSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Console</b><small>Where the console sits. The shortcut shows and hides it from <span class="set-nw">anywhere. <button type="button" class="set-tip" aria-label="More about this" data-tip="At the side is a column to the right of every page, when the window has room. Floating is a window you can move and resize. Hidden closes it. Drag the console's header to pull it off the side.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="conSeg"></div><button class="ghost small" id="conKeyBtn" title="Press this, then the keys you want"></button></div></div>
@@ -6266,7 +6279,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row"><div class="lbl"><b>Scene art</b><small>The picture a theme <span class="set-nw">carries. <button type="button" class="set-tip" aria-label="More about this" data-tip="Focused shows a little of it, Illustrated shows more, Off shows none.">?</button></span></small></div><div class="seg" id="artSeg"></div></div>
           </div>
           <div class="set-group term-only">
-            <div class="set-row"><div class="lbl"><b>Colours</b><small>Everything below is kept for this theme. Default puts all of it back the way the theme came.</small></div><button class="ghost small" id="colDefault">Default colours</button></div>
+            <div class="set-row"><div class="lbl"><b>Colours</b><small>Everything below is kept for this theme. Reset to default puts all of it back the way the theme came.</small></div><button class="ghost small set-default" id="colDefault">Reset to default</button></div>
             <div class="set-row"><div class="lbl"><b>Text colour</b><small>Figures, the prompt and the small labels take <span class="set-nw">it. <button type="button" class="set-tip" aria-label="More about this" data-tip="Slide for a hue, or click the square for any colour. Bars take it too, until they are given a colour of their own below.">?</button></span></small></div><div class="acc2-row tx-row"><label class="acc2-sw" title="Pick any colour"><input type="color" id="acc2HuePick" aria-label="Pick any colour: the text colour"></label><input type="range" id="acc2Hue" min="0" max="359" step="1" aria-label="Hue: the text colour"><small id="acc2HueVal"></small><button class="ghost small hidden" id="acc2Reset">Theme's own</button></div></div>
             <div class="set-row"><div class="lbl"><b>Outlines</b><small>Tints the lines round panes and between rows. The theme's own lines until a colour is picked.</small></div><div class="acc2-row ol-row"><label class="acc2-sw" title="Pick any colour"><input type="color" id="olHuePick" aria-label="Pick any colour: the outlines"></label><input type="range" id="olHue" min="0" max="359" step="1" aria-label="Hue: the outlines"><small id="olHueVal"></small><button class="ghost small hidden" id="olReset">Theme's own</button></div></div>
             <div class="set-row"><div class="lbl"><b>Figures</b><small>Levels, experience and gold: one colour, or a blend of the bars' two colours.</small></div><div class="seg" id="tblendSeg"></div></div>
@@ -6290,7 +6303,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row col"><div class="lbl"><b>Font</b><small class="classic-only">Headings and numbers throughout the app. Body text stays as it is.</small><small class="term-only">The face goes on everything but the terminal itself. Garamond is the look's own type. Settings keeps its own too.</small></div><div id="fontSeg"></div></div>
             <div class="set-row term-only"><div class="lbl"><b>Size</b><small>Grows the letters without moving the layout. Takes a picked face.</small></div><div class="type-row"><input type="range" id="tsize" min="90" max="125" step="5" aria-label="Type size"><small id="tsizeVal"></small></div></div>
             <div class="set-row"><div class="lbl"><b>Weight</b><small>Thickens the text in either look, regular to <span class="set-nw">bold. <button type="button" class="set-tip" aria-label="More about this" data-tip="Regular text rises first, and the heavier text follows as the slider passes it. The terminal keeps its own.">?</button></span></small></div><div class="type-row"><input type="range" id="tweight" min="400" max="700" step="50" aria-label="Type weight"><small id="tweightVal"></small></div></div>
-            <div class="set-row"><div class="lbl"><b>As the face comes</b><small>Size and weight back to the face's own.</small></div><button class="ghost small" id="typeReset">Reset</button></div>
+            <div class="set-row"><div class="lbl"><b>Reset to default</b><small>Font, size and weight back to how the look comes.</small></div><button class="ghost small set-default" id="typeReset">Reset to default</button></div>
           </div>
         </section>
         <section class="set-pane hidden" data-setpane="claude">
@@ -7061,16 +7074,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
 </div>
 <div class="sb-backdrop hidden" id="sbBackdrop"></div>
 <div class="daypop hidden" id="dayPop"></div>
-<div id="mtBoot" aria-hidden="true"><div class="mt-boot-in tk">
-  <div class="mt-boot-mark"><img class="mt-boot-img" src="data/mortimer-boot.png" alt="" onerror="this.remove()"><span class="mortimeter-mark" aria-hidden="true"><span class="helmet-plane"></span><i></i><b></b><em></em></span></div>
-  <div class="mt-boot-t">Mortimeter</div>
-  <div class="mt-boot-s">for Old School RuneScape</div>
-  <div class="mt-boot-q" id="mtBootQuip"></div>
-  <div class="mt-boot-log" id="mtBootLog"></div>
-  <div class="mt-boot-bar"><i id="mtBootBar"></i></div>
-  <div class="mt-boot-st" id="mtBootStatus">Getting things ready…</div>
-  <button class="primary" id="mtBootGo" hidden>Let's go</button>
-</div></div>
 <div class="term-line term-only hidden tk" id="termLine">
   <div class="tl-out ht-log" id="tlOut" aria-live="polite"></div>
   <button type="button" class="tl-hint" id="tlHint"></button>
@@ -11614,7 +11617,7 @@ function blendApply(){
   const b = document.body;
   BAR_COLS.forEach(([k, d, v])=>{
     const c = colCss(barVal(k));
-    if(c){ b.dataset[d] = "1"; b.style.setProperty(v, c); }
+    if(c){ if(b.dataset[d] !== "1") b.dataset[d] = "1"; b.style.setProperty(v, c); }
     else { delete b.dataset[d]; b.style.removeProperty(v); }
   });
 }
@@ -11653,6 +11656,19 @@ function acc2ThemeHue(){
   const a = 1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * s, bb = 0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * s;
   return Math.round(((Math.atan2(bb, a) * 180 / Math.PI) + 360) % 360);
 }
+// The text colour and the outlines a theme was given: only the properties, nothing else. Settings
+// calls this alone while a colour is being dragged, so it has to stay this light.
+function themeColsApply(t){
+  t = t || state.theme || DEFAULT_THEME;
+  const b = document.body, bs = b.style, v2 = colKept(state.acc2 && state.acc2[t]);
+  // the text colour: a hue, or a picked colour
+  if(typeof v2 === "number"){ if(b.dataset.acc2 !== "1") b.dataset.acc2 = "1"; bs.setProperty("--acc2-h", v2); bs.removeProperty("--acc2-c"); }
+  else if(v2){ if(b.dataset.acc2 !== "c") b.dataset.acc2 = "c"; bs.setProperty("--acc2-c", v2); bs.removeProperty("--acc2-h"); }
+  else { delete b.dataset.acc2; bs.removeProperty("--acc2-h"); bs.removeProperty("--acc2-c"); }
+  // outlines, when a colour was picked for them
+  const olc = colCss(state.outline && state.outline[t], .74, .12);
+  if(olc){ if(b.dataset.outline !== "1") b.dataset.outline = "1"; bs.setProperty("--ol-c", olc); } else { delete b.dataset.outline; bs.removeProperty("--ol-c"); }
+}
 function applyTheme(){
   applySkin();
   // a theme that no longer exists: Dark becomes Night, the rest go to the default
@@ -11660,14 +11676,7 @@ function applyTheme(){
   const t = state.theme || DEFAULT_THEME;
   document.body.dataset.theme = t;
   document.body.classList.toggle("rune", RUNE_THEMES.has(t));
-  // the text colour: a hue, or a picked colour
-  const v2 = colKept(state.acc2 && state.acc2[t]), bs = document.body.style;
-  if(typeof v2 === "number"){ document.body.dataset.acc2 = "1"; bs.setProperty("--acc2-h", v2); bs.removeProperty("--acc2-c"); }
-  else if(v2){ document.body.dataset.acc2 = "c"; bs.setProperty("--acc2-c", v2); bs.removeProperty("--acc2-h"); }
-  else { delete document.body.dataset.acc2; bs.removeProperty("--acc2-h"); bs.removeProperty("--acc2-c"); }
-  // outlines, when a colour was picked for them
-  const olc = colCss(state.outline && state.outline[t], .74, .12);
-  if(olc){ document.body.dataset.outline = "1"; bs.setProperty("--ol-c", olc); } else { delete document.body.dataset.outline; bs.removeProperty("--ol-c"); }
+  themeColsApply(t);
   // a theme whose second colour is its accent has nothing to blend into: the styles give it one
   try{ const cs = getComputedStyle(document.body), v = n=>(cs.getPropertyValue(n) || "").trim().toLowerCase(); if(v("--acc2") === v("--gold")) document.body.dataset.blendown = "1"; else delete document.body.dataset.blendown; }catch(e){}
   blendApply();
@@ -22776,6 +22785,7 @@ function renderFontPick(el){
     `<button class="set-font ${id===cur?"on":""}" data-font-opt="${id}" style='--font-display:${FONT_FAMILY[id]}' title="${label}"><span class="sample">Mortimeter</span><small>${label}</small></button>`).join("")}</div>`).join("");
   el.querySelectorAll("[data-font-opt]").forEach(b=>b.onclick=()=>{
     state.font = b.dataset.fontOpt; save(); applyFont(); renderFontPick(el);
+    { const r = $("#typeReset"); if(r) r.disabled = (state.font || "garamond") === "garamond" && (+state.typeSize || 100) === 100 && (+state.typeWeight || 400) === 400; }
   });
 }
 function renderFontSeg(){ renderFontPick($("#fontSeg")); }
@@ -22830,24 +22840,31 @@ function renderLookSettings(){
     const thm = state.theme || DEFAULT_THEME, mode = document.body.dataset.barblend || "solid", two = BAR_TWO.has(mode), deg = "\u00b0";
     // one colour: a square that opens the colour picker, a hue slider, and what is set. Until a
     // colour is chosen the slider and the picker rest on the colour in use (the property rest).
-    const ctl = (id, get, set, rest, apply)=>{
+    // While a colour is being dragged (the picker sends a stream of changes) only its property is
+    // written, at most once every 30ms, and nothing is measured: live() must be light. When it is
+    // let go, done() runs the full pass once, the save is written and this section is drawn again.
+    const ctl = (id, get, set, rest, live, done)=>{
       const sl = $("#" + id), pk = $("#" + id + "Pick"), val = $("#" + id + "Val"); if(!sl) return;
       const own = get();
       sl.value = typeof own === "number" ? own : cssHue(rest);
       if(val) val.textContent = typeof own === "number" ? own + deg : (own || "");
+      let timer = 0, pend = null;
+      const flush = ()=>{ timer = 0; if(pend == null) return; set(pend); pend = null; live(); };
+      const push = v=>{ pend = v; if(!timer) timer = setTimeout(flush, 30); };
+      const finish = v=>{ clearTimeout(timer); timer = 0; pend = null; set(v); (done || live)(); save(); renderLookSettings(); };
       if(pk){
         pk.value = cssHex(rest);
-        pk.oninput = ()=>{ set(pk.value); apply(); sl.value = cssHue(rest); if(val) val.textContent = pk.value; };
-        pk.onchange = ()=>{ save(); renderLookSettings(); };
+        pk.oninput = ()=>{ push(pk.value); if(val) val.textContent = pk.value; };
+        pk.onchange = ()=>finish(pk.value);
       }
-      sl.oninput = ()=>{ set(+sl.value); apply(); if(val) val.textContent = sl.value + deg; if(pk) pk.value = cssHex(rest); };
-      sl.onchange = ()=>{ save(); renderLookSettings(); };
+      sl.oninput = ()=>{ push(+sl.value); if(val) val.textContent = sl.value + deg; };
+      sl.onchange = ()=>finish(+sl.value);
     };
     const reset = (id, has, clear)=>{ const b = $("#" + id); if(!b) return; b.classList.toggle("hidden", !has); b.onclick = ()=>{ clear(); save(); applyTheme(); renderLookSettings(); }; };
     const kept = key=>colKept(state[key] && state[key][thm]), keep = key=>v=>{ state[key] = Object.assign({}, state[key], {[thm]: v}); };
-    ctl("acc2Hue", ()=>kept("acc2"), keep("acc2"), "--acc2", applyTheme);
+    ctl("acc2Hue", ()=>kept("acc2"), keep("acc2"), "--acc2", ()=>themeColsApply(thm), applyTheme);
     reset("acc2Reset", kept("acc2") != null, ()=>{ if(state.acc2) delete state.acc2[thm]; });
-    ctl("olHue", ()=>kept("outline"), keep("outline"), "--border", applyTheme);
+    ctl("olHue", ()=>kept("outline"), keep("outline"), "--border", ()=>themeColsApply(thm), applyTheme);
     reset("olReset", kept("outline") != null, ()=>{ if(state.outline) delete state.outline[thm]; });
     const barKeep = k=>v=>{ const cur = Object.assign({}, state.barCol && state.barCol[thm]); cur[k] = v; state.barCol = Object.assign({}, state.barCol, {[thm]: cur}); };
     [["blend", ["a1", "a2"], two ? "--bl-a" : "--bar1", "--bl-b"], ["bar2", ["b1", "b2"], two ? "--b2-a" : "--bar2", "--b2-b"]].forEach(([id, keys, restA, restB])=>{
@@ -22894,6 +22911,19 @@ function renderLookSettings(){
     const hid = Object.keys(state.wfHide || {}).length, sa = $("#wfShowAll");
     if(sa){ sa.classList.toggle("hidden", !hid); sa.textContent = `Show ${hid} hidden`; sa.onclick = ()=>{ delete state.wfHide; save(); wfDraw(); renderLookSettings(); }; }
   }
+  // Reset to default: the Terminal look's choices, not where the panes were moved to
+  const ld = $("#lookDefault");
+  if(ld){
+    ld.disabled = tcur === "mosaic" && termState().bar !== false && conWhere() === "side" && cofferLayout() === "board"
+      && (document.body.dataset.bars || "solid") === "solid" && (document.body.dataset.backdrop || "clean") === "clean" && state.wideFill !== false;
+    ld.onclick = ()=>{
+      if(tcur !== "mosaic") setTiles("mosaic");
+      termState().bar = true; state.barStyle = "solid"; state.backdrop = "clean"; delete state.wideFill; state.cofferLayout = "board";
+      save(); applySkin();
+      try{ tpApply(); }catch(e){} try{ if(conWhere() !== "side") conOpen("side"); }catch(e){} try{ wfDraw(); }catch(e){} try{ renderCoffer(); }catch(e){}
+      renderLookSettings(); toast("The look's choices are back to default");
+    };
+  }
   const trs = $("#tilesReset");
   if(trs){ trs.classList.toggle("hidden", !((state.homeArr || state.homeHide || state.homeH || state.homeColW || state.homeSplit) && tcur === "mosaic")); trs.onclick = ()=>{ htArrReset(); renderLookSettings(); }; }
   const cur = state.theme || DEFAULT_THEME;
@@ -22905,11 +22935,11 @@ function renderLookSettings(){
     const sz = +state.typeSize || 100, wt = +state.typeWeight || 400;
     const wlab = v=>TYPE_WEIGHTS[v] || String(v);
     tsz.value = sz; twt.value = wt; if(tsv) tsv.textContent = sz + "%"; if(twv) twv.textContent = wlab(wt);
-    if(tyr) tyr.disabled = sz === 100 && wt === 400;
+    if(tyr) tyr.disabled = sz === 100 && wt === 400 && (state.font || "garamond") === "garamond";
     tsz.oninput = ()=>{ state.typeSize = +tsz.value; applyType(); if(tsv) tsv.textContent = tsz.value + "%"; if(tyr) tyr.disabled = false; };
     twt.oninput = ()=>{ state.typeWeight = +twt.value; applyType(); if(twv) twv.textContent = wlab(+twt.value); if(tyr) tyr.disabled = false; };
     tsz.onchange = twt.onchange = ()=>save();
-    if(tyr) tyr.onclick = ()=>{ delete state.typeSize; delete state.typeWeight; save(); applyType(); renderLookSettings(); };
+    if(tyr) tyr.onclick = ()=>{ delete state.typeSize; delete state.typeWeight; delete state.font; save(); applyFont(); try{ renderFontSeg(); }catch(e){} renderLookSettings(); toast("Font, size and weight are back to default"); };
   }
   const art = $("#artSeg"), artCur = state.themeArt || "focused";
   art.innerHTML = ART_CHOICES.map(([id,label])=>`<button class="${id===artCur?"on":""}" data-setart="${id}">${label}</button>`).join("");
