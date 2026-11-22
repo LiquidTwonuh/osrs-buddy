@@ -262,7 +262,7 @@ pub fn run() {
             .inner_size(1791.0, 1291.0)
             .center()
             .prevent_overflow()
-            .min_inner_size(420.0, 560.0)
+            .min_inner_size(320.0, 480.0)
             .resizable(true)
             .on_web_resource_request(move |req, resp| follow_serve(&marker, &req, resp))
             .build()?;
