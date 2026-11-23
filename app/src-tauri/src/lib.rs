@@ -257,15 +257,17 @@ pub fn run() {
         if app.webview_windows().is_empty() {
           let title = app.config().product_name.clone().unwrap_or_else(|| "Mortimeter".into());
           let marker = follow_marker(&app.handle().clone())?;
-          tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
+          let win = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
             .title(title)
             .inner_size(1791.0, 1291.0)
-            .center()
-            .prevent_overflow()
             .min_inner_size(320.0, 480.0)
             .resizable(true)
-            .on_web_resource_request(move |req, resp| follow_serve(&marker, &req, resp))
-            .build()?;
+            .on_web_resource_request(move |req, resp| follow_serve(&marker, &req, resp));
+          // centring and fitting to the screen exist on a desktop only; the phone build has to
+          // compile this block even though its window comes from the config
+          #[cfg(desktop)]
+          let win = win.center().prevent_overflow();
+          win.build()?;
         }
       }
       if cfg!(debug_assertions) {
