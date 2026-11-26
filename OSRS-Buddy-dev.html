@@ -459,6 +459,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .su-guard{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px;
     background:rgba(0,0,0,.5); backdrop-filter:blur(2px); z-index:2}
   .su-guard.hidden{display:none}
+  .su-guard.su-solo{position:fixed; z-index:95}
   .su-g{width:min(470px,100%); padding:20px 22px; border-radius:14px; background:var(--panel); border:1px solid var(--red);
     box-shadow:0 18px 50px rgba(0,0,0,.6); animation:qlmIn .18s cubic-bezier(.2,.8,.3,1) both}
   .su-g-h{font-family:var(--font-display); font-size:21px; color:var(--gold); margin-bottom:8px}
@@ -670,8 +671,10 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   }
   /* tech tree */
   /* The tree scrolls, but without scrollbars: you drag the empty space to look around (Josh,
-     2026-11-18: "I wanna move it freely"). The wheel still scrolls it, and a finger always did. */
-  .qp-tree-wrap{overflow:auto; padding:6px 2px 12px; scrollbar-width:none; cursor:grab; overscroll-behavior:contain}
+     2026-11-18: "I wanna move it freely"). The wheel still scrolls it, and a finger always did.
+     On the page it only holds on to sideways movement: up and down pass through to the page, or the
+     wheel goes dead once the tree fills the screen. Popped out or in a window it keeps both. */
+  .qp-tree-wrap{overflow:auto; padding:6px 2px 12px; scrollbar-width:none; cursor:grab; overscroll-behavior-x:contain}
   .qp-tree-wrap::-webkit-scrollbar{display:none}
   .qp-tree-wrap.panning{cursor:grabbing; user-select:none}
   .qp-tree-wrap.panning .qp-node{pointer-events:none}
@@ -679,7 +682,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .qp-panel.popped{position:fixed; inset:0; z-index:70; margin:0; border-radius:0;
     display:flex; flex-direction:column; overflow:hidden; padding:12px 16px 0}
   .qp-panel.popped, .qp-panel.windowed{margin:0 !important; background:color-mix(in srgb, var(--panel) 80%, var(--bg)) !important}
-  .qp-panel.popped .qp-tree-wrap, .qp-panel.windowed .qp-tree-wrap{flex:1; min-height:0}
+  .qp-panel.popped .qp-tree-wrap, .qp-panel.windowed .qp-tree-wrap{flex:1; min-height:0; overscroll-behavior:contain}
   .qp-panel.popped .qp-detail, .qp-panel.windowed .qp-detail{max-height:34vh; overflow:auto; flex:none}
   /* a window: the same panel floating over the page, moved by its top row, sized by its corner.
      Where it sat is kept, so it opens where you left it. */
@@ -15002,7 +15005,7 @@ async function qdbEnsure(){
     });
   }catch(e){ /* planner shows Try again; next launch retries too */ }
   qdbBuilding = false;
-  renderQuestPlanner();
+  renderQuestPlanner(); guideRefresh();
 }
 
 
@@ -21269,8 +21272,20 @@ function guideParseRow(cells, i){
   const db = questDB();
   const hit = db && (db.quests[href] ? href : (db.quests[name] ? name : null));
   if(hit){ st.kind = "quest"; st.quest = hit; }
+  else if(href) st.page = href;
   return st;
 }
+// A row read before the quest list had arrived was kept as a plain step, and the guide is only
+// re-read every fortnight. So a plain step is matched again each time the guide is drawn, and
+// ticks itself the moment the list is there.
+function guideLive(st){
+  if(st.kind !== "step") return st;
+  const db = questDB(); if(!db) return st;
+  const hit = (st.page && db.quests[st.page]) ? st.page : (db.quests[st.name] ? st.name : null);
+  return hit ? Object.assign({}, st, {kind:"quest", quest:hit}) : st;
+}
+// The guide is redrawn when what it ticks from changes under it: the quest list arriving, a sync.
+function guideRefresh(){ const v = $("#view-quests"); if(v && !v.classList.contains("hidden") && mapSec() === "guide") renderGuide(); }
 async function guideDbEnsure(force){
   const mode = guideMode(), have = guideDB(mode);
   if(guideBusy === mode || (!force && have && Date.now() - have.ts < 14*86400e3)) return;
@@ -21298,8 +21313,9 @@ async function guideDbEnsure(force){
 // Quests, levels and diaries answer for themselves. Miniquests and unlocks aren't in anyone's
 // data, so those you tick, and a tick by hand wins over everything.
 function guideKey(st){ return st.kind + "|" + st.name; }
+function guideHand(st){ const g = state.guideDone || {}; return !!(g[guideKey(st)] || (st.kind === "quest" && g["step|" + st.name])); }
 function guideDone(st){
-  if((state.guideDone || {})[guideKey(st)]) return true;
+  if(guideHand(st)) return true;
   if(st.kind === "quest") return questDone(st.quest);
   if(st.kind === "train") return lvlOf(st.skill) >= st.lvl;
   if(st.kind === "diary"){
@@ -21310,10 +21326,21 @@ function guideDone(st){
   }
   return false;
 }
+// A quest's tick is the quest's own record, the one the tree and RuneLite's sync use, so ticking or
+// unticking here changes it everywhere. A level or a diary cannot be unticked: the game decides.
 function guideTick(st){
   state.guideDone = state.guideDone || {};
-  const k = guideKey(st);
+  const k = guideKey(st), was = guideDone(st);
+  if(st.kind === "quest"){
+    delete state.guideDone[k]; delete state.guideDone["step|" + st.name];
+    qpTick(st.quest, !was);
+    renderGuide(); return;
+  }
   if(state.guideDone[k]) delete state.guideDone[k];
+  else if(was){
+    toast(st.kind === "train" ? `Your ${nice(st.skill)} is ${lvlOf(st.skill)}, so this one stays ticked.` : "Your diary record has this one done, so it stays ticked.");
+    return;
+  }
   else state.guideDone[k] = true;
   save(); renderGuide();
 }
@@ -21338,14 +21365,14 @@ function renderGuide(){
     const rt = $("#gdRetry"); if(rt) rt.onclick = ()=>guideDbEnsure(true);
     return;
   }
-  const steps = db.steps.map(st=>Object.assign({}, st, {done: guideDone(st)}));
+  const steps = db.steps.map(st=>{ const l = guideLive(st); return Object.assign({}, l, {done: guideDone(l)}); });
   const doneN = steps.filter(x=>x.done).length;
   const next = steps.find(x=>!x.done);
   const filter = GUIDE_FILTERS.some(f=>f[0]===state.guideFilter) ? state.guideFilter : "all";
   const shown = steps.filter(x=> filter==="quests" ? x.kind==="quest" : filter==="todo" ? !x.done : true);
   const icon = {quest:"📜", train:"📈", diary:"🗺️", mini:"🧩", unlock:"🔓", step:"•"};
   const row = st=>`<div class="gd ${st.done?"done":""} ${st.kind}" data-gstep="${st.i}">
-      <button class="gd-tick" data-gtick="${st.i}" title="${st.done?"Tick off":"Mark as done"}">${st.done?"✓":""}</button>
+      <button class="gd-tick" data-gtick="${st.i}" title="${st.done?"Untick":"Mark as done"}">${st.done?"✓":""}</button>
       <div class="gd-b">
         <div class="gd-h">${icon[st.kind]||"•"} <b>${escapeHtml(st.kind==="quest" ? qpLabel(st.quest) : st.name)}</b>
           ${st.qp ? `<span class="gd-qp">+${st.qp} QP</span>` : ""}
@@ -21366,6 +21393,7 @@ function renderGuide(){
       </div>
       <div class="gd-prog"><div class="qb-bar"><i style="width:${steps.length?Math.round(doneN/steps.length*100):0}%"></i></div>
         <span class="small muted">${fmt(doneN)} of ${fmt(steps.length)} steps done · ${GUIDE_PAGES[mode][1]} order · read ${fmtDay(isoDate(new Date(db.ts)))}</span></div>
+      ${questDB() ? "" : `<div class="small muted" style="margin-top:6px">The quest list is still being read, so quests are not ticked from your record yet.</div>`}
       ${next ? `<div class="gd-next"><div class="small muted">Next up</div>
         <div class="gd-nh">${icon[next.kind]||"•"} <b>${escapeHtml(next.kind==="quest" ? qpLabel(next.quest) : next.name)}</b></div>
         ${guideBlocking(next) ? `<div class="small muted">${escapeHtml(guideBlocking(next))}</div>` : ""}
@@ -21376,7 +21404,7 @@ function renderGuide(){
   $$("#qpGuideView [data-gmode]").forEach(b=>b.onclick=()=>{ state.guideMode = b.dataset.gmode; save(); renderGuide(); guideDbEnsure(); });
   $$("#qpGuideView [data-gfilter]").forEach(b=>b.onclick=()=>{ state.guideFilter = b.dataset.gfilter; save(); renderGuide(); });
   $("#gdRefresh").onclick = ()=>guideDbEnsure(true);
-  $$("#qpGuideView [data-gtick]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); guideTick(db.steps[+b.dataset.gtick]); });
+  $$("#qpGuideView [data-gtick]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); guideTick(steps[+b.dataset.gtick]); });
   $$("#qpGuideView [data-gpin]").forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     if(qpBoardAdd(b.dataset.gpin)) toast("📌 " + qpLabel(b.dataset.gpin) + " pinned to the board");
@@ -21385,7 +21413,7 @@ function renderGuide(){
   // clicking a quest row charts it in the Planner
   $$("#qpGuideView [data-gstep]").forEach(c=>c.onclick=e=>{
     if(e.target.closest("button")) return;
-    const st = db.steps[+c.dataset.gstep];
+    const st = steps[+c.dataset.gstep];
     if(st.kind !== "quest") return;
     state.qpTarget = st.quest; state.qpHist = []; save(); setMapSec("planner");
   });
@@ -25567,9 +25595,16 @@ async function suApplyImport(){
 // Anything that removes data comes through here: back up, then two separate confirmations.
 function suGuard(text){
   return new Promise(resolve=>{
-    const box = $("#suGuard");
+    const box = $("#suGuard"), home = $("#suBack .su") || box.parentNode, solo = $("#suBack").classList.contains("hidden");
     let stage = 0;
-    const finish = v=>{ box.classList.add("hidden"); box.innerHTML = ""; resolve(v); };
+    // asked from outside Setup, the check is lifted onto the page itself, and put back afterwards
+    const key = e=>{ if(e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); finish(false); } };
+    if(solo){ document.body.appendChild(box); box.classList.add("su-solo"); addEventListener("keydown", key, true); }
+    const finish = v=>{
+      box.classList.add("hidden"); box.innerHTML = "";
+      if(solo){ removeEventListener("keydown", key, true); box.classList.remove("su-solo"); home.appendChild(box); }
+      resolve(v);
+    };
     const views = [
       `<div class="su-g-h">Back up first</div><p>${escapeHtml(text)}</p>
        <p>Removing data can't be undone from here. Download a backup before you continue so you can restore it later if you need to.</p>
@@ -25854,7 +25889,7 @@ async function ceSyncNow(opts){
     if(res.changed) cfg.lastSync = Date.now();
     save();
     if(res.changed){
-      renderAll(); renderQuestPlanner();
+      renderAll(); renderQuestPlanner(); guideRefresh();
       toast("RuneLite sync: " + res.out.join(", "));
     }
     return res;
@@ -25895,6 +25930,7 @@ async function ceUntickConflicts(){
   c.conflicts = []; save();
   renderCeSetting();
   if(typeof renderQuestPlanner === "function" && $("#view-quests") && !$("#view-quests").classList.contains("hidden")) renderQuestPlanner();
+  guideRefresh();
   toast(`${names.length} quest${names.length===1?"":"s"} unticked. The app matches the game now.`);
 }
 function renderCeSetting(){
