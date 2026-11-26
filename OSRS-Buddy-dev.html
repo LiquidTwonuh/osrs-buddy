@@ -15907,7 +15907,9 @@ function claudeSection(sec){
     return "Goals (" + gs.length + "):\n" + gs.map(g=>{
       let p = {}; try{ p = goalProgress(g) || {}; }catch(e){}
       const prog = p.done ? "done" : p.hasSteps ? `${p.doneSteps} of ${p.totalSteps} steps` : p.cur != null && g.target != null ? `${Number(p.cur).toLocaleString("en-US")} of ${Number(g.target).toLocaleString("en-US")}` : p.pct != null ? Math.round(p.pct) + "%" : "open";
-      return `${g.label || g.kind}: ${prog}${g.note ? " (note: " + g.note + ")" : ""}${g.addedAt ? ", added " + when(g.addedAt) : ""}`;
+      const sort = g.kind !== "custom" ? "ticks itself from the game" : g.link ? "tracks a " + g.link.type + ", ticks itself" : "plain to-do";
+      const steps = g.kind === "custom" && !g.link ? (g.steps || []).map((st, i)=>`\n    ${i + 1}. ${st.done ? "[x]" : "[ ]"} ${st.text}`).join("") : "";
+      return `${g.label || g.kind} (${sort}): ${prog}${g.note ? " (note: " + g.note + ")" : ""}${g.addedAt ? ", added " + when(g.addedAt) : ""}${steps}`;
     }).join("\n");
   }
   if(sec === "notes"){
@@ -15955,8 +15957,225 @@ function claudeTool(name, input){
     if(name === "quest"){ const n = claudeQuestFind(input.name); return n ? claudeQuestText(n) : `No quest called "${String(input.name || "").slice(0, 80)}" in the app's list of ${(questDB() || {order:[]}).order.length} quests. Try the name as the OSRS Wiki spells it, or quest_list.`; }
     if(name === "quest_list") return claudeQuestList(String(input.status || "all"));
     if(name === "account") return claudeSection(String(input.section || ""));
+    if(CLAUDE_WRITES.includes(name)) return claudeWrite(name, input);
     return `There is no tool called ${name}.`;
   }catch(e){ return "That could not be read on this device: " + String(e && e.message || e); }
+}
+// ---- what Claude may change ----
+// Asked to, Claude can also change the save: tick a quest or the steps of its guide, add goals and
+// their steps, tick or remove a goal, keep a note, write in the journal, tick a routine, mark a
+// priority as worked on, pin a quest. Each of those is one tool below and there are no others: it
+// cannot touch levels, XP, kill counts, the collection log or the diaries, which come from the
+// game, and it cannot reach the settings or the key. Every change is listed under the answer with
+// an undo. Each change remembers exactly what it altered, so taking it back leaves alone anything
+// changed by hand since. The undo lasts until the next answer that changes something, or until the
+// app closes; a restore point is also saved before the first change of a session.
+const CLAUDE_WRITES = ["set_quest_done", "set_quest_steps", "add_goal", "add_goal_steps", "update_goal", "add_note", "log_entry", "tick_routine", "touch_priority", "pin_quest"];
+var claudeUndoBuf = null;
+function claudeWriteTools(){
+  const obj = (props, req)=>({type:"object", properties:props, required:req, additionalProperties:false});
+  const str = d=>({type:"string", description:d}), int = d=>({type:"integer", description:d}), bool = d=>({type:"boolean", description:d});
+  return [
+    {name:"set_quest_done", strict:true, description:"Ticks a quest as done in the player's quest record, or unticks it. Ticking also ticks every quest it requires. Use it only when the player says they finished a quest, or asks for it to be ticked or unticked.",
+     input_schema:obj({name:str("The quest's name as the OSRS Wiki spells it"), done:bool("true to tick it as done, false to untick it")}, ["name", "done"])},
+    {name:"set_quest_steps", strict:true, description:"Ticks or unticks steps of a quest's guide, by the step numbers the quest tool shows. For one step, first and last are the same number. first 1 and last 8 covers steps 1 to 8.",
+     input_schema:obj({quest:str("The quest's name"), first:int("The first step's number"), last:int("The last step's number"), done:bool("true to tick, false to untick")}, ["quest", "first", "last", "done"])},
+    {name:"add_goal", strict:true, description:"Adds a goal to the player's to-do list. kind todo: a plain to-do, text is its wording, and the player ticks it by hand. kind quest: tracks a quest, text is the quest's name, and it ticks itself when the quest is done. kind level: text is a skill's name, or total for total level, target is the level, and it ticks itself from their stats. kind kills: text is a boss's name, target is the kill count, and it ticks itself.",
+     input_schema:obj({kind:{type:"string", enum:["todo", "quest", "level", "kills"]}, text:str("The to-do's wording, or the name of the quest, skill or boss"), target:int("The level or kill count to reach. 0 for todo and quest.")}, ["kind", "text", "target"])},
+    {name:"add_goal_steps", strict:true, description:"Adds steps to a plain to-do in the player's goals. The account tool's goals section lists the goals.",
+     input_schema:obj({goal:str("The to-do's wording, or the start of it"), steps:{type:"array", items:{type:"string"}, description:"The steps to add, in order"}}, ["goal", "steps"])},
+    {name:"update_goal", strict:true, description:"Changes one goal. done and reopen tick or untick a plain to-do; goals that track a quest, a level or a kill count tick themselves and cannot be ticked by hand. step_done and step_open tick or untick one step of a plain to-do, by its number. remove takes any goal off the list.",
+     input_schema:obj({goal:str("The goal's wording, or the start of it"), action:{type:"string", enum:["done", "reopen", "step_done", "step_open", "remove"]}, step:int("The step's number for step_done and step_open, otherwise 0")}, ["goal", "action", "step"])},
+    {name:"add_note", strict:true, description:"Keeps a note in the player's Notes.",
+     input_schema:obj({text:str("The note")}, ["text"])},
+    {name:"log_entry", strict:true, description:"Writes an entry in the player's journal on Scroll, about what they did today or yesterday. Skills it mentions are picked out by the app.",
+     input_schema:obj({text:str("What they did, in their words"), day:{type:"string", enum:["today", "yesterday"]}}, ["text", "day"])},
+    {name:"tick_routine", strict:true, description:"Ticks a recurring activity in the player's routine as done just now. Only one that is ready can be ticked. The account tool's routine section lists them.",
+     input_schema:obj({name:str("The activity's name as the routine section gives it")}, ["name"])},
+    {name:"touch_priority", strict:true, description:"Marks one of the player's priorities as worked on today.",
+     input_schema:obj({name:str("The priority's name as the priorities section gives it")}, ["name"])},
+    {name:"pin_quest", strict:true, description:"Pins a quest to the player's quest board, which shows under the quest tree and on Home, or takes it down.",
+     input_schema:obj({name:str("The quest's name"), pinned:bool("true to pin it, false to take it down")}, ["name", "pinned"])},
+  ];
+}
+function claudeDidAdd(text, undo){ const c = claudeAsk.cur || (claudeAsk.cur = {did:[], undo:[]}); c.did.push(text); c.undo.push(undo); }
+// the guide the quest tool showed for a quest: where its ticks are kept, and the place of each numbered step
+function claudeStepsRef(n){
+  const mode = state.qpStepsMode === "full" ? "full" : "quick";
+  let tkey = mode === "full" ? n + "|full" : n;
+  const ours = QSTEPS && QSTEPS.quests && QSTEPS.quests[n], saved = state.questGuides || {};
+  let secs = ours && ours[mode] ? ours[mode] : (saved[tkey] || {}).sections;
+  if(!secs && mode === "full"){ secs = ours && ours.quick ? ours.quick : (saved[n] || {}).sections; if(secs) tkey = n; }
+  if(!secs) return null;
+  let idx = 0; const at = [];
+  secs.forEach(sec=>(sec.steps || []).forEach(st=>{ const i = idx++; if(!st.note) at.push(i); }));
+  return {tkey, at};
+}
+function claudeGoalFind(word, plain){
+  const w = String(word || "").trim().toLowerCase(); if(!w) return null;
+  const gs = (state.goals || []).filter(g=>!plain || (g.kind === "custom" && !g.link)), lab = g=>String(g.label || "").toLowerCase();
+  return gs.find(g=>lab(g) === w) || gs.find(g=>lab(g).startsWith(w)) || gs.find(g=>lab(g).includes(w)) || null;
+}
+function claudeWrite(name, input){
+  const noQuest = q=>`No quest called "${String(q || "").slice(0, 80)}" in the app's list. Try the name as the OSRS Wiki spells it, or quest_list. Nothing changed.`;
+  const noGoal = (g, plain)=>`No ${plain ? "plain to-do" : "goal"} matches "${String(g || "").slice(0, 80)}". The account tool's goals section lists them. Nothing changed.`;
+  const newId = pre=>pre + Date.now() + Math.random().toString(36).slice(2, 6);
+  try{
+    if(name === "set_quest_done"){
+      const n = claudeQuestFind(input.name); if(!n) return noQuest(input.name);
+      const want = !!input.done;
+      if(questDone(n) === want) return `${n} is already ${want ? "ticked as done" : "not ticked"}. Nothing changed.`;
+      const added = setQuestDone(n, want); save();
+      claudeDidAdd(`${want ? "ticked" : "unticked"} ${qpLabel(n)}${added.length ? ` and ${added.length} quest${added.length === 1 ? "" : "s"} it needs` : ""}`,
+        ()=>{ state.questsDone = state.questsDone || {}; if(want) [n].concat(added).forEach(x=>{ delete state.questsDone[x]; }); else state.questsDone[n] = true; });
+      if(want) return `Ticked ${n} as done.` + (added.length ? ` Also ticked the quests it requires that were not ticked: ${added.join(", ")}.` : "");
+      const sync = ceDesktop() && state.ceSync && state.ceSync.path && !state.ceSync.off;
+      return `Unticked ${n}. The quests it requires were left as they are.` + (sync ? " RuneLite's sync ticks whatever the game says is finished, so if the game has this quest finished it will be ticked again at the next sync." : "");
+    }
+    if(name === "set_quest_steps"){
+      const n = claudeQuestFind(input.quest); if(!n) return noQuest(input.quest);
+      const ref = claudeStepsRef(n); if(!ref) return `The steps for ${n} are not on this device, so there is nothing to tick. Nothing changed.`;
+      const a = Math.round(+input.first); let b = Math.round(+input.last);
+      if(!(a >= 1) || !(b >= a)) return "first and last must be step numbers, with first no bigger than last. Nothing changed.";
+      if(a > ref.at.length) return `${n} has ${ref.at.length} steps. Nothing changed.`;
+      b = Math.min(b, ref.at.length);
+      state.questSteps = state.questSteps || {};
+      const ticks = state.questSteps[ref.tkey] = state.questSteps[ref.tkey] || {}, want = !!input.done, changed = [];
+      for(let k = a; k <= b; k++){ const i = ref.at[k - 1]; if(!!ticks[i] !== want){ changed.push(i); if(want) ticks[i] = true; else delete ticks[i]; } }
+      if(!changed.length) return `Step${a === b ? " " + a + " was" : "s " + a + " to " + b + " were"} already ${want ? "ticked" : "unticked"}. Nothing changed.`;
+      save();
+      claudeDidAdd(`${want ? "ticked" : "unticked"} step${a === b ? " " + a : "s " + a + " to " + b} of ${qpLabel(n)}`,
+        ()=>{ const t = (state.questSteps || {})[ref.tkey]; if(!t) return; changed.forEach(i=>{ if(want) delete t[i]; else t[i] = true; }); });
+      const left = ref.at.filter(i=>!ticks[i]).length;
+      return `${want ? "Ticked" : "Unticked"} step${a === b ? " " + a : "s " + a + " to " + b} of ${n}. ${ref.at.length - left} of ${ref.at.length} steps are ticked now.`;
+    }
+    if(name === "add_goal"){
+      const kind = String(input.kind || "todo"), text = String(input.text || "").trim().slice(0, 200), t = Math.round(+input.target || 0);
+      if(!text) return "A goal needs some text. Nothing changed.";
+      const had = new Set(state.goals.map(g=>g.id));
+      const fin = say=>{ const ids = state.goals.filter(g=>!had.has(g.id)).map(g=>g.id); if(!ids.length) return "That goal could not be added. Nothing changed."; const lab = state.goals.find(g=>g.id === ids[0]).label; claudeDidAdd(`added the goal ${lab}`, ()=>{ state.goals = state.goals.filter(g=>!ids.includes(g.id)); }); return `Added the goal "${lab}". ${say}`; };
+      if(kind === "quest"){
+        const n = claudeQuestFind(text); if(!n) return noQuest(text);
+        if(goalLinked("quest", n)) return `${n} is already in their goals. Nothing changed.`;
+        addLinkedGoal("quest", n, qpLabel(n)); return fin("It ticks itself when the quest is done.");
+      }
+      if(kind === "level"){
+        const tot = /^(total|overall)\b/i.test(text), sk = tot ? "overall" : termSkillFind(text.replace(/\s*level\s*$/i, ""));
+        if(!sk) return `No skill called ${text}. Nothing changed.`;
+        const max = tot ? SKILL_ORDER.length * 99 : 99;
+        if(!(t >= 2 && t <= max)) return `The level must be between 2 and ${max}. Nothing changed.`;
+        addGoal({kind:"skill", metric:sk, targetType:"level", target:t, note:""}); return fin("It ticks itself from their stats.");
+      }
+      if(kind === "kills"){
+        const w = text.toLowerCase(), keys = Object.keys((live && live.bosses) || {});
+        const k = keys.find(x=>nice(x).toLowerCase() === w) || keys.find(x=>nice(x).toLowerCase().startsWith(w)) || keys.find(x=>nice(x).toLowerCase().includes(w));
+        if(!k) return keys.length ? `No boss called ${text} in their kill counts. Nothing changed.` : "Their kill counts are not loaded, so a kill count goal cannot be added now. Nothing changed.";
+        if(!(t >= 1)) return "The kill count must be 1 or more. Nothing changed.";
+        addGoal({kind:"boss", metric:k, target:t, note:""}); return fin("It ticks itself from their kill count.");
+      }
+      addCustomGoal(text); return fin("They tick it by hand, or you can with update_goal when they ask.");
+    }
+    if(name === "add_goal_steps"){
+      const g = claudeGoalFind(input.goal, true); if(!g) return noGoal(input.goal, true);
+      const steps = (Array.isArray(input.steps) ? input.steps : []).map(x=>String(x || "").trim().slice(0, 200)).filter(Boolean).slice(0, 20);
+      if(!steps.length) return "No steps were given. Nothing changed.";
+      g.steps = g.steps || []; const ids = [];
+      steps.forEach(text=>{ const id = newId("s"); ids.push(id); g.steps.push({id, text, done:false}); });
+      save();
+      claudeDidAdd(`added ${steps.length} step${steps.length === 1 ? "" : "s"} to ${g.label}`, ()=>{ g.steps = (g.steps || []).filter(x=>!ids.includes(x.id)); });
+      return `Added ${steps.length} step${steps.length === 1 ? "" : "s"} to "${g.label}". It has ${g.steps.length} now.`;
+    }
+    if(name === "update_goal"){
+      const act = String(input.action || "");
+      if(act === "remove"){
+        const g = claudeGoalFind(input.goal, false); if(!g) return noGoal(input.goal, false);
+        const at = state.goals.indexOf(g); state.goals.splice(at, 1); save();
+        claudeDidAdd(`removed the goal ${g.label}`, ()=>{ if(!state.goals.includes(g)) state.goals.splice(Math.min(at, state.goals.length), 0, g); });
+        return `Removed the goal "${g.label}".`;
+      }
+      const any = claudeGoalFind(input.goal, false), g = claudeGoalFind(input.goal, true);
+      if(!g) return any ? `"${any.label}" ticks itself from the ${any.link ? any.link.type : "game"}, so it cannot be ticked by hand. Nothing changed.` : noGoal(input.goal, true);
+      if(act === "done" || act === "reopen"){
+        const want = act === "done", was = !!g.done;
+        if(was === want) return `"${g.label}" is already ${want ? "ticked" : "open"}. Nothing changed.`;
+        g.done = want; save();
+        claudeDidAdd(`${want ? "ticked" : "reopened"} the goal ${g.label}`, ()=>{ g.done = was; });
+        return `${want ? "Ticked" : "Reopened"} "${g.label}".`;
+      }
+      if(act === "step_done" || act === "step_open"){
+        const st = (g.steps || [])[Math.round(+input.step) - 1];
+        if(!st) return `"${g.label}" has ${(g.steps || []).length} steps, so there is no step ${input.step}. Nothing changed.`;
+        const want = act === "step_done", was = !!st.done;
+        if(was === want) return `That step is already ${want ? "ticked" : "open"}. Nothing changed.`;
+        st.done = want; save();
+        claudeDidAdd(`${want ? "ticked" : "unticked"} a step of ${g.label}`, ()=>{ st.done = was; });
+        return `${want ? "Ticked" : "Unticked"} step ${Math.round(+input.step)} of "${g.label}": ${st.text}.`;
+      }
+      return "The action must be done, reopen, step_done, step_open or remove. Nothing changed.";
+    }
+    if(name === "add_note"){
+      const text = String(input.text || "").trim().slice(0, 4000); if(!text) return "A note needs some text. Nothing changed.";
+      state.notes = state.notes || []; const id = newId("n");
+      state.notes.unshift({id, text, color:NOTE_COLORS[state.notes.length % NOTE_COLORS.length], createdAt:Date.now(), updatedAt:Date.now()});
+      save();
+      claudeDidAdd("kept a note", ()=>{ state.notes = (state.notes || []).filter(x=>x.id !== id); });
+      return "Kept as a note in Notes.";
+    }
+    if(name === "log_entry"){
+      const text = String(input.text || "").trim().slice(0, 600); if(!text) return "A journal entry needs some text. Nothing changed.";
+      const yest = input.day === "yesterday", date = yest ? isoDate(new Date(parseISO(todayISO()).getTime() - 864e5)) : todayISO();
+      let skills = []; try{ skills = qlDetect(text) || []; }catch(e){}
+      const types = (!skills.length && /\b(chill|social|bank(ing)?|talk(ing|ed)?|hang(ing)?|afk|organi[sz](ing|ed)?)\b/i.test(text)) ? ["social"] : [], id = newId("l");
+      (state.scroll.log = state.scroll.log || []).push({id, date, text, skills, prios:[], types, milestone:false, createdAt:Date.now()});
+      save();
+      claudeDidAdd(`wrote in ${yest ? "yesterday" : "today"}'s journal`, ()=>{ state.scroll.log = (state.scroll.log || []).filter(x=>x.id !== id); });
+      return `Written in ${yest ? "yesterday" : "today"}'s journal${skills.length ? ", with these skills picked out: " + skills.join(", ") : ""}.`;
+    }
+    if(name === "tick_routine"){
+      const low = String(input.name || "").trim().toLowerCase(), all = termRounds().map(m=>({m, v:termVerb(m)}));
+      const full = x=>(x.v.act + " " + x.v.tgt).toLowerCase();
+      const pick = list=>list.find(x=>x.m.name.toLowerCase() === low || full(x) === low) || list.find(x=>x.m.name.toLowerCase().includes(low) || full(x).includes(low) || low.includes(x.m.name.toLowerCase()));
+      const hit = low ? (pick(all.filter(x=>x.m.st.up)) || pick(all)) : null;
+      if(!hit) return `Nothing in their routine matches "${String(input.name || "").slice(0, 80)}". The account tool's routine section lists it. Nothing changed.`;
+      if(!hit.m.st.up) return `${hit.m.name} is not ready: it was ticked already and is ${hit.m.st.text}. Nothing changed.`;
+      const key = hit.m.key; roundTick(key); const at = (state.rounds || {})[key];
+      claudeDidAdd(`ticked ${hit.m.name} in the routine`, ()=>{ if((state.rounds || {})[key] !== at) return; const r = runsState(), i = (r.ticks || []).findIndex(x=>x.key === key && x.t === at); if(i > -1) r.ticks.splice(i, 1); delete state.rounds[key]; });
+      return `Ticked ${hit.m.name} as done just now.`;
+    }
+    if(name === "touch_priority"){
+      const pr = termPrioFind(input.name); if(!pr) return `No priority matches "${String(input.name || "").slice(0, 80)}". The account tool's priorities section lists them. Nothing changed.`;
+      const was = JSON.stringify(pr); prioTick(pr); save();
+      claudeDidAdd(`marked ${pr.label} as worked on today`, ()=>{ const o = JSON.parse(was); Object.keys(pr).forEach(k=>{ delete pr[k]; }); Object.assign(pr, o); });
+      return `Marked ${pr.label} as worked on today.`;
+    }
+    if(name === "pin_quest"){
+      const n = claudeQuestFind(input.name); if(!n) return noQuest(input.name);
+      const want = !!input.pinned;
+      if(qpBoardHas(n) === want) return `${n} is already ${want ? "on" : "off"} the board. Nothing changed.`;
+      if(want){ if(!qpBoardAdd(n)) return `The board is full (it holds ${QP_BOARD_MAX}). Nothing changed.`; }
+      else qpBoardRemove(n);
+      claudeDidAdd(`${want ? "pinned" : "unpinned"} ${qpLabel(n)}`, ()=>{ if(want) qpBoardRemove(n); else if(!qpBoardHas(n)) qpBoardAdd(n); });
+      return want ? `Pinned ${n} to the quest board.` : `Took ${n} off the quest board.`;
+    }
+    return `There is no tool called ${name}.`;
+  }catch(e){ return "That could not be changed: " + String(e && e.message || e) + ". Say so rather than assume it worked."; }
+}
+// after a change the pages that show it are drawn again
+function claudeRedraw(){
+  const go = f=>{ try{ f(); }catch(e){} };
+  go(()=>save()); go(()=>renderAll()); go(()=>renderQuestPlanner()); go(()=>guideRefresh()); go(()=>renderNotes()); go(()=>renderPriorities()); go(()=>renderCoffer()); go(()=>renderGlance()); go(()=>htLater());
+}
+// the line under an answer that says what was changed, with the way back
+function claudeDidHtml(){
+  const d = claudeAsk.did || []; claudeAsk.did = [];
+  return d.length ? `<br><span class="muted">Changed: ${escapeHtml(d.join("; "))}.</span> ${termBtn("undo", "undo")}` : "";
+}
+function claudeUndo(){
+  const b = claudeUndoBuf;
+  if(!b || !b.undo.length) return "There is nothing of Mortimer's to take back. Only the changes from his last answer can be undone, and only until the app closes.";
+  for(let i = b.undo.length - 1; i >= 0; i--){ try{ b.undo[i](); }catch(e){ console.error(e); } }
+  claudeUndoBuf = null; claudeRedraw();
+  return "Taken back: " + b.did.join("; ") + ".";
 }
 function claudeSystem(q){
   const m = state.playerMeta || {}, out = [], db = questDB();
@@ -15983,7 +16202,7 @@ function claudeSystem(q){
   if(state.clog && state.clog.obtained != null) out.push(`Collection log: ${state.clog.obtained} of ${state.clog.total} unique items.`);
   if((state.notes || []).length) out.push(`Notes kept in the app: ${state.notes.length}.`);
   const named = claudeQuestFor(q), quest = named ? claudeQuestText(named) : "";
-  return "You are Mortimer, the helper inside Mortimeter, a companion app for Old School RuneScape. You are answering in a small terminal on the app's Home page, so keep answers short: a few plain sentences or a short list, with no headings and no tables. Answer for this player's account using the details below. The tools read the player's save on their device: use them when the question needs something not given here (another quest, its steps, the quest list, a goal, a diary, the routine) rather than guessing about this player's progress, and when a quest's steps are given, say which step they are on. When something is out of reach say which level, quest or item is missing. Old School RuneScape changes often. If you are not sure a game detail is current, say so and point to the Old School RuneScape Wiki rather than guessing.\n\n<player>\n" + out.join("\n") + "\n</player>" + (quest ? "\n\n<quest>\n" + quest + "\n</quest>" : "");
+  return "You are Mortimer, the helper inside Mortimeter, a companion app for Old School RuneScape. You are answering in a small terminal on the app's Home page, so keep answers short: a few plain sentences or a short list, with no headings and no tables. Answer for this player's account using the details below. The tools read the player's save on their device: use them when the question needs something not given here (another quest, its steps, the quest list, a goal, a diary, the routine) rather than guessing about this player's progress, and when a quest's steps are given, say which step they are on. The other tools change the player's save: tick or untick a quest or the steps of its guide, add goals and steps to them, tick or remove a goal, keep a note, write in their journal, tick something in their routine, mark a priority as worked on, pin a quest. Change something only when the player's message asks for it. A question is never a reason to change anything, and when it is not clear which quest, goal or step they mean, ask instead of guessing. Each change is listed under your answer with an undo, so say in a few words what you changed and do not ask them to confirm it afterwards. If a tool says nothing changed, say that. Levels, experience, kill counts, the collection log and the diaries come from the game and cannot be changed here. When something is out of reach say which level, quest or item is missing. Old School RuneScape changes often. If you are not sure a game detail is current, say so and point to the Old School RuneScape Wiki rather than guessing.\n\n<player>\n" + out.join("\n") + "\n</player>" + (quest ? "\n\n<quest>\n" + quest + "\n</quest>" : "");
 }
 function claudeBody(model, system, text, max){
   // thinking is left to the model; effort low keeps a short answer quick and cheap
@@ -16019,24 +16238,32 @@ function claudeText(data){
 async function claudeAsk(q){
   const key = claudeKey(); if(!key) throw new Error("no key is set");
   // the steps file, so a named quest goes with its steps; a slow read does not hold the question
-  try{ await Promise.race([questStepsDbEnsure(), sleep(2500)]); }catch(e){}
+  try{ await Promise.race([questStepsDbEnsure(), new Promise(r=>setTimeout(r, 2500))]); }catch(e){}
   const last = claudeAsk.last;
   const text = (last ? `Earlier I asked: ${last.q}\nYou answered: ${last.a}\n\nNow I am asking: ` : "") + q;
   const body = claudeBody(claudeModel(), claudeSystem(q), text, 16000);
-  body.tools = claudeTools();
-  // Claude may read the save a few times before it answers; each read is answered from this
-  // device and the whole exchange goes back, thinking included, as the API asks
-  let data = await claudeCall(key, body), rounds = 0;
-  while(data && data.stop_reason === "tool_use" && rounds++ < 6){
-    const uses = (data.content || []).filter(b=>b && b.type === "tool_use");
-    if(!uses.length) break;
-    body.messages.push({role:"assistant", content:data.content});
-    body.messages.push({role:"user", content:uses.map(u=>({type:"tool_result", tool_use_id:u.id, content:claudeTool(u.name, u.input)}))});
-    data = await claudeCall(key, body);
+  body.tools = claudeTools().concat(claudeWriteTools());
+  const cur = claudeAsk.cur = {did:[], undo:[]}; claudeAsk.did = [];
+  // Claude may read the save a few times before it answers, and change it when asked to; each
+  // call is answered from this device and the whole exchange goes back, thinking included, as the
+  // API asks. Whatever was changed is kept for the undo even when a later call fails.
+  try{
+    let data = await claudeCall(key, body), rounds = 0;
+    while(data && data.stop_reason === "tool_use" && rounds++ < 10){
+      const uses = (data.content || []).filter(b=>b && b.type === "tool_use");
+      if(!uses.length) break;
+      if(!claudeAsk.safe && uses.some(u=>CLAUDE_WRITES.includes(u.name))){ claudeAsk.safe = true; try{ await snapshotNow("before Mortimer changed anything"); }catch(e){} }
+      body.messages.push({role:"assistant", content:data.content});
+      body.messages.push({role:"user", content:uses.map(u=>({type:"tool_result", tool_use_id:u.id, content:claudeTool(u.name, u.input)}))});
+      data = await claudeCall(key, body);
+    }
+    const a = claudeText(data);
+    claudeAsk.last = {q, a:a.slice(0, 1500)};
+    return a;
+  }finally{
+    if(claudeAsk.cur === cur) claudeAsk.cur = null;
+    if(cur.did.length){ claudeUndoBuf = cur; claudeAsk.did = cur.did.slice(); claudeRedraw(); }
   }
-  const a = claudeText(data);
-  claudeAsk.last = {q, a:a.slice(0, 1500)};
-  return a;
 }
 async function claudeTest(key){
   return claudeText(await claudeCall(key, claudeBody(claudeModel(), "This is a connection check. Reply with the single word ready.", "ready?", 2048)));
@@ -16051,7 +16278,7 @@ function renderClaudeSetting(){
   const el = $("#claudeSetting"); if(!el) return;
   const on = claudeOn(), cur = claudeModel();
   el.innerHTML = `<div class="set-row col">
-      <div class="lbl"><b>Claude in the terminal</b><small>Optional. With your own Claude API key, a question asked on Home with -mort goes to Claude along with your account. Without one it is answered on this device.</small></div>
+      <div class="lbl"><b>Claude in the terminal</b><small>Optional. With your own Claude API key, a question asked on Home with -mort goes to Claude along with your account. Without one it is answered on this device. Claude can also change things when you ask it to: tick a quest or its steps, add goals and notes, write in the journal. Each change is listed under the answer with an undo.</small></div>
       <div class="row cl-row"><input type="password" id="claudeKeyIn" placeholder="${on ? "A key is saved on this device" : "sk-ant-..."}" autocomplete="off" spellcheck="false"><button class="primary small" id="claudeSave">Check and save</button>${on ? `<button class="ghost small danger" id="claudeDrop">Remove key</button>` : ""}</div>
       <div class="seg" id="claudeModelSeg">${CLAUDE_MODELS.map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-claudemodel="${id}">${label}</button>`).join("")}</div>
       <p class="set-note cl-note" id="claudeNote" style="margin-top:8px">${on ? "Connected. -mort on Home goes to Claude." : "Not connected."}</p>
@@ -17218,7 +17445,7 @@ function termAsk(q){
       else done((lead || "") + (a || "I do not have an answer for that."));
     }catch(err){ done((lead || "") + "I do not have an answer for that."); }
   };
-  if(termAi()) claudeAsk(q).then(txt=>done(claudeHtml(txt)), err=>local(`Claude did not answer (${escapeHtml(String(err && err.message || err))}). On this device: `));
+  if(termAi()) claudeAsk(q).then(txt=>done(claudeHtml(txt) + claudeDidHtml()), err=>{ const did = claudeDidHtml(); local(`Claude did not answer (${escapeHtml(String(err && err.message || err))}).${did ? " Before that it had made changes." + did + "<br>" : ""} On this device: `); });
   else local("");
 }
 // runs one line, whichever input it came from; clear empties that input before the line acts
@@ -17422,6 +17649,7 @@ termDef(["tick"], "tick <action>", "Ticks a routine that is ready, the same as t
   if(!hit) return low ? `Nothing ready matches ${rest.trim()}. ready lists what is.` : "tick needs an action: tick herb. ready lists them.";
   return {hint:`<u>enter</u> ${tE(hit.v.act)} <span class="${hit.v.kind}">${tE(hit.v.tgt)}</span>`, fill:"tick " + hit.v.tgt.toLowerCase(), run:()=>roundTick(hit.m.key), quiet:true};
 }, {soft:true});
+termDef(["undo"], "undo", "Takes back what Mortimer changed in his last answer, when Claude is connected and you asked him to change something.", "Write", ()=>({hint:`<u>enter</u> takes back what Mortimer last changed`, run:()=>termOut(tE(claudeUndo()))}), {bare:true});
 
 // ---- looking things up ----
 termDef(["stats", "xp"], "stats [skill]", "Your levels in brief, or one skill: level, experience, and how far to the next.", "Look up", rest=>{
