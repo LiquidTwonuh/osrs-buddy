@@ -4581,6 +4581,68 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   body[data-skin="term"] .edit-tray.hidden{display:none}
   @keyframes editUp{from{opacity:0; transform:translateY(10px)}}
   @media (prefers-reduced-motion:reduce){ body[data-skin="term"] .edit-tray{animation:none} }
+  /* the Widget workshop (the ww command): every pane and widget in one list */
+  .ww-back{position:fixed; inset:0; z-index:75; display:flex; align-items:center; justify-content:center; padding:12px;
+    background:color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); animation:wwFade .18s ease}
+  .ww-back.hidden{display:none}
+  .ww{display:flex; flex-direction:column; width:min(1160px, 100%); height:min(800px, 100%); min-height:0; background:var(--bg); border:1px solid var(--gold);
+    color:var(--text); font-family:var(--fs); font-size:13px; animation:wwUp .22s cubic-bezier(.2,.7,.2,1)}
+  @keyframes wwFade{from{opacity:0}}
+  @keyframes wwUp{from{opacity:0; transform:translateY(10px)}}
+  .ww button{min-height:0; margin:0; box-shadow:none; cursor:pointer; font-family:var(--fm); font-size:12px}
+  .ww-top{display:flex; align-items:center; gap:10px; padding:8px 10px 8px 12px; border-bottom:1px solid var(--hair); font-family:var(--fm); font-size:12.5px; color:var(--faint)}
+  .ww-top b{color:var(--gold); letter-spacing:.04em}
+  .ww-top input{flex:1 1 auto; min-width:0; padding:4px 8px; background:var(--inset); border:1px solid var(--hair); color:var(--text); font-family:var(--fm); font-size:12.5px}
+  .ww-top input:focus{outline:0; border-color:var(--gold)}
+  .ww-x{padding:3px 9px; background:none; border:1px solid var(--hair); color:var(--muted)}
+  .ww-x:hover, .ww-x:focus-visible{color:var(--text); border-color:var(--muted); outline:0}
+  .ww-in{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:218px minmax(0, 1fr)}
+  .ww-rail{min-height:0; overflow:auto; padding:10px 10px 14px 12px; border-right:1px solid var(--hair); display:flex; flex-direction:column; gap:4px}
+  .ww-rail h4{margin:10px 0 3px; font-family:var(--fm); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
+  .ww-rail h4:first-child{margin-top:0}
+  .ww-fl{display:flex; align-items:baseline; gap:8px; width:100%; padding:4px 8px; background:none; border:1px solid transparent; color:var(--muted); text-align:left}
+  .ww-fl i{margin-left:auto; font-style:normal; color:var(--faint)}
+  .ww-fl:hover{color:var(--text)}
+  .ww-fl.on{border-color:var(--hair); color:var(--gold)}
+  .ww-set{display:block; width:100%; padding:6px 8px; background:none; border:1px solid var(--hair); color:var(--muted); text-align:left; transition:border-color .15s, color .15s}
+  .ww-set b{display:block; color:var(--text)}
+  .ww-set span{display:block; margin-top:2px; font-family:var(--fs); font-size:12px; line-height:1.4; color:var(--faint)}
+  .ww-set:hover{border-color:var(--muted)}
+  .ww-set.on{border-color:var(--gold)} .ww-set.on b{color:var(--gold)}
+  .ww-go{padding:5px 10px; background:none; border:1px solid var(--gold); color:var(--gold)}
+  .ww-go:hover, .ww-go:focus-visible{background:color-mix(in srgb, var(--gold) 14%, transparent); outline:0}
+  .ww-go:disabled{border-color:var(--hair); color:var(--faint); cursor:default; background:none}
+  .ww-note{margin:8px 0 0; font-size:12px; line-height:1.45; color:var(--faint)}
+  .ww-main{min-height:0; overflow:auto; padding:10px 12px 14px}
+  .ww-cards{column-width:248px; column-gap:10px}
+  .ww-c{display:flex; flex-direction:column; min-width:0; margin:0 0 10px; break-inside:avoid; border:1px solid var(--hair); background:color-mix(in srgb, var(--panel) 55%, var(--bg)); opacity:.62; transition:opacity .2s ease, border-color .2s ease}
+  .ww-c.on{opacity:1; border-color:color-mix(in srgb, var(--gold) 45%, var(--hair))}
+  .ww-c:hover{opacity:1}
+  .ww-pv{max-height:150px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent)}
+  .ww-cf{display:flex; align-items:center; gap:6px; margin-top:auto; padding:6px 8px 7px 11px; border-top:1px solid var(--hair); font-family:var(--fm); font-size:11.5px; color:var(--faint)}
+  .ww-cf span{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ww-t{flex:none; padding:3px 9px; background:none; border:1px solid var(--hair); color:var(--muted)}
+  .ww-t:hover{border-color:var(--muted); color:var(--text)}
+  .ww-t.on{border-color:var(--gold); color:var(--gold)}
+  .ww-none{padding:26px 10px; text-align:center; color:var(--faint)}
+  .ww-mk{display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(220px, 1fr); gap:16px; align-items:start}
+  .ww-mk h4{margin:12px 0 5px; font-family:var(--fm); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
+  .ww-mk h4:first-child{margin-top:0}
+  .ww-seg{display:flex; flex-wrap:wrap; gap:5px}
+  .ww-seg button{padding:4px 9px; background:none; border:1px solid var(--hair); color:var(--muted)}
+  .ww-seg button small{display:block; font-size:11px; color:var(--faint)}
+  .ww-seg button:hover{border-color:var(--muted); color:var(--text)}
+  .ww-seg button.on{border-color:var(--gold); color:var(--gold)}
+  .ww-seg .gic{width:14px; height:14px; margin-right:5px; vertical-align:-2px; object-fit:contain}
+  .ww-mk input{width:100%; max-width:320px; padding:5px 8px; background:var(--inset); border:1px solid var(--hair); color:var(--text); font-family:var(--fm); font-size:12.5px}
+  .ww-mk input:focus{outline:0; border-color:var(--gold)}
+  @media (max-width:760px){
+    .ww-in{grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr)}
+    .ww-rail{flex-direction:row; flex-wrap:wrap; align-items:center; gap:5px; border-right:0; border-bottom:1px solid var(--hair); max-height:38vh}
+    .ww-rail h4{flex:1 0 100%; margin:6px 0 0} .ww-fl, .ww-set{width:auto} .ww-set span, .ww-note{display:none}
+    .ww-mk{grid-template-columns:minmax(0, 1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){ .ww-back, .ww{animation:none} .ww-c, .ww-set{transition:none} }
   body[data-skin="term"] .edit-tray b{font-weight:600; letter-spacing:.12em; text-transform:uppercase; font-size:10.5px; color:var(--gold)}
   body[data-skin="term"] .edit-tray .how{color:var(--faint)}
   body[data-skin="term"] .edit-tray .lab{padding-left:6px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
@@ -17045,6 +17107,7 @@ wfAdd({id:"weeks20", tier:3, title:"Twenty weeks", not:["home", "scroll"], sizes
 
 // what there is to show on a page, in the order it is poured
 function wfList(view, boost){
+  try{ wwMineSync(); }catch(e){}
   const hide = state.wfHide || {}, out = [];
   WF.forEach((d, i)=>{
     if(hide[d.id] || (d.pages && !d.pages.includes(view)) || (d.not && d.not.includes(view))) return;
@@ -18159,13 +18222,14 @@ function editTray(){
     .concat(WF.filter(d=>wh[d.id] && (!d.pages || d.pages.includes(view)) && !(d.not && d.not.includes(view))).map(d=>`<button type="button" class="add" data-editshow="wf:${d.id}">+ ${tE(d.title)}</button>`));
   const html = `<div class="in"><b>Editing</b><span class="how">${view === "home" ? "Drag a pane by its header." : "Drag a pane by its move tab."} x hides it. The corner resizes it.</span>`
     + (chips.length ? `<span class="lab">Hidden</span>${chips.join("")}` : `<span class="lab">Nothing here is hidden</span>`)
-    + `<span class="sp"></span><button type="button" class="quiet" data-editreset="page" title="Puts this page's panes back where they started">${editTray.sure === "page" ? "Press again to reset this page" : "Reset this page"}</button><button type="button" class="quiet" data-editreset="all" title="Puts every page back, and the wide-window extras">${editTray.sure === "all" ? "Press again to reset every page" : "Reset every page"}</button><button type="button" class="go" data-editdone="1">Done</button></div>`;
+    + `<span class="sp"></span><button type="button" class="quiet" data-editww="1" title="Every pane and widget in one list. The ww command opens it too.">Widget workshop</button><button type="button" class="quiet" data-editreset="page" title="Puts this page's panes back where they started">${editTray.sure === "page" ? "Press again to reset this page" : "Reset this page"}</button><button type="button" class="quiet" data-editreset="all" title="Puts every page back, and the wide-window extras">${editTray.sure === "all" ? "Press again to reset every page" : "Reset every page"}</button><button type="button" class="go" data-editdone="1">Done</button></div>`;
   if(el._html !== html){ el._html = html; el.innerHTML = html; }
   el.classList.remove("hidden");
 }
 function editTrayClick(e){
   const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
   if(d.editdone){ editSet(false); return; }
+  if(d.editww){ wwOpen(); return; }
   if(d.editreset){
     // the first press asks, the second does it; the ask lapses after four seconds
     if(editTray.sure !== d.editreset){ editTray.sure = d.editreset; editTray(); clearTimeout(editTray.t); editTray.t = setTimeout(()=>{ editTray.sure = 0; editTray(); }, 4000); return; }
@@ -18439,6 +18503,207 @@ termDef(["edit"], "edit [reset|reset all]", "Turns edit mode on or off: move, hi
   if(w === "reset" || w === "reset all" || w === "reset-all") return {hint:`<u>enter</u> puts ${w === "reset" ? "this page" : "every page"} back to the default layout`, quiet:true, run:()=>layoutReset(w === "reset" ? "page" : "all")};
   if(w) return "edit takes nothing, reset, or reset all";
   return {hint:`<u>enter</u> turns edit mode ${editOn() ? "off" : "on"}`, run:()=>editSet(!editOn()), quiet:true};
+}, {soft:true});
+
+// ============ THE WIDGET WORKSHOP ============
+// Josh, 2026-11-26, after the mockup: one place that lists every pane and widget, to turn each on
+// or off, with three sets to start from and a maker for your own. The ww command opens it, and so
+// does edit mode's bar. Three kinds of thing are listed: Home's own panes, the extras a wide window
+// shows beside a page, and the ones you made. It writes the same keys edit mode does (homeHide,
+// wfHide), so the two cannot disagree, and what you made is kept in wfMine and drawn as an extra.
+// Each extra's card shows what it would draw right now, from your own save.
+// Not here yet: putting an extra inside Home's own grid, sizes, and the first-run pass.
+const WW_HOME = {id:"The character that is loaded.", orbs:"Your vitals at a glance.", menu:"What you want to know on sitting back down: today's gains, or where you left off.",
+  skills:"Every level, laid out like the game's skills tab.", play:"A square a day, brighter for more experience.", term:"The command line and its log: notes, actions, pages and questions.", kc:"Your bosses by kills, and your clue counts."};
+const WW_SETS = [["calm", "Calm", "Your character, your levels, the Debrief and the command line. Nothing beside the page."],
+  ["standard", "Standard", "All of Home's own panes. Nothing beside the page."],
+  ["all", "Everything", "Every pane and widget on. This is how the app starts out."]];
+const WW_KC = [50, 100, 250, 500, 1000, 2500, 5000];
+var wwF = {show:"all", find:"", make:null, prev:null, sure:""};
+function wwBosses(){ const b = (live && live.bosses) || {}; return Object.keys(b).filter(k=>b[k] && b[k].kills > 0).sort((x, y)=>b[y].kills - b[x].kills); }
+// what a widget you made draws: a figure, a bar to a target, or a short list, of skills or bosses
+function wwMineDraw(w, sz){
+  const skill = w.src === "skill", k = (w.keys || [])[0]; if(!k) return null;
+  if(skill && !(live && live.skills)) return null;
+  const val = x=>skill ? lvlOf(x) : Math.max(0, +(((live && live.bosses) || {})[x] || {}).kills || 0), nm = x=>skill ? frSkName(x) : nice(x);
+  if(w.kind === "figure"){
+    let html = `<div class="wf-big">${fmt(val(k))}<small>${wfEsc(skill ? nm(k) : nm(k) + " kills")}</small></div>`;
+    if(skill && lvlOf(k) < 99) html += wfRow("", "next level in", fmt(Math.max(0, xpForLevel(lvlOf(k) + 1) - liveSkillXp(k))) + " xp", {kb:"t"});
+    return {sub:"", html};
+  }
+  if(w.kind === "bar"){
+    if(skill){
+      const L = lvlOf(k), t = Math.max(2, Math.min(99, +w.target || L + 1)), xp = liveSkillXp(k), left = Math.max(0, xpForLevel(t) - xp);
+      return {sub:L >= t ? "reached" : "", html:wfRow("", nm(k), L >= t ? `${t} reached` : `${L} to ${t}`, {kb:"g", ic:gameIc("skill", k)}) + wfMeter(L >= t ? 100 : xp / Math.max(1, xpForLevel(t)) * 100, "var(--k-g)") + (L >= t ? "" : wfRow("", "left", fmt(left) + " xp", {kb:"t"}))};
+    }
+    const n = val(k), t = +w.target || WW_KC.find(m=>m > n) || n || 1;
+    return {sub:n >= t ? "reached" : "", html:wfRow("", nm(k), `${fmt(n)} of ${fmt(t)}`, {kb:"t"}) + wfMeter(n / t * 100) + (n >= t ? "" : wfRow("", "left", fmt(t - n) + " kills", {kb:"t"}))};
+  }
+  return {sub:"", html:w.keys.slice(0, wfN(sz, 3, 6, 6)).map(x=>wfRow("", nm(x), fmt(val(x)), {kb:skill ? "g" : "t", ic:skill ? gameIc("skill", x) : ""})).join("")};
+}
+// the extras list holds what you made; it is rebuilt only when wfMine has changed
+function wwMineSync(){
+  const list = Array.isArray(state.wfMine) ? state.wfMine : [], sig = JSON.stringify(list);
+  if(sig === wwMineSync.sig) return; wwMineSync.sig = sig;
+  for(let i = WF.length - 1; i >= 0; i--) if(WF[i].mine) WF.splice(i, 1);
+  list.forEach(w=>{ if(w && w.id && Array.isArray(w.keys)) wfAdd({id:w.id, tier:1, title:w.name || "My widget", mine:true, sizes:w.kind === "list", draw:(v, sz)=>wwMineDraw(w, sz)}); });
+}
+function wwWhere(d){
+  const nm = v=>VIEW_TITLES[v] || v;
+  return d.pages ? "beside " + d.pages.map(nm).join(", ") : "beside every page" + (d.not && d.not.length ? " but " + d.not.map(nm).join(", ") : "");
+}
+function wwAll(){
+  wwMineSync();
+  const hh = state.homeHide || {}, wh = state.wfHide || {};
+  return Object.keys(HT_PANES).map(p=>({key:"home:" + p, name:HT_PANES[p].n, kind:"home", where:"on Home", about:WW_HOME[p] || "", on:!hh[p]}))
+    .concat(WF.map(d=>({key:"wf:" + d.id, name:d.title, kind:d.mine ? "mine" : "wf", d, where:wwWhere(d), on:!wh[d.id]})));
+}
+function wwPreview(w){
+  if(w.kind === "home") return `<p class="wf-p">${wfEsc(w.about)}</p>`;
+  let r = null; try{ r = w.d.draw(w.d.pages ? w.d.pages[0] : (w.d.not || []).includes("home") ? "scroll" : "home", 2); }catch(e){}
+  return r && r.html ? r.html : `<p class="wf-p">Nothing to show for this one yet.</p>`;
+}
+// which starting set the page is in right now, if any
+function wwSetNow(){
+  const hh = Object.keys(state.homeHide || {}).filter(k=>state.homeHide[k] && HT_PANES[k]).sort().join(","), wh = state.wfHide || {}, off = WF.filter(d=>wh[d.id]).length;
+  if(!hh && !off) return "all";
+  if(off !== WF.length) return "";
+  return !hh ? "standard" : hh === "kc,play" ? "calm" : "";
+}
+function wwApply(){
+  ["homeHide", "wfHide"].forEach(k=>{ if(state[k] && !Object.keys(state[k]).length) delete state[k]; });
+  save();
+  try{ htArrange(true); htPlay(); htMenuFit(); }catch(e){}
+  try{ wfDraw(); }catch(e){}
+  try{ editTray(); }catch(e){}
+  wwDraw();
+}
+function wwSet(k){
+  const prev = {homeHide:JSON.stringify(state.homeHide || {}), wfHide:JSON.stringify(state.wfHide || {})};
+  const hh = {}, wh = {};
+  if(k === "calm"){ hh.play = 1; hh.kc = 1; }
+  if(k !== "all") WF.forEach(d=>{ wh[d.id] = 1; });
+  state.homeHide = hh; state.wfHide = wh; wwF.prev = prev; wwApply();
+}
+function wwToggle(key){
+  const at = key.indexOf(":"), kind = key.slice(0, at), id = key.slice(at + 1);
+  const o = kind === "home" ? (state.homeHide || (state.homeHide = {})) : (state.wfHide || (state.wfHide = {}));
+  if(o[id]) delete o[id]; else o[id] = 1;
+  wwF.prev = null; wwApply();
+}
+function wwMakeNew(){ return {kind:"figure", src:"skill", keys:[], target:0, name:""}; }
+function wwMakeName(m){
+  const k = m.keys[0]; if(!k) return "My widget";
+  const n = m.src === "skill" ? frSkName(k) : nice(k);
+  return m.kind === "list" ? (m.src === "skill" ? "My skills" : "My bosses") : m.kind === "bar" ? (m.src === "skill" ? `${n} to ${m.target || Math.min(99, lvlOf(k) + 1)}` : `${n} kills`) : n;
+}
+function wwMakeHtml(){
+  const m = wwF.make, skill = m.src === "skill", keys = skill ? SKILL_ORDER.filter(k=>k !== "overall") : wwBosses(), k = m.keys[0];
+  const draft = {kind:m.kind, src:m.src, keys:m.keys, target:m.target}, pv = wwMineDraw(draft, 2), L = skill && k ? lvlOf(k) : 0;
+  const targets = m.kind !== "bar" || !k ? [] : skill ? (L >= 99 ? [] : [...new Set([L + 1, Math.min(99, Math.ceil((L + 1) / 10) * 10), 99])]) : WW_KC.filter(t=>t > (+(((live && live.bosses) || {})[k] || {}).kills || 0)).slice(0, 4);
+  const seg = (list, cur, attr)=>`<div class="ww-seg">${list.map(([v, n, d])=>`<button type="button" class="${cur === v ? "on" : ""}" data-${attr}="${wfEsc(v)}">${n}${d ? `<small>${d}</small>` : ""}</button>`).join("")}</div>`;
+  return `<div class="ww-mk"><div>
+      <h4>What kind</h4>${seg([["figure", "Figure", "one large number"], ["bar", "Bar", "progress to a target"], ["list", "List", "up to six rows"]], m.kind, "wwkind")}
+      <h4>Of what</h4>${seg([["skill", "Skills"], ["boss", "Bosses"]], m.src, "wwsrc")}
+      <h4>${m.kind === "list" ? "Which ones, up to six" : "Which one"}</h4>
+      ${keys.length ? `<div class="ww-seg">${keys.map(x=>`<button type="button" class="${m.keys.includes(x) ? "on" : ""}" data-wwkey="${wfEsc(x)}">${skill ? gameIc("skill", x) + wfEsc(frSkName(x)) : wfEsc(nice(x))}</button>`).join("")}</div>` : `<p class="ww-note">${skill ? "Your levels are not loaded yet." : "No boss kills on the hiscores yet."}</p>`}
+      ${targets.length ? `<h4>Target</h4>${seg(targets.map(t=>[String(t), fmt(t)]), String(m.target || targets[0]), "wwtarget")}` : ""}
+      <h4>Name</h4><input type="text" id="wwName" value="${wfEsc(m.name)}" placeholder="${wfEsc(wwMakeName(m))}" maxlength="40" spellcheck="false" autocomplete="off">
+    </div><div>
+      <h4>How it will look</h4>
+      <article class="ww-c on"><h2 class="wf-h">${wfEsc(m.name.trim() || wwMakeName(m))} <small>${pv ? wfEsc(pv.sub) : ""}</small></h2><div class="wf-b" inert>${pv ? pv.html : `<p class="wf-p">Pick a ${skill ? "skill" : "boss"} to show.</p>`}</div></article>
+      <p class="ww-note">It reads your own figures and changes when they do. It shows beside a page when the window is wide enough for extra panes.</p>
+      <p style="display:flex; gap:6px; margin:10px 0 0"><button type="button" class="ww-go" data-wwadd="1" ${m.keys.length ? "" : "disabled"}>Add it</button><button type="button" class="ww-x" data-wwmakex="1">Back to the list</button></p>
+    </div></div>`;
+}
+function wwDraw(){
+  const el = $("#wwBody"); if(!el || $("#wwBack").classList.contains("hidden")) return;
+  const all = wwAll(), f = wwF.find.trim().toLowerCase(), now = wwSetNow(), onN = all.filter(w=>w.on).length;
+  const list = all.filter(w=>(wwF.show === "all" || (wwF.show === "on") === w.on || (wwF.show === "mine" && w.kind === "mine")) && (wwF.show !== "mine" || w.kind === "mine") && (!f || (w.name + " " + w.where + " " + (w.about || "")).toLowerCase().includes(f)));
+  const mineN = all.filter(w=>w.kind === "mine").length, fillOff = state.wideFill === false;
+  const roomNow = ["wideFill", "wideUnder"].some(id=>{ const x = document.getElementById(id); return x && !x.classList.contains("hidden") && x.children.length; });
+  const rail = `<aside class="ww-rail">
+      <h4>Show</h4>${[["all", "All", all.length], ["on", "On", onN], ["off", "Off", all.length - onN], ["mine", "Yours", mineN]].map(([v, n, c])=>`<button type="button" class="ww-fl ${wwF.show === v ? "on" : ""}" data-wwshow="${v}">${n}<i>${c}</i></button>`).join("")}
+      <h4>Start from</h4>${WW_SETS.map(([k, n, d])=>`<button type="button" class="ww-set ${now === k ? "on" : ""}" data-wwset="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}
+      ${wwF.prev ? `<button type="button" class="ww-x" data-wwback="1">Put back what I had</button>` : ""}
+      <h4>Your own</h4><button type="button" class="ww-go" data-wwmake="1">Make a widget</button>
+      <p class="ww-note">On Home means one of Home's own panes. Beside means an extra pane, drawn next to a page or under a short one when the window has the room. Where a pane sits is still set on the page: the edit command.</p>
+      ${!fillOff && !roomNow ? `<p class="ww-note">Right now this window has no room beside this page, so the extras are not showing here. A wider window, or a shorter page, brings them in.</p>` : ""}
+      ${fillOff ? `<p class="ww-note">Extra panes are turned off, so nothing beside a page shows.</p><button type="button" class="ww-x" data-wwfill="1">Turn extra panes on</button>` : ""}
+    </aside>`;
+  const card = w=>`<article class="ww-c ${w.on ? "on" : ""}"><h2 class="wf-h">${wfEsc(w.name)} <small>${w.kind === "mine" ? "yours" : ""}</small></h2><div class="wf-b ww-pv" inert>${wwPreview(w)}</div>
+      <div class="ww-cf"><span title="${wfEsc(w.where)}">${wfEsc(w.where)}</span>${w.kind === "mine" ? `<button type="button" class="ww-t" data-wwdel="${wfEsc(w.d.id)}">${wwF.sure === w.d.id ? "press again" : "delete"}</button>` : ""}<button type="button" class="ww-t ${w.on ? "on" : ""}" data-wwtog="${wfEsc(w.key)}" aria-pressed="${w.on}">${w.on ? "on" : "off"}</button></div></article>`;
+  const main = wwF.make ? wwMakeHtml() : `<div class="ww-cards">${list.map(card).join("") || `<div class="ww-none">${wwF.show === "mine" && !f ? "You have not made a widget yet." : "No widget matches that."}</div>`}</div>`;
+  const top = $("#wwCount"); if(top) top.textContent = wwF.make ? "making a widget" : `${list.length} shown`;
+  const sc = el.querySelector(".ww-main"), y = sc ? sc.scrollTop : 0;
+  el.innerHTML = rail + `<div class="ww-main">${main}</div>`;
+  const sc2 = el.querySelector(".ww-main"); if(sc2) sc2.scrollTop = y;
+}
+function wwClick(e){
+  if(e.target.id === "wwBack"){ wwClose(); return; }
+  const b = e.target.closest("button"); if(!b) return; const d = b.dataset, m = wwF.make;
+  if(d.wwx){ wwClose(); return; }
+  if(d.wwshow){ wwF.show = d.wwshow; wwF.make = null; wwDraw(); return; }
+  if(d.wwset){ wwF.make = null; wwSet(d.wwset); return; }
+  if(d.wwback && wwF.prev){ state.homeHide = JSON.parse(wwF.prev.homeHide); state.wfHide = JSON.parse(wwF.prev.wfHide); wwF.prev = null; wwApply(); return; }
+  if(d.wwfill){ state.wideFill = true; wwApply(); return; }
+  if(d.wwtog){ wwToggle(d.wwtog); return; }
+  if(d.wwmake){ wwF.make = wwMakeNew(); wwDraw(); return; }
+  if(d.wwmakex){ wwF.make = null; wwDraw(); return; }
+  if(d.wwdel){
+    // the first press asks, the second does it; the ask lapses after four seconds
+    if(wwF.sure !== d.wwdel){ wwF.sure = d.wwdel; wwDraw(); clearTimeout(wwClick.t); wwClick.t = setTimeout(()=>{ wwF.sure = ""; wwDraw(); }, 4000); return; }
+    wwF.sure = ""; clearTimeout(wwClick.t);
+    state.wfMine = (state.wfMine || []).filter(w=>w.id !== d.wwdel);
+    ["wfHide", "wfSize"].forEach(k=>{ if(state[k]) delete state[k][d.wwdel]; });
+    if(Array.isArray(state.wfOrder)) state.wfOrder = state.wfOrder.filter(x=>x !== d.wwdel);
+    wwApply(); return;
+  }
+  if(!m) return;
+  if(d.wwkind){ m.kind = d.wwkind; if(m.kind !== "list") m.keys = m.keys.slice(0, 1); m.target = 0; wwDraw(); return; }
+  if(d.wwsrc){ if(m.src !== d.wwsrc){ m.src = d.wwsrc; m.keys = []; m.target = 0; } wwDraw(); return; }
+  if(d.wwkey){
+    const k = d.wwkey;
+    if(m.kind === "list"){ if(m.keys.includes(k)) m.keys = m.keys.filter(x=>x !== k); else if(m.keys.length < 6) m.keys.push(k); }
+    else { m.keys = [k]; m.target = 0; }
+    wwDraw(); return;
+  }
+  if(d.wwtarget){ m.target = +d.wwtarget; wwDraw(); return; }
+  if(d.wwadd && m.keys.length){
+    const w = {id:"my" + Date.now().toString(36), name:(m.name.trim() || wwMakeName(m)).slice(0, 40), kind:m.kind, src:m.src, keys:m.keys.slice(0, m.kind === "list" ? 6 : 1)};
+    if(m.kind === "bar" && m.target) w.target = m.target;
+    (state.wfMine || (state.wfMine = [])).push(w);
+    wwF.make = null; wwF.show = "mine"; wwApply(); toast("Made: " + w.name);
+  }
+}
+function wwClose(){ const el = $("#wwBack"); if(el) el.classList.add("hidden"); wwF.make = null; }
+function wwOpen(make){
+  if(document.body.dataset.skin !== "term"){ toast("The Widget workshop is part of the Terminal look."); return; }
+  let el = $("#wwBack");
+  if(!el){
+    el = document.createElement("div"); el.id = "wwBack"; el.className = "ww-back hidden";
+    el.innerHTML = `<section class="ww" role="dialog" aria-modal="true" aria-label="Widget workshop"><div class="ww-top"><b>~/workshop</b><span>find</span><input id="wwFind" type="text" placeholder="type to narrow, for example week" spellcheck="false" autocomplete="off" aria-label="Find a widget"><span id="wwCount"></span><button type="button" class="ww-x" data-wwx="1" title="Close. Esc does the same.">close</button></div><div class="ww-in" id="wwBody"></div></section>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", wwClick);
+    el.addEventListener("input", e=>{
+      if(e.target.id === "wwFind"){ wwF.find = e.target.value; wwF.make = null; wwDraw(); }
+      else if(e.target.id === "wwName" && wwF.make){ wwF.make.name = e.target.value; const h = el.querySelector(".ww-mk .wf-h"); if(h && h.firstChild) h.firstChild.textContent = (wwF.make.name.trim() || wwMakeName(wwF.make)) + " "; }
+    });
+    addEventListener("keydown", e=>{
+      if(e.key !== "Escape" || el.classList.contains("hidden")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if(wwF.make){ wwF.make = null; wwDraw(); } else wwClose();
+    }, true);
+  }
+  wwF.find = ""; wwF.show = "all"; wwF.make = make ? wwMakeNew() : null; wwF.prev = null; wwF.sure = "";
+  el.classList.remove("hidden");
+  const inp = $("#wwFind"); if(inp){ inp.value = ""; if(!make) try{ inp.focus({preventScroll:true}); }catch(e){} }
+  wwDraw();
+}
+termDef(["ww", "workshop", "widgets"], "ww [make]", "Opens the Widget workshop: every pane and widget in one list to turn on or off, three sets to start from, and a maker for your own. ww make goes straight to the maker.", "App", rest=>{
+  const w = String(rest || "").trim().toLowerCase().replace(/^-/, "");
+  if(w && w !== "make") return "ww takes nothing, or make";
+  return {hint:`<u>enter</u> opens the Widget workshop${w ? " at the maker" : ""}`, quiet:true, run:()=>wwOpen(!!w)};
 }, {soft:true});
 
 // ============ COFFER SECTIONS ============
