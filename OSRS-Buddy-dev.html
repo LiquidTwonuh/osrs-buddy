@@ -4582,9 +4582,132 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   @keyframes editUp{from{opacity:0; transform:translateY(10px)}}
   @media (prefers-reduced-motion:reduce){ body[data-skin="term"] .edit-tray{animation:none} }
   /* the Widget workshop (the ww command): every pane and widget in one list */
+  /* ---- Scroll's other graphs: nine more drawings of the record, picked beside Bars and Calendar.
+     A picked graph takes the map's place in its panel; a kept one gets a pane of its own under it.
+     Colours are the theme's tokens and the app's colour for each skill. ---- */
+  .sg, .sg-tip{--sgh:color-mix(in srgb, var(--text) 9%, transparent); --sgh2:color-mix(in srgb, var(--text) 19%, transparent); --sgf:color-mix(in srgb, var(--muted) 56%, var(--bg));
+    --sgm:var(--fm, ui-monospace, "Cascadia Mono", Consolas, monospace)}
+  #heatPanel.sg-on :is(#heatPal, #heatFocusWrap, .heatwrap, #heatScrub, #actLegend, #heatRange [data-range="week"]){display:none}
+  .sg-one{min-width:0}
+  .sg-pb{position:relative; min-width:0}
+  .sg-rd{margin:0 0 12px; color:var(--muted); font-size:12.5px; line-height:1.5; font-family:var(--sgm)}
+  #sgMain .sg-rd{text-align:center}
+  .sg-thin{margin:18px auto; max-width:52ch; text-align:center; color:var(--muted)}
+  .sg-foot{display:flex; justify-content:center; margin-top:12px}
+  .sg-pins{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin:14px 0}
+  .sg-pins:empty{display:none}
+  .sg-pins.sg-1{grid-template-columns:minmax(0,1fr)}
+  .sg-pins > .panel{margin:0; min-width:0}
+  .sg-pins > .sg-wide{grid-column:1 / -1}
+  .sg-plate{animation:sgFade .35s ease-out backwards}
+  /* small controls */
+  .sg-seg{display:flex; flex-wrap:wrap; justify-content:center; gap:2px; margin:0 0 10px}
+  .sg-plate .sg-seg{justify-content:flex-start}
+  .sg-seg button{padding:4px 10px; border:0; border-radius:0; background:none; color:var(--muted); font-size:12px; font-family:var(--sgm); cursor:pointer; white-space:nowrap; transition:color .15s ease, background-color .15s ease}
+  .sg-seg button:hover{color:var(--text)}
+  .sg-seg button.on{background:var(--panel2); color:var(--text); box-shadow:inset 0 -1px 0 var(--gold)}
+  .sg-lg{display:flex; flex-wrap:wrap; gap:5px 16px; margin-top:10px; font-size:11.5px; font-family:var(--sgm); color:var(--muted)}
+  #sgMain .sg-lg{justify-content:center}
+  .sg-lg span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .sg-lg i{width:9px; height:9px; flex:none}
+  .sg-lg b{color:var(--text)}
+  /* the drawings */
+  .sg svg{display:block; overflow:visible; touch-action:pan-y; max-width:none}
+  .sg svg text{fill:var(--muted)}
+  .sg .sg-grid{stroke:var(--sgh2); stroke-width:1; stroke-dasharray:2 4}
+  .sg .sg-rule{stroke:var(--sgh2); stroke-width:1}
+  .sg .sg-tick{stroke:var(--sgf); stroke-width:1}
+  .sg text.sg-ax, .sg text.sg-nm{font-size:10.5px; font-family:var(--sgm); fill:var(--sgf)}
+  .sg text.sg-lb{font-size:12.5px; fill:var(--text)}
+  .sg text.sg-nt{font-size:11px; font-family:var(--sgm); fill:var(--text)}
+  .sg text.sg-big{font-family:var(--sgm); fill:var(--text)}
+  .sg text.sg-ac{fill:var(--gold)}
+  /* a label that sits on a skill's colour: the page's own ink, ringed in the page's ground */
+  .sg text.sg-ol{paint-order:stroke; stroke:color-mix(in srgb, var(--bg) 80%, transparent); stroke-width:3px; stroke-linejoin:round; fill:var(--text)}
+  .sg .sg-xh{stroke:var(--text); stroke-width:1; stroke-dasharray:2 3; opacity:0; pointer-events:none; transition:opacity .12s ease}
+  .sg .sg-rest{fill:var(--sgf)}
+  .sg .sg-cl{fill:none; stroke:var(--gold); stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+  .sg .sg-ld{stroke:var(--muted); stroke-width:1; stroke-dasharray:1 3}
+  .sg .sg-fm{fill:var(--bg); stroke:var(--gold); stroke-width:1.5}
+  .sg .sg-lt{stroke:var(--gold); stroke-width:1}
+  .sg .sg-end{fill:var(--gold)}
+  .sg .sg-halo{fill:none; stroke:var(--gold); opacity:.35}
+  .sg text.sg-ev{font-size:16px; font-family:var(--sgm); fill:var(--text)}
+  .sg .sg-sp{fill:none; stroke-linecap:butt}
+  .sg .sg-gr{fill:none; stroke:var(--sgh2); stroke-width:1; stroke-dasharray:2 4}
+  .sg .sg-ring{fill:none; stroke:var(--sgh2); stroke-width:1}
+  .sg text.sg-rkn{font-size:10px; font-family:var(--sgm); fill:var(--text)}
+  .sg .sg-sph{stroke:var(--text); stroke-width:1.2; opacity:0; pointer-events:none; transition:opacity .12s ease}
+  .sg .sg-spk{stroke:var(--sgh); stroke-width:1}
+  .sg .sg-p0{fill:none; stroke:var(--muted); stroke-width:1; stroke-dasharray:3 3}
+  .sg .sg-p1{fill:none; stroke:var(--gold); stroke-width:1.8; stroke-linejoin:round}
+  .sg .sg-band{fill:color-mix(in srgb, var(--gold) 30%, transparent)}
+  .sg .sg-pd{fill:var(--bg); stroke:var(--gold); stroke-width:1.4}
+  .sg .sg-st{stroke:var(--bg); stroke-width:1}
+  .sg .sg-rl{fill:none; stroke:var(--gold); stroke-width:1.5; stroke-linejoin:round}
+  .sg .sg-bub{cursor:crosshair}
+  .sg .sg-wt{stroke:var(--sgf); stroke-width:1}
+  .sg .sg-wt.sg-mn{stroke:var(--text); stroke-width:2}
+  .sg .sg-rk{fill:none; stroke-width:2.2; stroke-linecap:round; transition:opacity .2s ease}
+  .sg .sg-hit{fill:none; stroke:transparent; stroke-width:14; cursor:crosshair}
+  .sg svg.sg-hov .sg-rk{opacity:.14}
+  .sg svg.sg-hov .sg-rk.sg-hi{opacity:1}
+  .sg .sg-tm{stroke:var(--bg); stroke-width:1; cursor:crosshair}
+  /* a drawing beside its notes */
+  .sg-duo{display:flex; flex-wrap:wrap; gap:14px 26px; align-items:center; justify-content:center}
+  .sg-duo svg{flex:none}
+  .sg-side{flex:1 1 200px; min-width:0; max-width:420px}
+  .sg-cap{margin-bottom:6px; font-size:10.5px; font-family:var(--sgm); letter-spacing:.14em; text-transform:uppercase; color:var(--gold-dim)}
+  .sg-sr{display:grid; grid-template-columns:18px 58px 1fr auto; gap:8px; align-items:baseline; padding:4px 0; border-bottom:1px solid var(--sgh); font-size:12.5px; font-family:var(--sgm)}
+  .sg-sr i{font-style:normal; color:var(--sgf)}
+  .sg-sr b{text-align:right}
+  .sg-sr em{font-style:normal; color:var(--muted)}
+  .sg-how{margin:12px 0 0; font-size:11.5px; line-height:1.5; font-family:var(--sgm); color:var(--sgf)}
+  /* the ledger */
+  .sg-led{display:grid; grid-template-columns:minmax(0,1fr); gap:0 44px}
+  .sg-led.sg-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sg-lr{display:grid; grid-template-columns:minmax(74px,1fr) 78px auto 66px; gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid var(--sgh); font-size:12.5px; font-family:var(--sgm)}
+  .sg-lr.sg-hd{font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--sgf); border-bottom-color:var(--sgh2)}
+  .sg-lv{color:var(--muted); white-space:nowrap}
+  .sg-lv b{color:var(--text)}
+  .sg-lv i{font-style:normal; padding:0 5px; color:var(--sgf)}
+  .sg-lgn{text-align:right; color:var(--gold)}
+  .sg .sg-ls{fill:none; stroke:var(--gold); stroke-width:1.4; stroke-linejoin:round}
+  @media (max-width:520px){ .sg-lr{grid-template-columns:minmax(64px,1fr) 62px auto 54px; gap:7px} }
+  /* the read-out that follows the pointer */
+  .sg-tip{position:fixed; z-index:130; pointer-events:none; min-width:150px; max-width:270px; padding:9px 11px; background:color-mix(in srgb, var(--inset) 94%, transparent); border:1px solid var(--sgh2);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font-size:12px; line-height:1.45; font-family:var(--sgm); color:var(--text)}
+  .sg-tip[hidden]{display:none}
+  .sg-td{font-size:.86em; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .sg-tv{margin:1px 0 5px; font-size:1.22em}
+  .sg-tr{display:flex; align-items:center; gap:7px}
+  .sg-tr i{width:7px; height:7px; flex:none}
+  .sg-tr b{margin-left:auto; padding-left:16px; color:var(--gold)}
+  .sg-tm{color:var(--muted)}
+  .sg-tn{margin-top:6px; padding-top:6px; border-top:1px solid var(--sgh); color:var(--muted)}
+  /* the workshop's small picture of a graph: drawn at twice the card's width, shown at half */
+  .sg-pv{height:112px; overflow:hidden; margin-top:6px}
+  .sg-pv .sg-pb{width:200%; transform:scale(.5); transform-origin:0 0}
+  .sg-pv .sg-seg{display:none}
+  /* drawn in, once */
+  @keyframes sgDraw{from{stroke-dashoffset:1}}
+  @keyframes sgFade{from{opacity:0}}
+  .sg-go .sg-d{stroke-dasharray:1; stroke-dashoffset:0; animation:sgDraw 1.15s cubic-bezier(.3,.7,.2,1) backwards}
+  .sg-go .sg-f{animation:sgFade .55s ease-out backwards}
+  @media (prefers-reduced-motion:reduce){ .sg-go .sg-d, .sg-go .sg-f, .sg-plate{animation:none; stroke-dasharray:none} .sg .sg-rk, .sg .sg-xh, .sg .sg-sph, .sg-seg button{transition:none} }
   .ww-back{position:fixed; inset:0; z-index:75; display:flex; align-items:center; justify-content:center; padding:12px;
     background:color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); animation:wwFade .18s ease}
   .ww-back.hidden{display:none}
+  .ww-back.ww-over{z-index:92}   /* opened from Setup, so it sits over Setup's window */
+  .su-ww{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:10px 0 12px}
+  .su-wwset{display:flex; flex-direction:column; gap:4px; padding:10px 12px; text-align:left; background:var(--inset); border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:border-color .15s ease, color .15s ease}
+  .su-wwset b{color:var(--text)}
+  .su-wwset span{font-size:12px; line-height:1.4}
+  .su-wwset:hover{border-color:var(--muted)}
+  .su-wwset.on{border-color:var(--gold)}
+  .su-wwset.on b{color:var(--gold)}
+  @media (max-width:600px){ .su-ww{grid-template-columns:minmax(0,1fr)} }
+  @media (prefers-reduced-motion:reduce){ .su-wwset{transition:none} }
   .ww{display:flex; flex-direction:column; width:min(1160px, 100%); height:min(800px, 100%); min-height:0; background:var(--bg); border:1px solid var(--gold);
     color:var(--text); font-family:var(--fs); font-size:13px; animation:wwUp .22s cubic-bezier(.2,.7,.2,1)}
   @keyframes wwFade{from{opacity:0}}
@@ -4618,7 +4741,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .ww-c{display:flex; flex-direction:column; min-width:0; margin:0 0 10px; break-inside:avoid; border:1px solid var(--hair); background:color-mix(in srgb, var(--panel) 55%, var(--bg)); opacity:.62; transition:opacity .2s ease, border-color .2s ease}
   .ww-c.on{opacity:1; border-color:color-mix(in srgb, var(--gold) 45%, var(--hair))}
   .ww-c:hover{opacity:1}
-  .ww-pv{max-height:150px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent)}
+  .ww-pv{max-height:158px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent)}
   .ww-cf{display:flex; align-items:center; gap:6px; margin-top:auto; padding:6px 8px 7px 11px; border-top:1px solid var(--hair); font-family:var(--fm); font-size:11.5px; color:var(--faint)}
   .ww-cf span{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .ww-t{flex:none; padding:3px 9px; background:none; border:1px solid var(--hair); color:var(--muted)}
@@ -6412,6 +6535,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row col"><div class="lbl"><b>Progress bars</b><small>How a bar is drawn wherever one appears. Their colours are under Theme.</small></div><div class="seg" id="barSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Backdrop</b><small>What sits behind the panes. Clean is a soft glow with no <span class="set-nw">pattern. <button type="button" class="set-tip" aria-label="More about this" data-tip="Dots, Grid, Lines and Weave are faint patterns. Flat is the theme's plain colour.">?</button></span></small></div><div class="seg" id="bdSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Wide window</b><small>On a wide monitor the room beside a page fills with extra <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="The most useful come first, so more room only ever adds less essential ones. A pane's x hides it.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="wfSeg"></div><button class="ghost small hidden" id="wfShowAll" title="Bring back the panes you hid"></button></div></div>
+            <div class="set-row"><div class="lbl"><b>Widget workshop</b><small>Every pane, widget and Scroll graph in one list, to turn on or off, with a maker for your own. Typing ww opens it too.</small></div><button class="ghost small" id="wwOpenBtn">Open the workshop</button></div>
             <div class="set-row"><div class="lbl"><b>Page layouts</b><small>Edit, on the line at the top of a page, moves and hides its <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="This puts every page back to how it started, with nothing hidden, and the console back at the side.">?</button></span></small></div><button class="ghost small" id="layoutResetBtn">Reset every page's layout</button></div>
           </div>
         </section>
@@ -6703,8 +6827,10 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
       <div class="heatwrap big"><div id="heatmap" class="heatgrid"></div></div>
       <div class="heat-scrub hidden" id="heatScrub"><div class="hs-track"></div><b class="hs-thumb" tabindex="0" role="slider" aria-label="Scroll through the days"></b><span class="hs-tag" aria-hidden="true"></span></div>
       <div class="act-legend" id="actLegend"></div>
+      <div class="sg" id="sgMain"></div>
 
     </div>
+      <div class="sg sg-pins" id="sgPins"></div>
       <!-- Quick entry: type a line, then the log window opens with the skills picked out of it. -->
       <div class="panel quick-log">
         <div class="ql-head">
@@ -9523,9 +9649,12 @@ function heatMode(){
 function renderHeatStyle(){
   const el = $("#heatStyle"); if(!el) return;
   const cur = heatMode();
-  el.innerHTML = HEAT_MODES.map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
+  el.innerHTML = HEAT_MODES.concat(SG ? SG.list.map(g=>[g.id, g.n]) : []).map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
   $$("#heatStyle [data-hmode]").forEach(b=>b.onclick=()=>{
-    state.scroll.heatMode = b.dataset.hmode; save();
+    state.scroll.heatMode = b.dataset.hmode;
+    // a week is too few days for the graphs, so they open on the month
+    if(SG && SG.is(b.dataset.hmode) && state.scroll.range === "week"){ state.scroll.range = "month"; renderHeatRange(); }
+    save();
     renderHeatmap(); renderHeatStyle();
   });
 }
@@ -10266,6 +10395,458 @@ document.addEventListener("click", e=>{
   if(!e.target.closest("#dayPop")) closeDayPopover();
 });
 
+// ============ SCROLL'S OTHER GRAPHS ============
+// Nine more drawings of the record Bars and Calendar already draw, picked from the same row.
+// All of it comes from what the app keeps anyway: the xp per skill per day (scroll.auto), and
+// each skill's running total worked back from what it is now. Every graph is drawn at the width
+// it is given, so a narrow pane gets its own drawing and not a shrunken one, and every one
+// answers to the pointer. A graph can also be kept on the page as its own pane (scroll.sgPins).
+var SG = (()=>{
+  const CAT = {attack:"combat", strength:"combat", defence:"combat", hitpoints:"combat", ranged:"combat", magic:"combat", prayer:"combat",
+    mining:"gathering", fishing:"gathering", woodcutting:"gathering", farming:"gathering", hunter:"gathering",
+    smithing:"artisan", cooking:"artisan", fletching:"artisan", crafting:"artisan", herblore:"artisan", runecrafting:"artisan", construction:"artisan", firemaking:"artisan",
+    agility:"support", thieving:"support", slayer:"support", sailing:"support"};
+  const CATS = ["combat", "support", "artisan", "gathering"], CATN = {combat:"Combat", support:"Support", artisan:"Artisan", gathering:"Gathering"};
+  const ABB = {attack:"Att", hitpoints:"HP", mining:"Mine", strength:"Str", agility:"Agi", smithing:"Smith", defence:"Def", herblore:"Herb", fishing:"Fish", ranged:"Rng", thieving:"Thv", cooking:"Cook", prayer:"Pray", crafting:"Craft", firemaking:"FM", magic:"Mage", fletching:"Fletch", woodcutting:"WC", runecrafting:"RC", slayer:"Slay", farming:"Farm", construction:"Con", hunter:"Hunt", sailing:"Sail"};
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DOW = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], DOWL = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const ORDER = SKILL_ORDER.filter(k=>k in CAT);
+  // how many days each range draws. A week is too few for any of these, so it reads as a month
+  const SPAN = {week:35, month:35, "3mo":91, "6mo":182, "1y":371};
+  const MIN_DAYS = 14;
+  const nm = k=> k === "runecrafting" ? "Runecraft" : k[0].toUpperCase() + k.slice(1);
+  const fn = n=>Math.round(n).toLocaleString("en-US");
+  const fx = n=>{ n = Math.round(n); return n >= 1e7 ? (n/1e6).toFixed(1) + "M" : n >= 1e6 ? (n/1e6).toFixed(2) + "M" : n >= 1e4 ? Math.round(n/1e3) + "k" : n >= 1e3 ? (n/1e3).toFixed(1) + "k" : "" + n; };
+  const fa = v=> v >= 1e6 ? +(v/1e6).toFixed(2) + "M" : v >= 1e3 ? +(v/1e3).toFixed(1) + "k" : "" + v;
+  const fd = d=>d.t.getUTCDate() + " " + MON[d.t.getUTCMonth()];
+  const esc = s=>escapeHtml(s), lvl = xp=>levelFromXp(xp);
+  const r1 = v=>Math.round(v*10)/10;
+  const roll = (a, w)=>a.map((_, i)=>{ let s = 0, c = 0; for(let j = Math.max(0, i-w); j <= Math.min(a.length-1, i+w); j++){ s += a[j]; c++; } return s/c; });
+  const col = k=>SKILL_COLOR[skillColorKey(k)] || "var(--muted)";
+  let M = null, UID = 0;
+
+  // ---------- the record ----------
+  function model(range){
+    const au = (state.scroll.autoOn !== false && state.scroll.auto) || {};
+    const isos = Object.keys(au).filter(iso=>/^\d{4}-\d\d-\d\d$/.test(iso)).sort();
+    if(!isos.length) return null;
+    const DAY = 864e5, t0 = Date.parse(isos[0] + "T00:00:00Z"), tE = Math.max(Date.parse(todayISO() + "T00:00:00Z"), Date.parse(isos[isos.length-1] + "T00:00:00Z"));
+    const N = Math.round((tE - t0)/DAY) + 1;
+    if(N < MIN_DAYS) return null;
+    const all = [];
+    for(let i = 0; i < N; i++){
+      const t = new Date(t0 + i*DAY), iso = t.toISOString().slice(0, 10), raw = (au[iso] && au[iso].skills) || {}, s = {};
+      let tot = 0, top = null;
+      for(const k in raw) if(k in CAT && raw[k] > 0){ s[k] = raw[k]; tot += raw[k]; if(top == null || raw[k] > raw[top]) top = k; }
+      all.push({iso, t, s, tot, top, dow:(t.getUTCDay() + 6) % 7});
+    }
+    const i0 = Math.max(0, N - (SPAN[range] || N)), days = all.slice(i0), n = days.length;
+    days.forEach((d, i)=>{ d.i = i; });
+    // each skill's xp at the end of every day, worked back from what it is now
+    const sk = (live && live.skills) || (state.liveCache && state.liveCache.skills) || {};
+    const xpAt = {}, start = {}, gain = {};
+    for(const k of ORDER){
+      let cur = +((sk[k] || {}).experience) || 0; const a = new Array(N);
+      for(let i = N-1; i >= 0; i--){ a[i] = cur; cur -= all[i].s[k] || 0; }
+      if(cur < 0) for(let i = 0; i < N; i++) a[i] -= cur;
+      const w = a.slice(i0); let g = 0; for(const d of days) g += d.s[k] || 0;
+      xpAt[k] = w; start[k] = Math.max(0, w[0] - (days[0].s[k] || 0)); gain[k] = g;
+    }
+    const byGain = ORDER.filter(k=>gain[k] > 0).sort((a, b)=>gain[b] - gain[a]);
+    if(!byGain.length) return null;
+    const totAt = days.map((d, i)=>ORDER.reduce((s, k)=>s + xpAt[k][i], 0)), tot0 = ORDER.reduce((s, k)=>s + start[k], 0);
+    const notes = {}; (state.scroll.log || []).forEach(e=>{ const tx = String(e.text || "").slice(0, 90); if(e.date && tx) notes[e.date] = notes[e.date] ? notes[e.date] + " / " + tx : tx; });
+    const idx = {}; days.forEach(d=>{ idx[d.iso] = d.i; });
+    const ms = [], store = state.milestones || {};
+    for(const key in store){
+      const iso = store[key], [kind, v] = key.split(":"); if(!(iso in idx) || !["total", "combat", "xp"].includes(kind) || !(+v)) continue;
+      ms.push({i:idx[iso], kind, v:+v, label: kind === "total" ? fn(+v) + " total" : kind === "combat" ? "combat " + v : v + "M xp"});
+    }
+    ms.sort((a, b)=>a.i - b.i);
+    const maxDay = days.reduce((m, d)=>d.tot > m.tot ? d : m, days[0]);
+    const top5 = days.filter(d=>d.tot > 0).sort((a, b)=>b.tot - a.tot).slice(0, 5);
+    return {n, days, xpAt, start, gain, totAt, tot0, byGain, notes, ms, maxDay, top5, rk:new Map(top5.map((d, j)=>[d.i, j+1])),
+      gainAll:byGain.reduce((s, k)=>s + gain[k], 0), played:days.filter(d=>d.tot > 0).length};
+  }
+
+  // ---------- shared drawing ----------
+  let tip = null;
+  function tipShow(e, h){
+    if(!tip){ tip = document.createElement("div"); tip.className = "sg-tip"; document.body.appendChild(tip); }
+    tip.innerHTML = h; tip.hidden = false;
+    const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14;
+    if(x + w > innerWidth - 6) x = e.clientX - w - 12;
+    if(y + hh > innerHeight - 6) y = e.clientY - hh - 12;
+    tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
+  }
+  const tipHide = ()=>{ if(tip) tip.hidden = true; };
+  function dayTip(i){
+    const d = M.days[i], top = Object.keys(d.s).sort((a, b)=>d.s[b] - d.s[a]);
+    let h = `<div class="sg-td">${DOW[d.dow]} ${fd(d)}</div>`;
+    if(d.tot) h += `<div class="sg-tv">${fn(d.tot)} xp</div>` + top.slice(0, 4).map(k=>`<div class="sg-tr"><i style="background:${col(k)}"></i>${nm(k)}<b>${fx(d.s[k])}</b></div>`).join("") + (top.length > 4 ? `<div class="sg-tm">and ${top.length - 4} more</div>` : "");
+    else h += `<div class="sg-tm">no xp recorded</div>`;
+    if(M.notes[d.iso]) h += `<div class="sg-tn">${esc(M.notes[d.iso])}</div>`;
+    return h;
+  }
+  // the scale along the bottom: a line, and the months
+  function axisX(x, y){
+    const n = M.n; let s = `<line class="sg-rule" x1="${r1(x(0))}" x2="${r1(x(n-1))}" y1="${y}" y2="${y}"/>`;
+    const firstMonth = M.days.find(e=>e.i > 0 && e.t.getUTCDate() === 1);
+    for(const d of M.days){
+      const mon = d.t.getUTCDate() === 1, px = r1(x(d.i));
+      if(mon) s += `<line class="sg-tick" x1="${px}" x2="${px}" y1="${y}" y2="${y + 4}"/>`;
+      if(mon || (d.i === 0 && !(firstMonth && x(firstMonth.i) - x(0) < 56)))
+        s += `<text class="sg-ax" x="${px}" y="${y + 16}">${mon ? MON[d.t.getUTCMonth()] : fd(d)}</text>`;
+    }
+    return s;
+  }
+  // a line that follows the pointer along the days
+  function xHover(el, x, html){
+    const svg = el.querySelector("svg"), ln = svg.querySelector(".sg-xh"), n = M.n;
+    const mv = e=>{
+      const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n-1, Math.round((e.clientX - r.left - x(0))/(x(n-1) - x(0))*(n-1))));
+      ln.setAttribute("x1", r1(x(i))); ln.setAttribute("x2", r1(x(i))); ln.style.opacity = .7; tipShow(e, html(i));
+    };
+    svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
+    svg.addEventListener("pointerleave", ()=>{ ln.style.opacity = 0; tipHide(); });
+  }
+  // a read-out for whichever marked shape is under the pointer
+  function hitHover(svg, attr, html, on){
+    const mv = e=>{ const t = e.target.closest("[data-" + attr + "]"); if(!t){ tipHide(); if(on) on(null); return; } tipShow(e, html(t.dataset[attr])); if(on) on(t.dataset[attr]); };
+    svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
+    svg.addEventListener("pointerleave", ()=>{ tipHide(); if(on) on(null); });
+  }
+  const pt = (cx, cy)=>(r, a)=>[r1(cx + r*Math.cos(a)), r1(cy + r*Math.sin(a))];
+
+  // ---------- the climb: total xp, or one skill's, as a line ----------
+  function gClimb(el, W){
+    const small = W < 560, n = M.n, ser = state.scroll.sgSeries, key = ser && ser !== "total" && M.gain[ser] ? ser : "total";
+    const vals = key === "total" ? M.totAt : M.xpAt[key], v0 = key === "total" ? M.tot0 : M.start[key], dv = M.days.map(d=> key === "total" ? d.tot : (d.s[key] || 0));
+    const H = small ? 320 : 430, ml = small ? 4 : 8, mr = small ? 62 : 88, mt = small ? 54 : 62, mb = 30, vh = small ? 30 : 42, yb = H - mb - vh - 14, yv = H - mb, id = "sgu" + (++UID);
+    const x = i=> ml + i/(n-1)*(W - ml - mr), vmax = vals[n-1], y = v=> mt + (1 - (v - v0)/((vmax - v0) || 1))*(yb - mt);
+    const span = vmax - v0, p10 = Math.pow(10, Math.floor(Math.log10(span/4 || 1))), step = [1, 2, 2.5, 5, 10].map(m=>m*p10).find(s=>span/s <= 5) || span || 1;
+    let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold); stop-opacity:.34"/><stop offset="1" style="stop-color:var(--gold); stop-opacity:0"/></linearGradient></defs>`;
+    for(let v = Math.ceil(v0/step)*step; v <= vmax; v += step){ if(y(v) > yb - 12) continue; s += `<line class="sg-grid" x1="${ml}" x2="${W - mr}" y1="${r1(y(v))}" y2="${r1(y(v))}"/><text class="sg-nm" x="${ml + 2}" y="${r1(y(v) - 5)}">${fa(v)}</text>`; }
+    const pts = vals.map((v, i)=>`${r1(x(i))},${r1(y(v))}`).join(" L");
+    s += `<path class="sg-f" style="fill:url(#${id})" d="M${pts} L${r1(x(n-1))},${yb} L${r1(x(0))},${yb}Z"/><line class="sg-rule" x1="${ml}" x2="${W - mr}" y1="${yb}" y2="${yb}"/><path class="sg-cl sg-d" pathLength="1" d="M${pts}"/>`;
+    // the day's xp along the bottom
+    const dmax = Math.max(...dv, 1), bw = Math.max(1, (W - ml - mr)/(n-1)*.72);
+    dv.forEach((v, i)=>{ if(!v) return; const h = Math.max(1, v/dmax*vh), d = M.days[i];
+      s += `<rect class="sg-f" style="fill:${col(key === "total" ? d.top : key)}; opacity:.9; animation-delay:${Math.min(i*4, 900)}ms" x="${r1(x(i) - bw/2)}" y="${r1(yv - h)}" width="${r1(bw)}" height="${r1(h)}"/>`; });
+    s += `<text class="sg-ax" x="${ml + 2}" y="${yv - vh - 4}">xp a day</text>`;
+    // flags: milestones on the total, level ups on a skill
+    let flags = [];
+    if(key === "total") flags = M.ms.filter(m=>!small || (m.kind === "total" && m.v % 200 === 0)).map(m=>({i:m.i, t: small ? fn(m.v) : m.label}));
+    else { let pl = lvl(v0), lastX = -99; vals.forEach((v, i)=>{ const l = lvl(v); if(l > pl){ const m5 = Math.floor(l/5)*5, five = Math.floor(l/5) > Math.floor(pl/5) && (m5 % 10 === 0 || x(i) - lastX > 64); if(five) lastX = x(i); flags.push({i, t: five ? "level " + m5 : "", minor:!five}); pl = l; } }); }
+    const placed = []; let fs = "";
+    for(const f of flags){
+      const px = x(f.i), py = y(vals[f.i]);
+      if(small && !f.minor && px - (f.t.length*7 + 14) < ml) continue;
+      if(f.minor){ fs += `<line class="sg-lt" x1="${r1(px)}" x2="${r1(px)}" y1="${r1(py - 4)}" y2="${r1(py + 4)}"/>`; continue; }
+      const tw = f.t.length*6.9 + 6, left = px - tw - 8 > ml + (small ? 0 : 34), lx = left ? px - 6 : px + 6, xa = left ? lx - tw : lx, xb = xa + tw;
+      let ly = py - 10; for(let i = 0; i < n; i++) if(x(i) >= xa - 4 && x(i) <= xb + 4) ly = Math.min(ly, y(vals[i]) - 9);
+      for(let g = 0; g < 12 && placed.some(p=>xa < p.b + 6 && xb > p.a - 6 && Math.abs(p.y - ly) < 14); g++) ly -= 14;
+      placed.push({a:xa, b:xb, y:ly});
+      fs += `<line class="sg-ld" x1="${r1(px)}" x2="${r1(px)}" y1="${r1(py)}" y2="${r1(ly + 3)}"/><circle class="sg-fm" cx="${r1(px)}" cy="${r1(py)}" r="2.7"/><text class="sg-nt sg-f" style="animation-delay:.7s" x="${r1(lx)}" y="${r1(ly)}" text-anchor="${left ? "end" : "start"}">${esc(f.t)}</text>`;
+    }
+    const ex = x(n-1), ey = y(vmax);
+    s += fs + `<circle class="sg-halo" cx="${r1(ex)}" cy="${r1(ey)}" r="7"/><circle class="sg-end" cx="${r1(ex)}" cy="${r1(ey)}" r="3.4"/>`
+      + `<text class="sg-ev" x="${r1(ex + 11)}" y="${r1(ey + 5)}">${fx(vmax)}</text><text class="sg-ax" x="${r1(ex + 11)}" y="${r1(ey + 20)}">${key === "total" ? "total xp" : "level " + lvl(vmax)}</text>`
+      + axisX(x, yv) + `<line class="sg-xh" x1="0" x2="0" y1="${mt - 14}" y2="${yv}"/>`;
+    const keys = ["total"].concat(M.byGain.slice(0, small ? 4 : 8));
+    el.innerHTML = `<div class="sg-seg">${keys.map(k=>`<button type="button" data-sgser="${k}" class="${k === key ? "on" : ""}">${k === "total" ? "Total" : nm(k)}</button>`).join("")}</div><svg width="${W}" height="${H}">${s}</svg>`;
+    el.querySelector(".sg-seg").onclick = e=>{ const b = e.target.closest("[data-sgser]"); if(!b) return; state.scroll.sgSeries = b.dataset.sgser; save(); drawOne(el.closest("[data-sg]"), true); };
+    xHover(el, x, i=>{ const d = M.days[i]; return `<div class="sg-td">${DOW[d.dow]} ${fd(d)}</div><div class="sg-tv">${fn(vals[i])} xp</div>` + (key !== "total" ? `<div class="sg-tr">level<b>${lvl(vals[i])}</b></div>` : "") + `<div class="sg-tr">that day<b>+${fx(dv[i])}</b></div>` + (M.notes[d.iso] ? `<div class="sg-tn">${esc(M.notes[d.iso])}</div>` : ""); });
+  }
+
+  // ---------- the dial: a spoke a day, round the clock ----------
+  function gDial(el, W){
+    const size = Math.min(W, 430), n = M.n, cx = size/2, cy = size/2, gap = 32, Ro = size/2 - 28, r0 = Ro*.40, mx = M.maxDay.tot || 1;
+    const ang = i=> (-90 + gap/2 + i/(n-1)*(360 - gap))*Math.PI/180, P = pt(cx, cy), len = v=> (Ro - r0)*Math.sqrt(v/mx);
+    const sw = Math.max(1.2, 2*Math.PI*r0*(360 - gap)/360/n*.68);
+    let s = `<circle class="sg-ring" cx="${cx}" cy="${cy}" r="${r1(r0 - 5)}"/>`;
+    for(const g of [100e3, 300e3, 600e3]) if(g < mx*.92){ const r = r0 + len(g); s += `<circle class="sg-gr" cx="${cx}" cy="${cy}" r="${r1(r)}"/><text class="sg-nm sg-ol" x="${cx}" y="${r1(cy - r + 3.5)}" text-anchor="middle" style="stroke-width:5px">${fa(g)}</text>`; }
+    for(const d of M.days){
+      const a = ang(d.i);
+      if(!d.tot){ const [px, py] = P(r0, a); s += `<circle class="sg-rest" cx="${px}" cy="${py}" r=".9"/>`; continue; }
+      const [x1, y1] = P(r0, a), [x2, y2] = P(r0 + Math.max(2, len(d.tot)), a), tp = M.rk.has(d.i);
+      s += `<path class="sg-sp sg-d" pathLength="1" style="stroke:${col(d.top)}; stroke-width:${r1(sw)}; animation-delay:${Math.min(d.i*6, 900)}ms" d="M${x1},${y1} L${x2},${y2}"/>`;
+      if(tp){ const [tx, ty] = P(r0 + len(d.tot) + 9, a); s += `<text class="sg-rkn" x="${tx}" y="${r1(ty + 3.5)}" text-anchor="middle">${M.rk.get(d.i)}</text>`; }
+    }
+    // the months round the rim
+    const starts = M.days.filter(d=>d.i === 0 || d.t.getUTCDate() === 1);
+    s += `<circle class="sg-ring" cx="${cx}" cy="${cy}" r="${r1(Ro + 3)}" style="opacity:.6" stroke-dasharray="${r1(2*Math.PI*(Ro + 3)*(360 - gap)/360)} 999" transform="rotate(${-90 + gap/2} ${cx} ${cy})"/>`;
+    starts.forEach((d, j)=>{
+      const end = j + 1 < starts.length ? starts[j+1].i : n - 1, a1 = ang(d.i), a2 = ang(end), mid = (a1 + a2)/2;
+      if((a2 - a1)*Ro < 26) return;
+      const [x1, y1] = P(Ro + 3, a1), [x2, y2] = P(Ro + 8, a1), [tx, ty] = P(Ro + 17, mid), c = Math.cos(mid);
+      s += (d.i ? `<line class="sg-tick" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : "") + `<text class="sg-ax" x="${tx}" y="${r1(ty + 4)}" text-anchor="${c > .35 ? "start" : c < -.35 ? "end" : "middle"}">${MON[d.t.getUTCMonth()]}</text>`;
+    });
+    const big = Math.round(r0*.56);
+    s += `<text class="sg-big" x="${cx}" y="${r1(cy + big*.22)}" text-anchor="middle" style="font-size:${big}px">${fx(M.gainAll)}</text><text class="sg-ax" x="${cx}" y="${r1(cy + big*.22 + 18)}" text-anchor="middle">xp gained</text>`
+      + `<line class="sg-sph" x1="0" y1="0" x2="0" y2="0"/>`;
+    const side = `<div class="sg-side"><div class="sg-cap">Biggest days</div>` + M.top5.map((d, j)=>`<div class="sg-sr"><i>${j+1}</i><span>${fd(d)}</span><em>${nm(d.top)}</em><b>${fn(d.tot)}</b></div>`).join("")
+      + `<p class="sg-how">One spoke a day, clockwise from the top. Length is the day's xp on a square-root scale, so quiet days still show. A dot is a day off.</p></div>`;
+    el.innerHTML = `<div class="sg-duo"><svg width="${size}" height="${size}">${s}</svg>${side}</div>`;
+    const svg = el.querySelector("svg"), sph = svg.querySelector(".sg-sph");
+    const mv = e=>{
+      const r = svg.getBoundingClientRect(), dx = e.clientX - r.left - cx, dy = e.clientY - r.top - cy, rad = Math.hypot(dx, dy);
+      const rel = ((Math.atan2(dy, dx)*180/Math.PI + 90 - gap/2) % 360 + 360) % 360;
+      if(rad < r0 - 12 || rad > Ro + 26 || rel > 360 - gap + 2){ sph.style.opacity = 0; tipHide(); return; }
+      const i = Math.max(0, Math.min(n-1, Math.round(rel/(360 - gap)*(n-1)))), a = ang(i), [x1, y1] = P(r0 - 4, a), [x2, y2] = P(Ro + 3, a);
+      sph.setAttribute("x1", x1); sph.setAttribute("y1", y1); sph.setAttribute("x2", x2); sph.setAttribute("y2", y2); sph.style.opacity = .55; tipShow(e, dayTip(i));
+    };
+    svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv); svg.addEventListener("pointerleave", ()=>{ sph.style.opacity = 0; tipHide(); });
+  }
+
+  // ---------- strata: a rolling week of xp, a layer a skill ----------
+  function gStrata(el, W){
+    const small = W < 560, n = M.n, H = small ? 250 : 400, ml = 2, mr = 2, mt = 8, mb = 30, yb = H - mb - 8;
+    const top = M.byGain.slice(0, small ? 5 : 7), keys = CATS.flatMap(c=>top.filter(k=>CAT[k] === c)), restK = M.byGain.filter(k=>!top.includes(k));
+    const sm = a=>roll(roll(a, 4), 2);
+    const lay = keys.map(k=>({k, n:nm(k), v:sm(M.days.map(d=>d.s[k] || 0))}));
+    if(restK.length) lay.push({k:null, n:"Everything else", v:sm(M.days.map(d=>restK.reduce((s, k)=>s + (d.s[k] || 0), 0)))});
+    const sum = M.days.map((_, i)=>lay.reduce((s, l)=>s + l.v[i], 0)), sc = (yb - mt)/(Math.max(...sum) || 1), mid = (mt + yb)/2, x = i=> ml + i/(n-1)*(W - ml - mr);
+    let acc = sum.map(v=>mid - v*sc/2), s = "", labs = ""; const want = [];
+    lay.forEach((l, li)=>{
+      const a = acc, b = acc.map((y, i)=>y + l.v[i]*sc); acc = b;
+      l.fill = l.k ? col(l.k) : "var(--sgf)";
+      s += `<path class="sg-st sg-f" style="fill:${l.fill}; animation-delay:${li*70}ms" d="M${a.map((y, i)=>`${r1(x(i))},${r1(y)}`).join(" L")} L${b.map((y, i)=>`${r1(x(i))},${r1(y)}`).reverse().join(" L")}Z"/>`;
+      const tw = l.n.length*7.2 + 8; let bi = -1, bt = 0;
+      for(let i = 0; i < n; i++){ const t = l.v[i]*sc; if(t > bt && x(i) - tw/2 >= 2 && x(i) + tw/2 <= W - 2){ bt = t; bi = i; } }
+      if(bi >= 0 && bt >= 17) want.push({n:l.n, t:bt, x:x(bi), y:a[bi] + bt/2 + 4.5, w:tw});
+    });
+    const put = [];
+    want.sort((p, q)=>q.t - p.t).forEach(c=>{ if(put.some(o=>Math.abs(o.x - c.x) < (o.w + c.w)/2 + 4 && Math.abs(o.y - c.y) < 17)) return; put.push(c); labs += `<text class="sg-lb sg-ol" x="${r1(c.x)}" y="${r1(c.y)}" text-anchor="middle">${c.n}</text>`; });
+    s += labs + axisX(x, H - mb) + `<line class="sg-xh" x1="0" x2="0" y1="${mt}" y2="${H - mb}"/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg><div class="sg-lg">${lay.map(l=>`<span><i style="background:${l.fill}"></i>${l.n}</span>`).join("")}</div>`;
+    xHover(el, x, i=>`<div class="sg-td">the week around ${fd(M.days[i])}</div><div class="sg-tv">${fx(sum[i])} xp a day</div>` + lay.filter(l=>l.v[i] >= 1).sort((p, q)=>q.v[i] - p.v[i]).slice(0, 5).map(l=>`<div class="sg-tr"><i style="background:${l.k ? l.fill : "var(--muted)"}"></i>${l.n}<b>${fx(l.v[i])}</b></div>`).join(""));
+  }
+
+  // ---------- ridges: every skill on its own scale, one above the next ----------
+  function gRidges(el, W){
+    const small = W < 560, n = M.n, com = k=>{ let a = 0, b = 0; M.days.forEach(d=>{ const v = d.s[k] || 0; a += v*d.i; b += v; }); return a/b; };
+    const keys = M.byGain.slice(0, small ? 8 : 11).sort((a, b)=>com(a) - com(b));
+    const rs = small ? 25 : 30, amp = rs*2.5, ll = small ? 96 : 98, mr = small ? 46 : 58, mt = Math.round(amp*.72), mb = 30, H = mt + keys.length*rs + 10 + mb, x = i=> ll + i/(n-1)*(W - ll - mr);
+    let s = "";
+    keys.forEach((k, r)=>{
+      const v = roll(roll(M.days.map(d=>d.s[k] || 0), 3), 2), mx = Math.max(...v) || 1, yb = mt + (r+1)*rs, pts = v.map((q, i)=>`${r1(x(i))},${r1(yb - q/mx*amp)}`).join(" L");
+      s += `<path style="fill:color-mix(in oklab, ${col(k)} 22%, var(--bg))" d="M${r1(x(0))},${yb} L${pts} L${r1(x(n-1))},${yb}Z"/><path class="sg-rl sg-d" pathLength="1" style="stroke:${col(k)}; animation-delay:${r*80}ms" d="M${pts}"/>`
+        + `<text class="sg-lb" x="${ll - 12}" y="${yb}" text-anchor="end">${nm(k)}</text><text class="sg-nm sg-ac" x="${W - mr + 10}" y="${yb}">${fx(M.gain[k])}</text>`;
+    });
+    s += axisX(x, H - mb) + `<line class="sg-xh" x1="0" x2="0" y1="6" y2="${H - mb}"/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg>`;
+    xHover(el, x, dayTip);
+  }
+
+  // ---------- weeks: every day a dot, and what each weekday is usually worth ----------
+  function gWeeks(el, W){
+    const small = W < 700, n = M.n, off = M.days[0].dow, cols = Math.ceil((n + off)/7), ml = small ? 30 : 42, mt = 24, mx = M.maxDay.tot || 1;
+    const cell = Math.min(36, (W - ml - (small ? 2 : 330))/cols), gw = cols*cell, gh = cell*7, sx0 = small ? ml : ml + gw + 56, sw = W - sx0 - 58, sy0 = small ? mt + gh + 34 : mt, rowH = small ? 22 : cell, H = small ? sy0 + 7*rowH + 26 : mt + gh + 26;
+    let s = "";
+    DOW.forEach((w, r)=>{ s += `<text class="sg-ax" x="0" y="${r1(mt + r*cell + cell/2 + 3.5)}">${small ? w[0] : w}</text>`; });
+    M.days.forEach(d=>{
+      const c = Math.floor((d.i + off)/7), cx = ml + c*cell + cell/2, cy = mt + d.dow*cell + cell/2;
+      if(d.t.getUTCDate() === 1 || (d.i === 0 && cell*Math.floor((32 - d.t.getUTCDate() + off)/7) > 34)) s += `<text class="sg-ax" x="${r1(ml + c*cell + 1)}" y="12">${MON[d.t.getUTCMonth()]}</text>`;
+      if(!d.tot){ s += `<circle class="sg-rest" cx="${r1(cx)}" cy="${r1(cy)}" r="1"/>`; return; }
+      const q = Math.sqrt(d.tot/mx);
+      s += `<circle class="sg-bub sg-f" data-i="${d.i}" style="fill:${col(d.top)}; animation-delay:${Math.min(c*28, 900)}ms" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Math.max(1.6, q*cell*.5))}"/>`;
+    });
+    // each weekday's days laid along a scale, the average marked
+    const mean = DOW.map((_, r)=>{ const ds = M.days.filter(d=>d.dow === r); return ds.reduce((a, d)=>a + d.tot, 0)/(ds.length || 1); }), best = mean.indexOf(Math.max(...mean)), px = v=> sx0 + Math.sqrt(v/mx)*sw;
+    s += `<text class="sg-ax" x="${sx0}" y="${sy0 - 12}">each ${small ? "weekday's days" : "weekday's days, and its average"}</text>`;
+    DOW.forEach((w, r)=>{
+      const y = sy0 + r*rowH + rowH/2;
+      s += (small ? `<text class="sg-ax" x="0" y="${r1(y + 3.5)}">${w}</text>` : "") + `<line class="sg-rule" x1="${sx0}" x2="${sx0 + sw}" y1="${r1(y)}" y2="${r1(y)}" style="opacity:.5"/>`;
+      M.days.filter(d=>d.dow === r && d.tot).forEach(d=>{ s += `<line class="sg-wt" data-i="${d.i}" x1="${r1(px(d.tot))}" x2="${r1(px(d.tot))}" y1="${r1(y - 4)}" y2="${r1(y + 4)}" style="stroke:${col(d.top)}"/>`; });
+      s += `<line class="sg-wt sg-mn" x1="${r1(px(mean[r]))}" x2="${r1(px(mean[r]))}" y1="${r1(y - 8)}" y2="${r1(y + 8)}"/><text class="sg-nm${r === best ? " sg-ac" : ""}" x="${r1(sx0 + sw + 10)}" y="${r1(y + 3.5)}">${fx(mean[r])}</text>`;
+    });
+    for(const g of [100e3, 400e3]) if(g < mx) s += `<text class="sg-nm" x="${r1(px(g))}" y="${r1(sy0 + 7*rowH + 14)}" text-anchor="middle">${fa(g)}</text>`;
+    el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg>`;
+    hitHover(el.querySelector("svg"), "i", i=>dayTip(+i));
+  }
+
+  // ---------- the race: the skills ranked by xp, week by week ----------
+  function raceWeeks(){
+    const n = M.n, si = []; for(let i = 0; i < n; i += 7) si.push(i);
+    if(n - 1 - si[si.length-1] >= 3) si.push(n-1); else si[si.length-1] = n-1;
+    const rank = si.map(i=>{ const m = {}; ORDER.slice().sort((a, b)=>M.xpAt[b][i] - M.xpAt[a][i]).forEach((k, j)=>{ m[k] = j+1; }); return m; });
+    return {si, rank};
+  }
+  function gRace(el, W){
+    const small = W < 560, n = M.n, TOP = small ? 8 : 10, {si, rank} = raceWeeks(), L = si.length - 1;
+    const keys = ORDER.filter(k=>rank.some(m=>m[k] <= TOP));
+    const rh = small ? 25 : 30, ml = small ? 62 : 118, mr = small ? 70 : 128, mt = 10, mb = 30, ph = TOP*rh, H = mt + ph + 12 + mb, id = "sgu" + (++UID);
+    const x = i=> ml + i/(n-1)*(W - ml - mr), y = r=> mt + (r - .5)*rh, name = k=> small ? ABB[k] : nm(k);
+    let s = `<clipPath id="${id}"><rect x="${ml - 6}" y="${mt - 4}" width="${W - ml - mr + 12}" height="${ph + 10}"/></clipPath>`, lines = "", hits = "";
+    for(let r = 1; r <= TOP; r++) s += `<text class="sg-nm" x="2" y="${r1(y(r) + 4)}">${r}</text>`;
+    keys.forEach(k=>{
+      let d = `M${r1(x(si[0]))},${r1(y(rank[0][k]))}`;
+      for(let j = 1; j <= L; j++){ const xa = x(si[j-1]), xb = x(si[j]), xm = (xa + xb)/2; d += ` C${r1(xm)},${r1(y(rank[j-1][k]))} ${r1(xm)},${r1(y(rank[j][k]))} ${r1(xb)},${r1(y(rank[j][k]))}`; }
+      const c = col(k);
+      lines += `<path class="sg-rk sg-d" data-rk="${k}" pathLength="1" style="stroke:${c}" d="${d}"/>`; hits += `<path class="sg-hit" data-k="${k}" d="${d}"/>`;
+      if(rank[0][k] <= TOP) s += `<text class="sg-lb" x="${small ? 16 : 22}" y="${r1(y(rank[0][k]) + 4)}">${name(k)}</text><circle cx="${r1(x(0))}" cy="${r1(y(rank[0][k]))}" r="2.6" style="fill:${c}"/>`;
+      if(rank[L][k] <= TOP) s += `<circle cx="${r1(x(n-1))}" cy="${r1(y(rank[L][k]))}" r="2.6" style="fill:${c}"/><text class="sg-lb" x="${r1(W - mr + 10)}" y="${r1(y(rank[L][k]) + 4)}">${name(k)}</text><text class="sg-nm sg-ac" x="${W - 2}" y="${r1(y(rank[L][k]) + 4)}" text-anchor="end">${lvl(M.xpAt[k][n-1])}</text>`;
+    });
+    s += `<g clip-path="url(#${id})">${lines}${hits}</g>` + axisX(x, H - mb);
+    el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg>`;
+    const svg = el.querySelector("svg");
+    hitHover(svg, "k", k=>`<div class="sg-td">${nm(k)}</div><div class="sg-tr">rank<b>${rank[0][k]} to ${rank[L][k]}</b></div><div class="sg-tr">level<b>${lvl(M.start[k])} to ${lvl(M.xpAt[k][n-1])}</b></div><div class="sg-tr">xp<b>${fx(M.start[k])} to ${fx(M.xpAt[k][n-1])}</b></div>`,
+      k=>{ svg.classList.toggle("sg-hov", !!k); svg.querySelectorAll(".sg-rk").forEach(p=>p.classList.toggle("sg-hi", p.dataset.rk === k)); });
+  }
+  function raceLine(){
+    const {si, rank} = raceWeeks();
+    let best = null;
+    for(let j = si.length - 1; j >= 1 && !best; j--) for(const a of ORDER) for(const b of ORDER)
+      if(rank[j][a] < rank[j][b] && rank[j-1][a] > rank[j-1][b] && rank[j][a] <= 6 && (!best || rank[j][a] < best.r)) best = {a, b, j, r:rank[j][a]};
+    return best ? `${nm(best.a)} passed ${nm(best.b)} in the week of ${fd(M.days[si[best.j-1]])}.` : "";
+  }
+
+  // ---------- then and now: every level, the first day against today ----------
+  function gRadar(el, W){
+    const size = Math.min(W, 430), cx = size/2, cy = size/2, R = size/2 - 40, n = M.n, N = ORDER.length, P = pt(cx, cy);
+    const a = j=> (-90 + j*360/N)*Math.PI/180, rr = l=> R*l/99;
+    const l0 = ORDER.map(k=>lvl(M.start[k])), l1 = ORDER.map(k=>lvl(M.xpAt[k][n-1]));
+    const poly = ls=>ls.map((l, j)=>P(rr(l), a(j)).join(",")).join(" L");
+    let s = "";
+    for(const g of [25, 50, 75, 99]){ const [tx, ty] = P(rr(g), a(0) + Math.PI/N); s += `<circle class="${g === 99 ? "sg-ring" : "sg-gr"}" cx="${cx}" cy="${cy}" r="${r1(rr(g))}"/><text class="sg-nm sg-ol" style="stroke-width:5px" x="${tx}" y="${r1(ty + 3.5)}" text-anchor="middle">${g}</text>`; }
+    ORDER.forEach((k, j)=>{
+      const [x2, y2] = P(R, a(j)), [tx, ty] = P(R + 12, a(j)), c = Math.cos(a(j)), sn = Math.sin(a(j));
+      s += `<line class="sg-spk" x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}"/><text class="sg-ax" x="${tx}" y="${r1(ty + 3.5 + sn*5)}" text-anchor="${c > .3 ? "start" : c < -.3 ? "end" : "middle"}">${ABB[k]}</text>`;
+    });
+    s += `<path class="sg-band sg-f" fill-rule="evenodd" d="M${poly(l1)}Z M${poly(l0)}Z"/><path class="sg-p0" d="M${poly(l0)}Z"/><path class="sg-p1 sg-d" pathLength="1" d="M${poly(l1)}Z"/>`
+      + l1.map((l, j)=>{ const [px, py] = P(rr(l), a(j)); return `<circle class="sg-pd" cx="${px}" cy="${py}" r="2.2"/>`; }).join("") + `<line class="sg-sph" x1="0" y1="0" x2="0" y2="0"/>`;
+    const ups = ORDER.map((k, j)=>({k, a:l0[j], b:l1[j]})).sort((p, q)=>(q.b - q.a) - (p.b - p.a)).slice(0, 5);
+    const side = `<div class="sg-side"><div class="sg-cap">Biggest climbs</div>` + ups.map(u=>`<div class="sg-sr" style="grid-template-columns:1fr auto 44px"><span>${nm(u.k)}</span><em>${u.a} to ${u.b}</em><b>+${u.b - u.a}</b></div>`).join("")
+      + `<p class="sg-how">A spoke a skill, in the order of the game's skills tab. The dashed shape is ${fd(M.days[0])}, the solid one is today, and the filled band between them is what you added. The outer ring is 99.</p></div>`;
+    el.innerHTML = `<div class="sg-duo"><svg width="${size}" height="${size}">${s}</svg>${side}</div>`;
+    const svg = el.querySelector("svg"), sph = svg.querySelector(".sg-sph");
+    const mv = e=>{
+      const r = svg.getBoundingClientRect(), dx = e.clientX - r.left - cx, dy = e.clientY - r.top - cy;
+      if(Math.hypot(dx, dy) > R + 30){ sph.style.opacity = 0; tipHide(); return; }
+      const j = Math.round((((Math.atan2(dy, dx)*180/Math.PI + 90) % 360 + 360) % 360)/(360/N)) % N, k = ORDER[j], [x2, y2] = P(R, a(j));
+      sph.setAttribute("x1", cx); sph.setAttribute("y1", cy); sph.setAttribute("x2", x2); sph.setAttribute("y2", y2); sph.style.opacity = .6;
+      tipShow(e, `<div class="sg-td">${nm(k)}</div><div class="sg-tv">${l0[j]} to ${l1[j]}</div><div class="sg-tr">levels<b>+${l1[j] - l0[j]}</b></div><div class="sg-tr">xp<b>+${fx(M.gain[k])}</b></div>`);
+    };
+    svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv); svg.addEventListener("pointerleave", ()=>{ sph.style.opacity = 0; tipHide(); });
+  }
+
+  // ---------- where it went: the xp shared out, a tile a skill ----------
+  function squarify(items, x, y, w, h){
+    const out = [], total = items.reduce((s, a)=>s + a.v, 0), sc = w*h/total; let rest = items.slice().sort((a, b)=>b.v - a.v);
+    while(rest.length){
+      const short = Math.min(w, h), worst = r=>{ const sum = r.reduce((s, a)=>s + a.v*sc, 0), mx = r[0].v*sc, mn = r[r.length-1].v*sc; return Math.max(short*short*mx/(sum*sum), sum*sum/(short*short*mn)); };
+      let row = [rest[0]], i = 1; while(i < rest.length && worst(row.concat(rest[i])) <= worst(row)) row.push(rest[i++]);
+      const sum = row.reduce((s, a)=>s + a.v*sc, 0);
+      if(w >= h){ const cw = sum/h; let cy = y; row.forEach(a=>{ const ch = a.v*sc/cw; out.push({...a, x, y:cy, w:cw, h:ch}); cy += ch; }); x += cw; w -= cw; }
+      else { const ch = sum/w; let cx = x; row.forEach(a=>{ const cw = a.v*sc/ch; out.push({...a, x:cx, y, w:cw, h:ch}); cx += cw; }); y += ch; h -= ch; }
+      rest = rest.slice(row.length);
+    }
+    return out;
+  }
+  const catShare = ()=>CATS.map(c=>({c, v:M.byGain.filter(k=>CAT[k] === c).reduce((s, k)=>s + M.gain[k], 0)})).filter(c=>c.v > 0);
+  function gTree(el, W){
+    const small = W < 560, H = small ? 300 : 334, n = M.n, cats = catShare();
+    let s = "";
+    squarify(cats, 0, 0, W, H).forEach(cr=>{
+      const ks = M.byGain.filter(k=>CAT[k] === cr.c).map(k=>({k, v:M.gain[k]}));
+      squarify(ks, cr.x, cr.y, cr.w, cr.h).forEach((t, j)=>{
+        const w = Math.max(0, t.w - 1), h = Math.max(0, t.h - 1), lab = w > 62 && h > 34, tiny = !lab && w > 30 && h > 16;
+        s += `<rect class="sg-tm sg-f" data-k="${t.k}" style="fill:${col(t.k)}; animation-delay:${j*40}ms" x="${r1(t.x)}" y="${r1(t.y)}" width="${r1(w)}" height="${r1(h)}"/>`
+          + (lab ? `<text class="sg-lb sg-ol" x="${r1(t.x + 9)}" y="${r1(t.y + 21)}" pointer-events="none">${nm(t.k)}</text><text class="sg-nm sg-ol" x="${r1(t.x + 9)}" y="${r1(t.y + 37)}" pointer-events="none">${fx(t.v)}</text>` : tiny ? `<text class="sg-nm sg-ol" x="${r1(t.x + 5)}" y="${r1(t.y + 13)}" pointer-events="none">${ABB[t.k]}</text>` : "");
+      });
+    });
+    el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg><div class="sg-lg">${cats.slice().sort((a, b)=>b.v - a.v).map(c=>`<span>${CATN[c.c]} <b>${Math.round(c.v/M.gainAll*100)}%</b></span>`).join("")}</div>`;
+    hitHover(el.querySelector("svg"), "k", k=>`<div class="sg-td">${nm(k)}, ${CATN[CAT[k]]}</div><div class="sg-tv">+${fn(M.gain[k])} xp</div><div class="sg-tr">share<b>${(M.gain[k]/M.gainAll*100).toFixed(1)}%</b></div><div class="sg-tr">level<b>${lvl(M.start[k])} to ${lvl(M.xpAt[k][n-1])}</b></div>`);
+  }
+
+  // ---------- the ledger: a row a skill, its line and its level ups ----------
+  function gLedger(el, W){
+    const small = W < 560, n = M.n, sw = W < 340 ? 52 : small ? 84 : W >= 900 ? 190 : 140, sh = 20;
+    const rows = M.byGain.map(k=>{
+      const a = M.xpAt[k], v0 = M.start[k], v1 = a[n-1], l0 = lvl(v0); let pts = `M0,${sh - 2}`, ticks = "", pl = l0;
+      a.forEach((v, i)=>{ const px = r1(i/(n-1)*sw), py = r1(sh - 2 - (v - v0)/((v1 - v0) || 1)*(sh - 5)); pts += ` L${px},${py}`; const l = lvl(v); if(l > pl){ ticks += `<line class="sg-lt" x1="${px}" x2="${px}" y1="${r1(py - 3)}" y2="${r1(py + 3)}"/>`; pl = l; } });
+      return `<div class="sg-lr"><span>${nm(k)}</span><span class="sg-lv">${l0}<i>to</i><b>${lvl(v1)}</b></span><svg width="${sw}" height="${sh}"><path class="sg-ls" style="stroke:${col(k)}" d="${pts}"/>${ticks}</svg><span class="sg-lgn">+${fx(M.gain[k])}</span></div>`;
+    });
+    const hd = `<div class="sg-lr sg-hd"><span>Skill</span><span>Level</span><span style="width:${sw}px">${fd(M.days[0])} to ${fd(M.days[n-1])}</span><span style="text-align:right">Gained</span></div>`;
+    const two = W >= 760, half = Math.ceil(rows.length/2);
+    el.innerHTML = `<div class="sg-led${two ? " sg-two" : ""}">` + (two ? `<div>${hd}${rows.slice(0, half).join("")}</div><div>${hd}${rows.slice(half).join("")}</div>` : `<div>${hd}${rows.join("")}</div>`) + `</div>`;
+  }
+
+  // ---------- the nine, and what each one says about the record ----------
+  const wdMean = ()=>DOW.map((_, r)=>{ const ds = M.days.filter(d=>d.dow === r); return ds.reduce((a, d)=>a + d.tot, 0)/(ds.length || 1); });
+  const G = [
+    {id:"climb", n:"The climb", about:"Your total xp as a line, or one skill's with its level ups.", f:gClimb, wide:1, rd:()=>{ let b = 0, bs = 0; for(let i = 0; i + 6 < M.n; i++){ let s = 0; for(let j = 0; j < 7; j++) s += M.days[i+j].tot; if(s > bs){ bs = s; b = i; } }
+      return `${fx(M.tot0)} to ${fx(M.totAt[M.n-1])} xp in ${M.n} days. The biggest week started ${fd(M.days[b])}: ${fx(bs)}. Pick a skill to see its own line and its level ups.`; }},
+    {id:"dial", n:"The dial", about:"A spoke for every day, round the clock, with your biggest days listed.", f:gDial, rd:()=>`${M.played} of ${M.n} days played. The biggest was ${fd(M.maxDay)}: ${fn(M.maxDay.tot)} xp, mostly ${nm(M.maxDay.top)}.`},
+    {id:"radar", n:"Then and now", about:"Every level at the start of the range against today.", f:gRadar, rd:()=>{ const a = ORDER.reduce((s, k)=>s + lvl(M.start[k]), 0), b = ORDER.reduce((s, k)=>s + lvl(M.xpAt[k][M.n-1]), 0); return `Total level ${fn(a)} to ${fn(b)}, skill by skill.`; }},
+    {id:"strata", n:"Strata", about:"A rolling week of xp, with a layer for each skill.", f:gStrata, rd:()=>`A rolling week of xp, a layer for each skill. ${nm(M.byGain[0])} carried the most: ${fx(M.gain[M.byGain[0]])}.`},
+    {id:"ridges", n:"Ridges", about:"Each skill on its own scale, showing when you trained it.", f:gRidges, rd:()=>`Each skill on its own scale, so the shape shows when you trained it. Earliest at the top.`},
+    {id:"weeks", n:"Weeks", about:"A dot a day sized by its xp, and what each weekday is usually worth.", f:gWeeks, wide:1, rd:()=>{ const mean = wdMean(), b = mean.indexOf(Math.max(...mean)); return `A dot a day, sized by its xp. ${DOWL[b]}s are your biggest days: ${fx(mean[b])} on average.`; }},
+    {id:"race", n:"The race", about:"Your skills ranked by total xp, week by week.", f:gRace, rd:()=>`Your skills ranked by total xp, week by week. ` + raceLine()},
+    {id:"tree", n:"Where it went", about:"The xp you gained, shared out as a tile for each skill.", f:gTree, rd:()=>{ const c = catShare().sort((a, b)=>b.v - a.v)[0]; return `${fx(M.gainAll)} xp shared out by skill. ${CATN[c.c]} took ${Math.round(c.v/M.gainAll*100)}%.`; }},
+    {id:"ledger", n:"The ledger", about:"A row for each skill: its line, its level ups and what it gained.", f:gLedger, wide:1, rd:()=>{ let ups = 0, sk = 0; for(const k of M.byGain){ const d = lvl(M.xpAt[k][M.n-1]) - lvl(M.start[k]); if(d){ ups += d; sk++; } } return `${fn(ups)} level ups across ${sk} skills since ${fd(M.days[0])}. Each tick on a line is one of them.`; }},
+  ];
+  // draws the graph a host asks for (data-sg) into its .sg-pb, at that box's width
+  function drawOne(host, anim){
+    if(!host || !M) return false;
+    const g = G.find(x=>x.id === host.dataset.sg), body = host.querySelector(".sg-pb"); if(!g || !body) return false;
+    const W = Math.floor(body.clientWidth); if(W < 200) return false;
+    body.innerHTML = ""; g.f(body, W);
+    const rd = host.querySelector(".sg-rd"); if(rd) rd.textContent = g.rd();
+    if(anim && !matchMedia("(prefers-reduced-motion: reduce)").matches){ host.classList.remove("sg-go"); void host.offsetWidth; host.classList.add("sg-go"); clearTimeout(host._sgT); host._sgT = setTimeout(()=>host.classList.remove("sg-go"), 2600); }
+    return true;
+  }
+  return {list:G.map(g=>({id:g.id, n:g.n, about:g.about, wide:!!g.wide})), is:id=>G.some(g=>g.id === id), use:range=>(M = model(range)), draw:drawOne, tipHide};
+})();
+function sgPins(){ return (Array.isArray(state.scroll.sgPins) ? state.scroll.sgPins : []).filter(id=>SG.is(id)); }
+function sgPinToggle(id){
+  if(!SG.is(id)) return;
+  const p = sgPins(), i = p.indexOf(id);
+  if(i >= 0) p.splice(i, 1); else p.push(id);
+  if(p.length) state.scroll.sgPins = p; else delete state.scroll.sgPins;
+  save(); sgRender();
+}
+function sgClick(e){
+  const b = e.target.closest("[data-sgpin]"); if(!b) return;
+  const id = b.dataset.sgpin, was = sgPins().includes(id);
+  sgPinToggle(id);
+  toast(was ? "Taken off the page." : "Kept on the page, under the heatmap.");
+}
+// The picked graph goes in the heatmap's own panel, in place of the map. The kept ones each get
+// a pane under it. Called from renderHeatmap, so a resize, a new range and fresh data all redraw.
+function sgRender(){
+  const panel = $("#heatPanel"), main = $("#sgMain"), pinsEl = $("#sgPins"); if(!panel || !main || !pinsEl) return;
+  const mode = heatMode(), on = SG.is(mode), pins = sgPins(), range = state.scroll.range || "month";
+  panel.classList.toggle("sg-on", on);
+  SG.tipHide();
+  [main, pinsEl].forEach(el=>{ if(!el._sgWired){ el._sgWired = true; el.addEventListener("click", sgClick); } });
+  const ok = (on || pins.length) ? !!SG.use(range) : false;
+  // a drawing comes in with its motion once, when it is first picked or the range changes
+  const was = sgRender.seen || {}, seen = {}, fresh = id=>was[id] !== range;
+  if(!on) main.innerHTML = "";
+  else if(!ok) main.innerHTML = `<p class="sg-thin">These graphs need about two weeks of days on record. Keep the app open while you play and they fill in.</p>`;
+  else {
+    main.innerHTML = `<div class="sg-one" data-sg="${mode}"><p class="sg-rd"></p><div class="sg-pb"></div><div class="sg-foot"><button type="button" class="ghost small" data-sgpin="${mode}">${pins.includes(mode) ? "Kept on the page. Take it off" : "Keep this one on the page"}</button></div></div>`;
+    if(SG.draw(main.firstElementChild, fresh("main:" + mode))) seen["main:" + mode] = range;
+  }
+  if(!ok || !pins.length){ pinsEl.innerHTML = ""; sgRender.seen = seen; return; }
+  // two to a row where there is the width; a graph left alone on its row takes the whole of it
+  const two = (pinsEl.clientWidth || 0) >= 880, info = pins.map(id=>SG.list.find(g=>g.id === id)), wide = info.map(g=>!two || g.wide);
+  let open = -1;
+  info.forEach((g, i)=>{ if(wide[i]){ if(open >= 0){ wide[open] = true; open = -1; } } else if(open >= 0) open = -1; else open = i; });
+  if(open >= 0) wide[open] = true;
+  pinsEl.classList.toggle("sg-1", !two);
+  pinsEl.innerHTML = info.map((g, i)=>`<div class="panel sg-plate${wide[i] ? " sg-wide" : ""}" data-sg="${g.id}"><div class="section-title" style="margin-top:0"><h3>${g.n}</h3><button type="button" class="ghost small right" data-sgpin="${g.id}" title="Take this graph off the page">Remove</button></div><p class="sg-rd"></p><div class="sg-pb"></div></div>`).join("");
+  pinsEl.querySelectorAll("[data-sg]").forEach(h=>{ const id = "pin:" + h.dataset.sg; if(SG.draw(h, fresh(id))) seen[id] = range; });
+  sgRender.seen = seen;
+}
+// the workshop's small pictures of the graphs: drawn at twice the card's width and shown at half
+function sgThumbs(root){
+  const hosts = root.querySelectorAll(".sg-pv[data-sg]"); if(!hosts.length) return;
+  if(!SG.use(state.scroll.range || "month")){ hosts.forEach(h=>{ h.innerHTML = `<p class="wf-p">Needs about two weeks of days on record.</p>`; }); return; }
+  hosts.forEach(h=>SG.draw(h, false));
+}
 function renderHeatmap(){
   // palette mode: skill-specific colours from real XP data, or the 7 broad categories
   const tbd = heatPalMode()==="skill" ? skillsByDate() : mergedTypesByDate();
@@ -10276,13 +10857,17 @@ function renderHeatmap(){
   Object.keys(msDayMap()).forEach(iso=>{ heatMsDays[iso] = msTierOfDay(iso); });
   const range = state.scroll.range || "month";
   const mode = heatMode();
+  // one of the other graphs is picked: the map steps aside before anything is measured
+  const sgOn = !!(SG && SG.is(mode)), sgPanel = $("#heatPanel");
+  if(sgPanel) sgPanel.classList.toggle("sg-on", sgOn);
   // null unless one skill is focused; tally scoped to the days this range shows
   heatFocus = buildHeatFocus(heatFocusKey(), visibleIsos(mode, range, tbd));
   const sw = $("#heatmap") && $("#heatmap").closest(".heatwrap");
   const xl = !!(sw && sw.closest(".heat-xl"));     // the expanded view draws everything bigger
   const hsWas = sw ? sw.scrollWidth - sw.clientWidth - sw.scrollLeft : null;   // how far from today the box stood
   heatLastTbd = tbd;
-  if(mode==="bars"){
+  if(sgOn){ /* sgRender draws it, further down */ }
+  else if(mode==="bars"){
     drawRibbon("heatmap", range, tbd, logBy, {daily:true, xl, h: xl ? 250 : 0, minBar: xl ? 13 : 8});
     $("#heatmap").className = "";
     if(sw) sw.className = "heatwrap big mode-bars hs";
@@ -10312,7 +10897,7 @@ function renderHeatmap(){
     $("#heatmap").className = "heatgrid";
     if(sw) sw.className = "heatwrap big mode-calendar hs";
   }
-  try{ heatScrollSync(sw, mode + "|" + range + "|" + (xl ? 1 : 0), hsWas); }catch(e){ console.error(e); }
+  if(!sgOn) try{ heatScrollSync(sw, mode + "|" + range + "|" + (xl ? 1 : 0), hsWas); }catch(e){ console.error(e); }
   // Home widget: its own range and display mode. It's a different shape of space to the
   // Scroll's, so it keeps its own two settings rather than inheriting them. Palette and
   // skill focus stay shared, because those are about how you read colour.
@@ -10361,6 +10946,7 @@ function renderHeatmap(){
     : (loggedDays ? `${loggedDays} day${loggedDays>1?"s":""} logged` : "start logging to fill this in");
   renderActLegend();   // the legend becomes the intensity key while focused
   renderScrollStats(); // Home's subtitle says which skill it's showing
+  try{ sgRender(); }catch(e){ console.error(e); }
 }
 let heatResizeT=null;
 window.addEventListener("resize", ()=>{
@@ -15864,7 +16450,7 @@ function claudeModel(){ const m = state.claudeModel; return CLAUDE_MODELS.some(x
 // quests it needs and which are done, rewards, and its steps with the player's ticks. Anything
 // else Claude can read while it answers, through three tools that look in the save on this device:
 // one quest, the quest list, or a section of the account. Nothing leaves that is not already here.
-const CLAUDE_SECTIONS = ["skills", "bosses", "goals", "notes", "diaries", "routine", "collection_log", "priorities", "setup"];
+const CLAUDE_SECTIONS = ["skills", "bosses", "goals", "notes", "journal", "diaries", "routine", "collection_log", "priorities", "setup", "app"];
 function claudeTools(){
   const obj = (props, req)=>({type:"object", properties:props, required:req, additionalProperties:false});
   return [
@@ -15872,7 +16458,7 @@ function claudeTools(){
      input_schema:obj({name:{type:"string", description:"The quest's name as the OSRS Wiki spells it, for example Dragon Slayer II"}}, ["name"])},
     {name:"quest_list", strict:true, description:"The player's quests by status: done, in_progress (started in game, not finished), ready (every requirement met and not yet done), blocked (something missing, and what), or all.",
      input_schema:obj({status:{type:"string", enum:["done", "in_progress", "ready", "blocked", "all"]}}, ["status"])},
-    {name:"account", strict:true, description:"One section of the player's account as the app keeps it. skills: every level and XP. bosses: kill counts. goals: their to-do list with progress. notes: what they have written down. diaries: achievement diary tasks done by region and tier, with the tasks left. routine: the recurring activities they track and when each was last done. collection_log: how many unique items they have. priorities: what they are focusing on. setup: how they told the app they like to play.",
+    {name:"account", strict:true, description:"One section of the player's account as the app keeps it. skills: every level and XP. bosses: kill counts. goals: their to-do list with progress. notes: what they have written down. diaries: achievement diary tasks done by region and tier, with the tasks left. routine: the recurring activities they track and when each was last done. collection_log: how many unique items they have. priorities: what they are focusing on. setup: how they told the app they like to play. journal: their journal entries on Scroll. app: the app itself, with each option and its value now, every pane, widget and graph with which are on, and the console's commands.",
      input_schema:obj({section:{type:"string", enum:CLAUDE_SECTIONS}}, ["section"])},
   ];
 }
@@ -16011,6 +16597,16 @@ function claudeSection(sec){
     const tiers = Object.entries(pf.skillTiers || {}).map(([k, v])=>`${frSkName(k)} ${v}`).join(", ");
     return `How they play, as told to the app: account type ${m.type || "regular"}; members ${pf.members}; ironman ${pf.iron}; style ${pf.style}; pace ${pf.pace}; session length ${pf.session}; stage ${pf.stage}; prefers ${pf.xp === "gp" ? "money" : "XP"}; wilderness ${pf.wildy}; market flipping ${pf.market}; reach ${pf.reach}; goal "${pf.goal || ""}"; money floor ${pf.floor}.` + (tiers ? ` Skills they love, like or hate: ${tiers}.` : "");
   }
+  if(sec === "journal"){
+    const log = (state.scroll.log || []).slice().sort((a, b)=>String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)); if(!log.length) return "The journal is empty.";
+    return "Journal, newest first (" + log.length + " entries):\n" + log.slice(0, 40).map(e=>`${e.date}: ${String(e.text || "(no note)").slice(0, 200)}${(e.skills || []).length ? " [" + e.skills.join(", ") + "]" : ""}`).join("\n");
+  }
+  if(sec === "app"){
+    const opts = Object.keys(CLAUDE_OPTS).map(k=>{ const o = CLAUDE_OPTS[k]; let v = "", vals = []; try{ v = o.get(); vals = o.vals(); }catch(e){} return `${k}: ${v} (takes ${vals.join(", ")})`; });
+    let ws = []; try{ ws = wwAll(); }catch(e){}
+    const cmds = TERM_CMD_LIST.filter(d=>!CLAUDE_NO_CMD.includes(d.name) && !d.hidden).map(d=>`${d.use}: ${d.about}`);
+    return "Options (set_option):\n" + opts.join("\n") + "\n\nPanes, widgets and graphs (set_widget), with where each shows:\n" + ws.map(w=>`${w.name}, ${w.where}: ${w.on ? "on" : "off"}`).join("\n") + "\n\nConsole commands (run_command):\n" + cmds.join("\n");
+  }
   return "No section called " + sec + ". The sections are " + CLAUDE_SECTIONS.join(", ") + ".";
 }
 function claudeTool(name, input){
@@ -16032,7 +16628,67 @@ function claudeTool(name, input){
 // an undo. Each change remembers exactly what it altered, so taking it back leaves alone anything
 // changed by hand since. The undo lasts until the next answer that changes something, or until the
 // app closes; a restore point is also saved before the first change of a session.
-const CLAUDE_WRITES = ["set_quest_done", "set_quest_steps", "add_goal", "add_goal_steps", "update_goal", "add_note", "log_entry", "tick_routine", "touch_priority", "pin_quest"];
+const CLAUDE_WRITES = ["set_quest_done", "set_quest_steps", "add_goal", "add_goal_steps", "update_goal", "add_note", "log_entry", "tick_routine", "touch_priority", "pin_quest",
+  "change_note", "change_journal", "change_priority", "set_option", "set_widget", "run_command"];
+// Console commands left to the player: the ones that would have Mortimer call himself, handle the
+// key, or wipe the log his own answers are in.
+const CLAUDE_NO_CMD = ["mort", "claude", "undo", "exit", "history", "clear", "boot", "sim"];
+// The app's own options, each with the values it takes, what it is now, and how it is set.
+const CLAUDE_OPTS = {
+  theme:        {vals:()=>THEMES.map(t=>t[0]), get:()=>state.theme || DEFAULT_THEME, set:v=>{ state.theme = v; save(); applyTheme(); }},
+  look:         {vals:()=>["term", "classic"], get:()=>state.skin === "classic" ? "classic" : "term", set:v=>setSkin(v)},
+  scene_art:    {vals:()=>ART_CHOICES.map(a=>a[0]), get:()=>state.themeArt || "focused", set:v=>{ state.themeArt = v; save(); applyTheme(); }},
+  backdrop:     {vals:()=>BACKDROPS.map(b=>b[0]), get:()=>document.body.dataset.backdrop || "clean", set:v=>{ state.backdrop = v; save(); applySkin(); }},
+  progress_bars:{vals:()=>BAR_STYLES.map(b=>b[0]), get:()=>document.body.dataset.bars || "solid", set:v=>{ state.barStyle = v; save(); applySkin(); }},
+  numbers:      {vals:()=>["short", "exact"], get:()=>state.exactNums ? "exact" : "short", set:v=>{ state.exactNums = v === "exact"; save(); renderSkills(); }},
+  home_layout:  {vals:()=>["mosaic", "orderly"], get:()=>state.tiles === "orderly" ? "orderly" : "mosaic", set:v=>setTiles(v)},
+  wide_window:  {vals:()=>["fill", "empty"], get:()=>state.wideFill === false ? "empty" : "fill", set:v=>{ state.wideFill = v === "fill"; save(); wfDraw(); }},
+  console:      {vals:()=>["side", "float", "off"], get:()=>conWhere(), set:v=>conPrefer(v)},
+  scroll_graph: {vals:()=>["bars", "calendar"].concat(SG.list.map(g=>g.id)), get:()=>heatMode(), set:v=>{ state.scroll.heatMode = v; if(SG.is(v) && state.scroll.range === "week") state.scroll.range = "month"; save(); renderHeatRange(); renderHeatStyle(); renderHeatmap(); }},
+  scroll_range: {vals:()=>HEAT_RANGES.map(r=>r[0]), get:()=>state.scroll.range || "month", set:v=>{ state.scroll.range = v; save(); renderHeatRange(); renderHeatmap(); }},
+  money_layout: {vals:()=>COFFER_LAYOUTS.map(c=>c[0]), get:()=>cofferLayout(), set:v=>cofferLayoutSet(v)},
+  widget_set:   {vals:()=>WW_SETS.map(x=>x[0]), get:()=>wwSetNow() || "a mix of your own", set:v=>wwSet(v)},
+};
+// The save as text, a line for each part of it, so what a command or an option changed can be
+// found and put back exactly. The big look-up tables are left out: nothing here changes them.
+// The console's own log is left out too, or taking a change back would take the answer with it.
+function claudeSnap(){
+  const o = {}, skip = /^(questDB|guideDB|liveCache|questGuides|__savedAt)$/;
+  for(const k in state){
+    if(skip.test(k)) continue;
+    const v = state[k];
+    if(v && typeof v === "object" && !Array.isArray(v)){ o[k] = "{"; for(const j in v) if(!(k === "term" && j === "log")) o[k + "\n" + j] = JSON.stringify(v[j] === undefined ? null : v[j]); }
+    else o[k] = JSON.stringify(v === undefined ? null : v);
+  }
+  return o;
+}
+function claudeSnapBack(before, paths){
+  const plain = v=>v && typeof v === "object" && !Array.isArray(v);
+  for(const p of paths){
+    const at = p.indexOf("\n"), k = at < 0 ? p : p.slice(0, at), j = at < 0 ? null : p.slice(at + 1), was = before[p];
+    if(j == null){
+      if(was === undefined) delete state[k];
+      else if(was === "{"){ if(!plain(state[k])) state[k] = {}; }
+      else state[k] = JSON.parse(was);
+    }
+    else if(was === undefined){ if(plain(state[k])) delete state[k][j]; }
+    else { if(!plain(state[k])) state[k] = {}; state[k][j] = JSON.parse(was); }
+  }
+}
+// puts the look and the layout back in step with the save, after a change is taken back
+function claudeReapply(){
+  const go = f=>{ try{ f(); }catch(e){} };
+  go(()=>applyTheme()); go(()=>applySkin()); go(()=>applyScale()); go(()=>applyFont());
+  go(()=>{ htArrange(true); htPlay(); htMenuFit(); }); go(()=>wfDraw()); go(()=>{ tfApply(); trApply(); tpRender(); });
+  go(()=>{ renderHeatRange(); renderHeatStyle(); }); go(()=>renderSkills());
+}
+// runs something that may change the save, and keeps the way back to how it stood before
+function claudeTracked(label, fn){
+  const before = claudeSnap(); fn();
+  const after = claudeSnap(), paths = [...new Set(Object.keys(before).concat(Object.keys(after)))].filter(k=>before[k] !== after[k]).sort((a, b)=>(a.includes("\n") ? 1 : 0) - (b.includes("\n") ? 1 : 0));
+  if(paths.length) claudeDidAdd(label, ()=>{ claudeSnapBack(before, paths); claudeReapply(); });
+  return paths.length > 0;
+}
 var claudeUndoBuf = null;
 function claudeWriteTools(){
   const obj = (props, req)=>({type:"object", properties:props, required:req, additionalProperties:false});
@@ -16058,6 +16714,18 @@ function claudeWriteTools(){
      input_schema:obj({name:str("The priority's name as the priorities section gives it")}, ["name"])},
     {name:"pin_quest", strict:true, description:"Pins a quest to the player's quest board, which shows under the quest tree and on Home, or takes it down.",
      input_schema:obj({name:str("The quest's name"), pinned:bool("true to pin it, false to take it down")}, ["name", "pinned"])},
+    {name:"change_note", strict:true, description:"Rewrites one of the player's notes, or removes it. The account tool's notes section lists them.",
+     input_schema:obj({note:str("The note's wording, or a part of it that picks it out"), action:{type:"string", enum:["replace", "remove"]}, text:str("The new wording for replace, otherwise empty")}, ["note", "action", "text"])},
+    {name:"change_journal", strict:true, description:"Rewrites one entry in the player's journal on Scroll, or removes it. The account tool's journal section lists the entries with their dates.",
+     input_schema:obj({entry:str("The entry's wording, or a part of it that picks it out"), action:{type:"string", enum:["replace", "remove"]}, text:str("The new wording for replace, otherwise empty")}, ["entry", "action", "text"])},
+    {name:"change_priority", strict:true, description:"Adds a priority to what the player is focusing on, renames one, or removes one. A priority named after a skill is tracked by that skill's experience. The account tool's priorities section lists them.",
+     input_schema:obj({name:str("The priority's name: the new one for add, the existing one otherwise"), action:{type:"string", enum:["add", "rename", "remove"]}, text:str("The new name for rename, otherwise empty")}, ["name", "action", "text"])},
+    {name:"set_option", strict:true, description:"Sets one of the app's own options. theme: the colour theme. look: term or classic. scene_art, backdrop, progress_bars: how the Terminal look is drawn. numbers: short or exact figures. home_layout: mosaic or orderly. wide_window: fill or empty, whether extra panes show beside a page. console: side, float or off. scroll_graph: how Scroll draws the record. scroll_range: how far back Scroll looks. money_layout: how Coffer lists money makers. widget_set: a starting set of panes, calm, standard or all. The account tool's app section gives each option's value now and the values it takes.",
+     input_schema:obj({option:{type:"string", enum:Object.keys(CLAUDE_OPTS)}, value:str("The value to set, as the app section spells it")}, ["option", "value"])},
+    {name:"set_widget", strict:true, description:"Turns one pane, widget or graph on or off: one of Home's panes, an extra pane shown beside a page on a wide window, a widget the player made, or a graph kept on Scroll. The account tool's app section lists them by name with which are on.",
+     input_schema:obj({name:str("The pane's, widget's or graph's name"), on:bool("true to show it, false to hide it")}, ["name", "on"])},
+    {name:"run_command", strict:true, description:"Runs one line in the app's console, as if the player had typed it. It reaches whatever the console can do: go to a page (cd scroll), open a skill's or a boss's card, put a saved look on, open Settings or the Widget workshop, reset a layout, mark a carry over, read the hiscores again, and the rest. The account tool's app section lists every command and how it is written. Where another tool is made for the job (notes, the journal, goals, quests, priorities, options, widgets) use that one. The result is what the console printed.",
+     input_schema:obj({line:str("The command line, for example: cd scroll")}, ["line"])},
   ];
 }
 function claudeDidAdd(text, undo){ const c = claudeAsk.cur || (claudeAsk.cur = {did:[], undo:[]}); c.did.push(text); c.undo.push(undo); }
@@ -16175,6 +16843,78 @@ function claudeWrite(name, input){
       }
       return "The action must be done, reopen, step_done, step_open or remove. Nothing changed.";
     }
+    if(name === "run_command"){
+      const line = String(input.line || "").trim().replace(/^-+/, "").slice(0, 300), w = line.split(/\s/)[0].toLowerCase();
+      if(!line) return "run_command needs a line. Nothing changed.";
+      if(line.includes("&&")) return "One command a call: run them one after the other. Nothing changed.";
+      const al = (termState().alias || {})[w], w2 = al ? String(al).trim().replace(/^-+/, "").split(/\s/)[0].toLowerCase() : w, d = TERM_CMDS[w2];
+      if(!d) return `The console has no command called ${w}. The account tool's app section lists them. Nothing changed.`;
+      if(CLAUDE_NO_CMD.includes(d.name)) return `${d.name} is left to the player to type. Nothing changed.`;
+      const r = termResolve("-" + line); if(!r || r.ask) return "The console did not take that line. Nothing changed.";
+      const mark = termOut(`<span class="dim">Mortimer ran</span> ${tE(line)}`);
+      const changed = claudeTracked("ran " + line, ()=>r.run());
+      const log = termState().log, said = log.slice(log.indexOf(mark) + 1).map(e=>String(e.s || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").slice(0, 1500);
+      return `Ran: ${line}.` + (said ? " The console said:\n" + said : " The console printed nothing.") + (changed ? "" : "\nNothing that is saved changed. A page or a window may have opened.");
+    }
+    if(name === "set_option"){
+      const o = CLAUDE_OPTS[input.option], v = String(input.value || "").trim().toLowerCase(), opt = String(input.option || "").replace(/_/g, " ");
+      if(!o) return `No option called ${input.option}. The options are ${Object.keys(CLAUDE_OPTS).join(", ")}. Nothing changed.`;
+      const vals = o.vals(), hit = vals.find(x=>String(x).toLowerCase() === v);
+      if(hit == null) return `${opt} takes one of: ${vals.join(", ")}. Nothing changed.`;
+      if(String(o.get()) === String(hit)) return `${opt} is already ${hit}. Nothing changed.`;
+      claudeTracked(`set ${opt} to ${hit}`, ()=>o.set(hit));
+      return `${opt} is now ${o.get()}.`;
+    }
+    if(name === "set_widget"){
+      const low = String(input.name || "").trim().toLowerCase(), all = wwAll(), want = !!input.on, nm = x=>String(x.name).toLowerCase();
+      const w = low ? (all.find(x=>nm(x) === low) || all.find(x=>nm(x).startsWith(low)) || all.find(x=>nm(x).includes(low))) : null;
+      if(!w) return `No pane, widget or graph matches "${String(input.name || "").slice(0, 80)}". The account tool's app section lists them. Nothing changed.`;
+      if(w.on === want) return `${w.name} is already ${want ? "on" : "off"}. Nothing changed.`;
+      claudeTracked(`turned ${w.name} ${want ? "on" : "off"}`, ()=>wwToggle(w.key));
+      return `${w.name} (${w.where}) is now ${want ? "on" : "off"}.` + (want && (w.kind === "wf" || w.kind === "mine") ? " An extra pane only shows when the window has room beside the page." : "");
+    }
+    if(name === "change_note" || name === "change_journal"){
+      const note = name === "change_note", list = note ? (state.notes || []) : (state.scroll.log || []), what = note ? "note" : "journal entry";
+      const low = String((note ? input.note : input.entry) || "").trim().toLowerCase(), tx = x=>String(x.text || "").toLowerCase();
+      const pool = note ? list : list.slice().sort((a, b)=>String(b.date).localeCompare(String(a.date)));
+      const it = low ? (pool.find(x=>tx(x) === low) || pool.find(x=>tx(x).startsWith(low)) || pool.find(x=>tx(x).includes(low))) : null;
+      if(!it) return `No ${what} matches "${String((note ? input.note : input.entry) || "").slice(0, 80)}". The account tool's ${note ? "notes" : "journal"} section lists them. Nothing changed.`;
+      const short = String(it.text || "").slice(0, 40), put = ()=>note ? (state.notes || (state.notes = [])) : (state.scroll.log || (state.scroll.log = []));
+      if(input.action === "remove"){
+        const i = list.indexOf(it); list.splice(i, 1); save();
+        claudeDidAdd(`removed the ${what} "${short}"`, ()=>{ const a = put(); if(!a.some(x=>x.id === it.id)) a.splice(Math.min(i, a.length), 0, it); });
+        return `Removed the ${what} "${short}".`;
+      }
+      const text = String(input.text || "").trim().slice(0, note ? 4000 : 600); if(!text) return "The new wording is empty. Nothing changed.";
+      const was = JSON.stringify(it);
+      it.text = text; if(note) it.updatedAt = Date.now(); else it.editedAt = Date.now();
+      save();
+      claudeDidAdd(`rewrote the ${what} "${short}"`, ()=>{ const o = JSON.parse(was); Object.keys(it).forEach(k=>{ delete it[k]; }); Object.assign(it, o); });
+      return `The ${what} now reads: ${text.slice(0, 200)}`;
+    }
+    if(name === "change_priority"){
+      const act = input.action, label = String(input.name || "").trim().slice(0, 80), low = label.toLowerCase();
+      if(!label) return "A priority needs a name. Nothing changed.";
+      if(act === "add"){
+        if((state.priorities || []).some(x=>String(x.label).toLowerCase() === low)) return `${label} is already one of their priorities. Nothing changed.`;
+        const sk = SKILL_ORDER.find(k=>k !== "overall" && [k, frSkName(k).toLowerCase(), "train " + k, "train " + frSkName(k).toLowerCase()].includes(low));
+        const pr = {id:newId("p"), label, kind:sk ? "skill" : "none", metric:sk || null, weight:5, createdAt:todayISO(), lastTouched:null, lastValue:null, snoozeUntil:null};
+        if(sk && live){ try{ const e = metricEntry("skill", sk); if(e) pr.lastValue = e.experience; }catch(e){} }
+        (state.priorities = state.priorities || []).push(pr); save();
+        claudeDidAdd(`added the priority ${label}`, ()=>{ state.priorities = (state.priorities || []).filter(x=>x.id !== pr.id); });
+        return `Added ${label} to their priorities${sk ? ", tracked by " + frSkName(sk) + " experience" : ""}.`;
+      }
+      const pr = termPrioFind(label); if(!pr) return `No priority matches "${label}". The account tool's priorities section lists them. Nothing changed.`;
+      if(act === "remove"){
+        const i = state.priorities.indexOf(pr); state.priorities.splice(i, 1); save();
+        claudeDidAdd(`removed the priority ${pr.label}`, ()=>{ const a = state.priorities || (state.priorities = []); if(!a.some(x=>x.id === pr.id)) a.splice(Math.min(i, a.length), 0, pr); });
+        return `Removed ${pr.label} from their priorities.`;
+      }
+      const text = String(input.text || "").trim().slice(0, 80); if(!text) return "The new name is empty. Nothing changed.";
+      const was = pr.label; pr.label = text; save();
+      claudeDidAdd(`renamed the priority ${was} to ${text}`, ()=>{ pr.label = was; });
+      return `${was} is now called ${text}.`;
+    }
     if(name === "add_note"){
       const text = String(input.text || "").trim().slice(0, 4000); if(!text) return "A note needs some text. Nothing changed.";
       state.notes = state.notes || []; const id = newId("n");
@@ -16264,7 +17004,7 @@ function claudeSystem(q){
   if(state.clog && state.clog.obtained != null) out.push(`Collection log: ${state.clog.obtained} of ${state.clog.total} unique items.`);
   if((state.notes || []).length) out.push(`Notes kept in the app: ${state.notes.length}.`);
   const named = claudeQuestFor(q), quest = named ? claudeQuestText(named) : "";
-  return "You are Mortimer, the helper inside Mortimeter, a companion app for Old School RuneScape. You are answering in a small terminal on the app's Home page, so keep answers short: a few plain sentences or a short list, with no headings and no tables. Answer for this player's account using the details below. The tools read the player's save on their device: use them when the question needs something not given here (another quest, its steps, the quest list, a goal, a diary, the routine) rather than guessing about this player's progress, and when a quest's steps are given, say which step they are on. The other tools change the player's save: tick or untick a quest or the steps of its guide, add goals and steps to them, tick or remove a goal, keep a note, write in their journal, tick something in their routine, mark a priority as worked on, pin a quest. Change something only when the player's message asks for it. A question is never a reason to change anything, and when it is not clear which quest, goal or step they mean, ask instead of guessing. Each change is listed under your answer with an undo, so say in a few words what you changed and do not ask them to confirm it afterwards. If a tool says nothing changed, say that. Levels, experience, kill counts, the collection log and the diaries come from the game and cannot be changed here. When something is out of reach say which level, quest or item is missing. Old School RuneScape changes often. If you are not sure a game detail is current, say so and point to the Old School RuneScape Wiki rather than guessing.\n\n<player>\n" + out.join("\n") + "\n</player>" + (quest ? "\n\n<quest>\n" + quest + "\n</quest>" : "");
+  return "You are Mortimer, the helper inside Mortimeter, a companion app for Old School RuneScape. You are answering in a small terminal on the app's Home page, so keep answers short: a few plain sentences or a short list, with no headings and no tables. Answer for this player's account using the details below. The tools read the player's save on their device: use them when the question needs something not given here (another quest, its steps, the quest list, a goal, a diary, the routine) rather than guessing about this player's progress, and when a quest's steps are given, say which step they are on. The other tools change the player's save: tick or untick a quest or the steps of its guide, add goals and steps to them, tick or remove a goal, keep, rewrite or remove a note, write, rewrite or remove a journal entry, tick something in their routine, add, rename, remove or mark a priority, pin a quest, set any of the app's options (theme, look, layout, Scroll's graph and more), turn any pane, widget or graph on or off, and run any command in the app's console, which reaches the rest of the app. You are allowed to make every one of these changes. When the player asks for one, make it yourself rather than telling them how to do it, and if you are not sure how something is spelt or what there is to choose from, read the account tool's app section first. Change something only when the player's message asks for it. A question is never a reason to change anything, and when it is not clear which quest, goal or step they mean, ask instead of guessing. Each change is listed under your answer with an undo, so say in a few words what you changed and do not ask them to confirm it afterwards. If a tool says nothing changed, say that. Levels, experience, kill counts, the collection log and the diaries come from the game and cannot be changed here. When something is out of reach say which level, quest or item is missing. Old School RuneScape changes often. If you are not sure a game detail is current, say so and point to the Old School RuneScape Wiki rather than guessing.\n\n<player>\n" + out.join("\n") + "\n</player>" + (quest ? "\n\n<quest>\n" + quest + "\n</quest>" : "");
 }
 function claudeBody(model, system, text, max){
   // thinking is left to the model; effort low keeps a short answer quick and cheap
@@ -16310,8 +17050,18 @@ async function claudeAsk(q){
   // call is answered from this device and the whole exchange goes back, thinking included, as the
   // API asks. Whatever was changed is kept for the undo even when a later call fails.
   try{
-    let data = await claudeCall(key, body), rounds = 0;
-    while(data && data.stop_reason === "tool_use" && rounds++ < 10){
+    let data, rounds = 0;
+    if(claudeAsk.loose) body.tools.forEach(t=>{ delete t.strict; });
+    try{ data = await claudeCall(key, body); }
+    catch(e){
+      // The tools are sent strict, which the API allows up to twenty of and within limits on how
+      // large their schemas compile. If it turns the set down for that, send the same tools without
+      // the flag, and keep to that until the app closes. Each tool checks what it is handed anyway.
+      if(claudeAsk.loose || !/strict|schema|grammar|compil|complex/i.test(String(e && e.message || e))) throw e;
+      claudeAsk.loose = true; body.tools.forEach(t=>{ delete t.strict; });
+      data = await claudeCall(key, body);
+    }
+    while(data && data.stop_reason === "tool_use" && rounds++ < 12){
       const uses = (data.content || []).filter(b=>b && b.type === "tool_use");
       if(!uses.length) break;
       if(!claudeAsk.safe && uses.some(u=>CLAUDE_WRITES.includes(u.name))){ claudeAsk.safe = true; try{ await snapshotNow("before Mortimer changed anything"); }catch(e){} }
@@ -18556,10 +19306,12 @@ function wwAll(){
   wwMineSync();
   const hh = state.homeHide || {}, wh = state.wfHide || {};
   return Object.keys(HT_PANES).map(p=>({key:"home:" + p, name:HT_PANES[p].n, kind:"home", where:"on Home", about:WW_HOME[p] || "", on:!hh[p]}))
-    .concat(WF.map(d=>({key:"wf:" + d.id, name:d.title, kind:d.mine ? "mine" : "wf", d, where:wwWhere(d), on:!wh[d.id]})));
+    .concat(WF.map(d=>({key:"wf:" + d.id, name:d.title, kind:d.mine ? "mine" : "wf", d, where:wwWhere(d), on:!wh[d.id]})))
+    .concat(SG.list.map(g=>({key:"sg:" + g.id, name:g.n, kind:"sg", where:"on Scroll", about:g.about, on:sgPins().includes(g.id)})));
 }
 function wwPreview(w){
   if(w.kind === "home") return `<p class="wf-p">${wfEsc(w.about)}</p>`;
+  if(w.kind === "sg") return `<p class="wf-p">${wfEsc(w.about)}</p><div class="sg sg-pv" data-sg="${wfEsc(w.key.slice(3))}"><div class="sg-pb"></div></div>`;
   let r = null; try{ r = w.d.draw(w.d.pages ? w.d.pages[0] : (w.d.not || []).includes("home") ? "scroll" : "home", 2); }catch(e){}
   return r && r.html ? r.html : `<p class="wf-p">Nothing to show for this one yet.</p>`;
 }
@@ -18587,6 +19339,7 @@ function wwSet(k){
 }
 function wwToggle(key){
   const at = key.indexOf(":"), kind = key.slice(0, at), id = key.slice(at + 1);
+  if(kind === "sg"){ sgPinToggle(id); wwF.prev = null; wwDraw(); return; }
   const o = kind === "home" ? (state.homeHide || (state.homeHide = {})) : (state.wfHide || (state.wfHide = {}));
   if(o[id]) delete o[id]; else o[id] = 1;
   wwF.prev = null; wwApply();
@@ -18627,7 +19380,7 @@ function wwDraw(){
       <h4>Start from</h4>${WW_SETS.map(([k, n, d])=>`<button type="button" class="ww-set ${now === k ? "on" : ""}" data-wwset="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}
       ${wwF.prev ? `<button type="button" class="ww-x" data-wwback="1">Put back what I had</button>` : ""}
       <h4>Your own</h4><button type="button" class="ww-go" data-wwmake="1">Make a widget</button>
-      <p class="ww-note">On Home means one of Home's own panes. Beside means an extra pane, drawn next to a page or under a short one when the window has the room. Where a pane sits is still set on the page: the edit command.</p>
+      <p class="ww-note">On Home means one of Home's own panes. On Scroll means a graph kept under the heatmap. Beside means an extra pane, drawn next to a page or under a short one when the window has the room. Where a pane sits is still set on the page: the edit command.</p>
       ${!fillOff && !roomNow ? `<p class="ww-note">Right now this window has no room beside this page, so the extras are not showing here. A wider window, or a shorter page, brings them in.</p>` : ""}
       ${fillOff ? `<p class="ww-note">Extra panes are turned off, so nothing beside a page shows.</p><button type="button" class="ww-x" data-wwfill="1">Turn extra panes on</button>` : ""}
     </aside>`;
@@ -18638,6 +19391,7 @@ function wwDraw(){
   const sc = el.querySelector(".ww-main"), y = sc ? sc.scrollTop : 0;
   el.innerHTML = rail + `<div class="ww-main">${main}</div>`;
   const sc2 = el.querySelector(".ww-main"); if(sc2) sc2.scrollTop = y;
+  try{ sgThumbs(el); }catch(e){ console.error(e); }
 }
 function wwClick(e){
   if(e.target.id === "wwBack"){ wwClose(); return; }
@@ -18676,7 +19430,10 @@ function wwClick(e){
     wwF.make = null; wwF.show = "mine"; wwApply(); toast("Made: " + w.name);
   }
 }
-function wwClose(){ const el = $("#wwBack"); if(el) el.classList.add("hidden"); wwF.make = null; }
+function wwClose(){
+  const el = $("#wwBack"); if(el) el.classList.add("hidden"); wwF.make = null;
+  try{ if(su && SU_STEPS[su.step].id === "ww") renderSetup(); }catch(e){}   // Setup's step shows the new count
+}
 function wwOpen(make){
   if(document.body.dataset.skin !== "term"){ toast("The Widget workshop is part of the Terminal look."); return; }
   let el = $("#wwBack");
@@ -18697,6 +19454,7 @@ function wwOpen(make){
   }
   wwF.find = ""; wwF.show = "all"; wwF.make = make ? wwMakeNew() : null; wwF.prev = null; wwF.sure = "";
   el.classList.remove("hidden");
+  el.classList.toggle("ww-over", !$("#suBack").classList.contains("hidden"));
   const inp = $("#wwFind"); if(inp){ inp.value = ""; if(!make) try{ inp.focus({preventScroll:true}); }catch(e){} }
   wwDraw();
 }
@@ -18704,6 +19462,18 @@ termDef(["ww", "workshop", "widgets"], "ww [make]", "Opens the Widget workshop: 
   const w = String(rest || "").trim().toLowerCase().replace(/^-/, "");
   if(w && w !== "make") return "ww takes nothing, or make";
   return {hint:`<u>enter</u> opens the Widget workshop${w ? " at the maker" : ""}`, quiet:true, run:()=>wwOpen(!!w)};
+}, {soft:true});
+
+termDef(["graph", "graphs"], "graph [name]", "Picks how Scroll draws your record: bars, calendar, or one of the nine graphs. On its own it lists them.", "App", rest=>{
+  const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"], ["calendar", "Calendar"]].concat(SG.list.map(g=>[g.id, g.n]));
+  if(!v) return {hint:`<u>enter</u> lists the graphs`, run:()=>termOut(termLn(`<b>Scroll's graphs</b>`) + termLn(all.map(([id, n])=>termBtn("graph " + id, n)).join("  ")) + termLn(`<span class="dim">Click one to put it on Scroll.</span>`))};
+  const hit = all.find(([id, n])=>id === v || n.toLowerCase() === v) || all.find(([id, n])=>id.startsWith(v) || n.toLowerCase().includes(v));
+  if(!hit) return `No graph called ${v}. graph lists them.`;
+  return {hint:`<u>enter</u> shows <span class="c">${tE(hit[1])}</span> on Scroll`, fill:"graph " + hit[0], run:()=>{
+    state.scroll.heatMode = hit[0]; if(SG.is(hit[0]) && state.scroll.range === "week") state.scroll.range = "month";
+    save(); switchView("scroll"); setScrollSec("heat"); renderHeatRange(); renderHeatStyle(); renderHeatmap();
+    termLog("s", `Scroll is drawing ${hit[1]}.`);
+  }};
 }, {soft:true});
 
 // ============ COFFER SECTIONS ============
@@ -25871,6 +26641,7 @@ const SU_STEPS = [
   {id:"rl",      label:"RuneLite"},
   {id:"prio",    label:"Priorities"},
   {id:"look",    label:"Look"},
+  {id:"ww",      label:"Widgets"},
   {id:"ai",      label:"Claude"},
   {id:"done",    label:"Done"},
 ];
@@ -26555,6 +27326,17 @@ const SU_VIEW = {
           opt("Where it sits", "In a column beside every page, as a window you can move, or put away.", seg([["side", "At the side"], ["float", "Floating"], ["off", "Hidden"]], "data-sucon", conWhere()))
         + `<p class="su-note sul-tip">It takes a command: -note keeps a note, -mort asks a question. Drag its header to float it, and its x closes it. <b>${escapeHtml(termKeyText())}</b> brings it back from anywhere. The shortcut can be changed in Settings, Appearance.</p>`) : "");
   },
+  // the Widget workshop, once, on the way in: a set to start from, and where it lives afterwards
+  ww: ()=>{
+    const head = `<h3 class="su-h">Widgets <span class="su-opt">Optional</span></h3>`;
+    if(document.body.dataset.skin !== "term") return head + `<p class="su-p">Panes and widgets you can turn on and off come with the Terminal look. Pick Terminal on the step before this one and this step fills in.</p>`;
+    const now = wwSetNow(), all = wwAll(), onN = all.filter(w=>w.on).length;
+    return head + `<p class="su-p">Home is built from panes, a wide window gets extra ones beside each page, and Scroll has graphs you can keep on it. Pick how much you want to start with. Any of it can be changed later, one pane at a time.</p>
+      <div class="su-ww">${WW_SETS.map(([k, n, d])=>`<button type="button" class="su-wwset ${now === k ? "on" : ""}" data-suwwset="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+      <div class="su-row"><button type="button" class="ghost" id="suWwOpen">Open the Widget workshop</button></div>
+      <p class="su-note">${onN} of ${all.length} are on now. The workshop lists every pane, widget and graph with a small picture and an on or off, and has a maker for your own.</p>
+      <div class="su-safe"><b>Where it lives afterwards.</b> Settings, Appearance, Widget workshop. Typing ww on the line at the top of any page opens it too.</div>`;
+  },
   ai: ()=>`<h3 class="su-h">Claude in the terminal <span class="su-opt">Optional</span></h3>
       <p class="su-p">Home has a terminal. Ask a question there with -mort and it is answered on this device, from what the app knows. Give it your own Claude API key and the question goes to Claude instead, along with your levels, so it can answer nearly anything about the game for your account.</p>
       <div class="su-row cl-row"><input type="password" id="suAiKey" placeholder="${claudeOn() ? "A key is saved on this device" : "sk-ant-..."}" autocomplete="off" spellcheck="false"><button class="primary" id="suAiSave">Check and save</button></div>
@@ -26572,6 +27354,10 @@ const SU_VIEW = {
   },
 };
 const SU_WIRE = {
+  ww: ()=>{
+    $$("#suBody [data-suwwset]").forEach(b=>b.onclick=()=>{ wwSet(b.dataset.suwwset); suDid("ww", "Widgets set to " + ((WW_SETS.find(x=>x[0] === b.dataset.suwwset) || [])[1] || b.dataset.suwwset)); renderSetup(); });
+    const o = $("#suWwOpen"); if(o) o.onclick = ()=>wwOpen(false);
+  },
   ai: ()=>{
     const inp = $("#suAiKey"), btn = $("#suAiSave"), note = $("#suAiNote"); if(!inp || !btn) return;
     const go = async ()=>{
@@ -26702,6 +27488,7 @@ const SU_WIRE = {
   },
 };
 $("#setupAgainBtn").onclick = openSetup;
+$("#wwOpenBtn").onclick = ()=>{ closeSettings(); wwOpen(false); };
 $("#suX").onclick = closeSetup;
 $("#suPrev").onclick = ()=>{ if(su && su.step>0){ su.step--; renderSetup(); } };
 $("#suNext").onclick = ()=>{
