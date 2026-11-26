@@ -3456,7 +3456,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     .ht-grid{grid-template-columns:minmax(0,1fr)}
     .ht-col{display:contents}
     .ht-grid section, .ht-grid #homeHeatPanel{margin-bottom:28px !important}
-    .hs-menu{order:1} .hs-term{order:2} .hs-skills{order:3} .hs-kc{order:4} .ht-grid #homeHeatPanel{order:5}
+    .hs-skills{order:1} .hs-menu{order:2} .hs-term{order:3} .hs-kc{order:4} .ht-grid #homeHeatPanel{order:5}
     .ht-orbs{gap:20px}
   }
   @media (max-width:560px){
@@ -3911,8 +3911,9 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     body[data-skin="term"][data-tiles="orderly"] .ht-kc{grid-template-columns:1fr 1fr; column-gap:28px}
   }
   @container home (max-width:1179px){
-    body[data-skin="term"] .hs-id{order:1} body[data-skin="term"] .hs-orbs{order:2} body[data-skin="term"] .hs-menu{order:3} body[data-skin="term"] .hs-term{order:4}
-    body[data-skin="term"] .hs-skills{order:5} body[data-skin="term"] .hs-play{order:6} body[data-skin="term"] .hs-kc{order:7} body[data-skin="term"] #homeTerm #homeHeatPanel{order:8}
+    /* stacked, the levels come straight after the character and the vitals, ahead of the Debrief */
+    body[data-skin="term"] .hs-id{order:1} body[data-skin="term"] .hs-orbs{order:2} body[data-skin="term"] .hs-skills{order:3} body[data-skin="term"] .hs-menu{order:4}
+    body[data-skin="term"] .hs-term{order:5} body[data-skin="term"] .hs-play{order:6} body[data-skin="term"] .hs-kc{order:7} body[data-skin="term"] #homeTerm #homeHeatPanel{order:8}
     body[data-skin="term"] .hs-orbs .ht-orbs{flex-direction:row; flex-wrap:wrap; gap:14px 22px; justify-content:flex-start}
   }
   @media (prefers-reduced-motion:reduce){ body[data-skin="term"] .ht.intro section{animation:none} }
