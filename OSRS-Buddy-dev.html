@@ -4695,9 +4695,46 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .sg-go .sg-d{stroke-dasharray:1; stroke-dashoffset:0; animation:sgDraw 1.15s cubic-bezier(.3,.7,.2,1) backwards}
   .sg-go .sg-f{animation:sgFade .55s ease-out backwards}
   @media (prefers-reduced-motion:reduce){ .sg-go .sg-d, .sg-go .sg-f, .sg-plate{animation:none; stroke-dasharray:none} .sg .sg-rk, .sg .sg-xh, .sg .sg-sph, .sg-seg button{transition:none} }
+  /* ---- Quest Hub: the Pinned quests button at the head of the page, and the section it opens ---- */
+  #view-quests .goals-head{position:relative}
+  .qp-big.qp-pinsbtn{position:absolute; top:0; right:0; min-height:48px; padding:6px 16px; transition:border-color .15s ease, color .15s ease, background-color .15s ease}
+  .qp-big.qp-pinsbtn .n{font-family:var(--font-display); font-size:24px; line-height:1; color:var(--gold); font-variant-numeric:tabular-nums}
+  .qp-big.qp-pinsbtn.on{border-color:var(--gold)}
+  @media (max-width:900px){ .qp-big.qp-pinsbtn{position:static; margin-top:4px} .qp-big.qp-pinsbtn .lbl{display:block} }
+  .qpn-top{display:flex; flex-wrap:wrap; gap:8px}
+  .qpn-stat{flex:1 1 104px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:0; padding:10px 12px; border:1px solid var(--border); border-radius:0; box-shadow:none; background:var(--panel2); color:var(--text);
+    text-align:left; cursor:pointer; transition:border-color .15s ease, opacity .15s ease}
+  .qpn-stat:hover{border-color:var(--gold-dim)}
+  .qpn-stat.on{border-color:var(--gold)}
+  .qpn-stat:disabled{opacity:.45; cursor:default; border-color:var(--border)}
+  .qpn-stat b{font-family:var(--font-display); font-size:24px; line-height:1.1; color:var(--text); font-variant-numeric:tabular-nums}
+  .qpn-stat span{font-size:11.5px; color:var(--muted)}
+  .qpn-stat.ready b{color:var(--green)}
+  .qpn-stat.prog b{color:var(--gold)}
+  .qpn-tools{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px}
+  .qpn-tools input{flex:1 1 220px; min-width:0; max-width:340px}
+  .qpn-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap:10px; margin-top:14px}
+  .qpn-c{position:relative; display:flex; flex-direction:column; gap:7px; min-width:0; padding:12px 13px 11px 16px; border:1px solid var(--border); background:var(--panel2); animation:qpnIn .3s ease-out backwards;
+    transition:border-color .15s ease, transform .15s ease}
+  .qpn-c::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--qpc, var(--border))}
+  .qpn-c.ready{--qpc:var(--green)}
+  .qpn-c.prog{--qpc:var(--gold)}
+  .qpn-c.blocked{--qpc:var(--muted)}
+  .qpn-c.done{--qpc:var(--gold-dim); opacity:.7}
+  .qpn-c:hover{border-color:var(--qpc, var(--border)); transform:translateY(-2px)}
+  .qpn-h{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+  .qpn-h b{font-size:14.5px; color:var(--text)}
+  .qpn-line, .qpn-meta{font-size:12px; color:var(--muted)}
+  .qpn-meta{display:flex; flex-wrap:wrap; gap:4px 14px}
+  .qpn-need{font-size:12.5px; line-height:1.45; color:var(--text)}
+  .qpn-bar{height:4px; background:var(--inset); overflow:hidden}
+  .qpn-bar i{display:block; height:100%; background:var(--qpc, var(--gold)); transition:width .4s ease}
+  .qpn-acts{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px}
+  @keyframes qpnIn{from{opacity:0; transform:translateY(6px)}}
+  @media (prefers-reduced-motion:reduce){ .qpn-c{animation:none; transition:none} .qpn-c:hover{transform:none} .qpn-bar i, .qp-big.qp-pinsbtn{transition:none} }
   /* ---- Settings: a featured entry at the head of the list, for the few things that deserve more
      than a row, and the Widget workshop's own pane: a board of every pane, widget and graph ---- */
-  #settingsModal .set-rail button.sr-feat{align-items:flex-start; margin:2px 0 2px; padding:10px; border:1px solid var(--gold-dim); color:var(--text);
+  #settingsModal .set-rail button.sr-feat{align-items:flex-start; margin:1px 0; padding:8px 10px; border:1px solid var(--gold-dim); color:var(--text);
     background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 11%, transparent), transparent 72%); transition:background .15s, color .15s, border-color .15s}
   #settingsModal .set-rail button.sr-feat i{color:var(--gold); opacity:1; margin-top:1px}
   #settingsModal .set-rail button.sr-feat span{display:flex; flex-direction:column; gap:2px; min-width:0}
@@ -4706,6 +4743,19 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   #settingsModal .set-rail button.sr-feat:hover{border-color:var(--gold); background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 80%)}
   #settingsModal .set-rail button.sr-feat.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 13%, var(--panel2))}
   .wwf{display:flex; flex-direction:column; gap:16px; padding-top:14px}
+  .suf-steps{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+  #settingsModal .suf-step{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; min-height:0; padding:11px 13px; text-align:left; border:1px solid var(--border); border-radius:0; box-shadow:none;
+    background:var(--inset); color:var(--text); cursor:pointer; transition:border-color .18s ease, background-color .18s ease, transform .18s ease}
+  #settingsModal .suf-step i{font-style:normal; font-family:var(--fm, ui-monospace, Consolas, monospace); font-size:12px; color:var(--muted)}
+  #settingsModal .suf-step span{display:flex; flex-direction:column; gap:2px; min-width:0}
+  #settingsModal .suf-step b{font-weight:600}
+  #settingsModal .suf-step small{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #settingsModal .suf-step em{font-style:normal; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); white-space:nowrap}
+  #settingsModal .suf-step.on{border-color:var(--gold-dim)}
+  #settingsModal .suf-step.on em{color:var(--gold)}
+  #settingsModal .suf-step:hover, #settingsModal .suf-step:focus-visible{border-color:var(--gold); transform:translateY(-1px)}
+  @media (max-width:760px){ .suf-steps{grid-template-columns:minmax(0,1fr)} }
+  @media (prefers-reduced-motion:reduce){ #settingsModal .suf-step{transition:none} #settingsModal .suf-step:hover{transform:none} }
   .wwf-top{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 22px; align-items:center; padding:18px 20px; border:1px solid var(--gold-dim);
     background:radial-gradient(ellipse 60% 130% at 0% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 72%), var(--bg)}
   .wwf-count{grid-row:1 / span 2; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:92px}
@@ -6526,7 +6576,10 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     <div id="settingsModal" class="tk" role="dialog" aria-label="Settings">
       <nav class="set-rail" id="setTabs" aria-label="Settings sections">
         <div class="set-title">Settings</div>
+        <button class="sr-feat" data-settab="setup"><i>&#9656;</i><span><b>Setup</b><small id="srSubSetup"></small></span></button>
         <button class="sr-feat term-only" data-settab="widgets"><i>&#9638;</i><span><b>Widget workshop</b><small id="srFeatSub"></small></span></button>
+        <button class="sr-feat" data-settab="claude"><i>✦</i><span><b>Claude</b><small id="srSubClaude"></small></span></button>
+        <button class="sr-feat" data-settab="backups"><i>⇓</i><span><b>Backups</b><small id="srSubBackups"></small></span></button>
         <div class="sr-h">You</div>
         <button class="on" data-settab="character"><i>@</i>Character</button>
         <button data-settab="pages"><i>▤</i>Pages</button>
@@ -6536,8 +6589,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         <button data-settab="type"><i>A</i>Type</button>
         <button data-settab="presets"><i>◈</i>Presets</button>
         <div class="sr-h">Data</div>
-        <button data-settab="claude"><i>✦</i>Claude</button>
-        <button data-settab="backups"><i>⇓</i>Backups</button>
         <button data-settab="devices"><i>⇄</i>Devices</button>
         <div class="sr-h sr-gap"></div>
         <button data-settab="about"><i>i</i>About</button>
@@ -6548,7 +6599,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
       <div class="set-body">
         <section class="set-pane" data-setpane="character">
           <div class="set-group">
-            <div class="set-row"><div class="lbl"><b>Setup</b><small>Run it again with your details filled in. Nothing is erased.</small></div><button class="ghost small" id="setupAgainBtn">Run setup again</button></div>
             <div class="set-row"><div class="lbl"><b>Tour</b><small>A short walk through the pages and the terminal, and what each is for.</small></div><button class="ghost small" id="tourAgainBtn">Take the tour</button></div>
             <div class="set-row"><div class="lbl"><b>Launch screen</b><small>Wait for Let's go, or go in when it is <span class="set-nw">ready. <button type="button" class="set-tip" aria-label="More about this" data-tip="When the app opens it shows what it is loading: your save, the quest log and its steps, your character.">?</button></span></small></div><div class="seg" id="bootSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Auto-refresh</b><small>Pull your stats from the hiscores every 15 minutes.</small></div><label class="sw"><input type="checkbox" id="autoRefresh"><i></i></label></div>
@@ -6559,6 +6609,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div id="ceSetting"></div>
           </div>
         </section>
+        <section class="set-pane hidden" data-setpane="setup"><div id="suSetPane"></div></section>
         <section class="set-pane hidden" data-setpane="widgets"><div id="wwSetPane"></div></section>
         <section class="set-pane hidden" data-setpane="pages">
           <div class="set-group">
@@ -6629,11 +6680,13 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
           </div>
         </section>
         <section class="set-pane hidden" data-setpane="claude">
+          <div id="clHero"></div>
           <div class="set-group">
             <div id="claudeSetting"></div>
           </div>
         </section>
         <section class="set-pane hidden" data-setpane="backups">
+          <div id="bkHero"></div>
           <div class="set-group">
             <div class="set-row"><div class="lbl"><b>Backup file</b><small>Everything: character, goals, Scroll, priorities, <span class="set-nw">notes. <button type="button" class="set-tip" aria-label="More about this" data-tip="Backup saves one file with all of it. Import merges a backup file with what is here.">?</button></span></small></div><div class="set-ctl"><button class="ghost small" id="exportBtn" title="Download all app data as a JSON backup">⇓ Backup</button><button class="ghost small" id="importBtn" title="Import a backup JSON (merges with current data)">⇑ Import</button></div></div>
             <input type="file" id="importFile" accept="application/json,.json" class="hidden">
@@ -7064,6 +7117,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         <h2>🧭 Quest Hub</h2>
         <p class="goals-blurb" id="mapBlurb"></p>
         <span class="small muted" id="qpSub"></span>
+        <button type="button" class="qp-big qp-pinsbtn" id="qpPinsBtn"></button>
       </div>
       <div class="map-sec" data-msec="planner">
         <div id="qpSetup"></div>
@@ -7079,6 +7133,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     <div class="map-sec" data-msec="planner">
       <div id="qpResult"></div>
     </div>
+    <div class="map-sec hidden" data-msec="pins"><div id="qpPinsView"></div></div>
     <div class="map-sec hidden" data-msec="folders"><div id="qpFoldersView"></div></div>
     <div class="map-sec hidden" data-msec="guide"><div id="qpGuideView"></div></div>
   </div>
@@ -17134,8 +17189,9 @@ function claudeOpen(){
 function renderClaudeSetting(){
   const el = $("#claudeSetting"); if(!el) return;
   const on = claudeOn(), cur = claudeModel();
+  try{ clHeroDraw(); setFeatSubs(); }catch(e){}
   el.innerHTML = `<div class="set-row col">
-      <div class="lbl"><b>Claude in the terminal</b><small>Optional. With your own Claude API key, a question asked on Home with -mort goes to Claude along with your account. Without one it is answered on this device. Claude can also change things when you ask it to: tick a quest or its steps, add goals and notes, write in the journal. Each change is listed under the answer with an undo.</small></div>
+      <div class="lbl"><b>Claude in the terminal</b><small>Optional. With your own Claude API key, a question asked on Home with -mort goes to Claude along with your account. Without one it is answered on this device. Claude can also change things when you ask: quests and their steps, goals, notes, the journal, priorities, the app's options, any pane or widget, and anything the console can do. Each change is listed under the answer with an undo.</small></div>
       <div class="row cl-row"><input type="password" id="claudeKeyIn" placeholder="${on ? "A key is saved on this device" : "sk-ant-..."}" autocomplete="off" spellcheck="false"><button class="primary small" id="claudeSave">Check and save</button>${on ? `<button class="ghost small danger" id="claudeDrop">Remove key</button>` : ""}</div>
       <div class="seg" id="claudeModelSeg">${CLAUDE_MODELS.map(([id, label])=>`<button class="${id === cur ? "on" : ""}" data-claudemodel="${id}">${label}</button>`).join("")}</div>
       <p class="set-note cl-note" id="claudeNote" style="margin-top:8px">${on ? "Connected. -mort on Home goes to Claude." : "Not connected."}</p>
@@ -19521,6 +19577,83 @@ function wwPaneDraw(){
       <div class="wwf-sets"><span>Start from</span>${WW_SETS.map(([k, n, d])=>`<button type="button" class="ghost small ${now === k ? "on" : ""}" data-wwfset="${k}" title="${wfEsc(d)}">${n}</button>`).join("")}${wwF.prev ? `<button type="button" class="ghost small" data-wwfback="1">Put back what I had</button>` : ""}</div>
     </div>`;
   wwRailSub();
+}
+// ---- Settings: the other featured panes. Each opens on what matters about it, drawn large,
+// with the thing you would most likely do there as the first button.
+function setFeatHero(big, cap, lead, btns){ return `<div class="wwf"><div class="wwf-top"><div class="wwf-count"><b>${big}</b><span>${cap}</span></div><p class="wwf-lead">${lead}</p><div class="wwf-go">${btns}</div></div></div>`; }
+function setFeatSubs(){
+  const put = (id, t)=>{ const el = $("#" + id); if(el) el.textContent = t; };
+  try{ wwRailSub(); }catch(e){}
+  try{ const st = suPaneSteps(); put("srSubSetup", `${st.filter(x=>x.done).length} of ${st.length} in place`); }catch(e){}
+  put("srSubClaude", claudeOn() ? "Connected" : "Not connected");
+  const l = backupList(); put("srSubBackups", l.length ? `${l.length} snapshot${l.length === 1 ? "" : "s"} kept` : "No snapshots yet");
+}
+// where each step of Setup stands, read from the save
+function suPaneSteps(){
+  let ww = ""; try{ if(document.body.dataset.skin === "term"){ const all = wwAll(); ww = `${all.filter(w=>w.on).length} of ${all.length} on`; } }catch(e){}
+  const th = (THEMES.find(t=>t[0] === (state.theme || DEFAULT_THEME)) || [])[1] || "", pn = (state.priorities || []).length;
+  return [
+    {id:"char", n:"Character", done:!!state.username, say:state.username || "No character loaded yet"},
+    {id:"rl",   n:"RuneLite",  done:!!state.charExport, say:state.charExport ? "Your game data is imported" : "Nothing imported yet"},
+    {id:"prio", n:"Priorities", done:pn > 0, say:pn ? `${pn} set` : "None set yet"},
+    {id:"look", n:"Look", done:true, say:(state.skin === "classic" ? "Classic" : "Terminal") + (th ? ", " + th : "")},
+    {id:"ww",   n:"Widgets", done:true, say:ww || "Comes with the Terminal look"},
+    {id:"ai",   n:"Claude", done:claudeOn(), say:claudeOn() ? "Connected" : "No key, so answers come from this device"},
+  ];
+}
+function suPaneDraw(){
+  const el = $("#suSetPane"); if(!el) return;
+  if(!el._w){
+    el._w = true;
+    el.addEventListener("click", e=>{
+      const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+      if(d.sufrun){ openSetup(); return; }
+      if(d.suftour){ closeSettings(); tourStart({}); return; }
+      if(d.sufstep){ const i = SU_STEPS.findIndex(x=>x.id === d.sufstep); if(i >= 0) openSetup(i); }
+    });
+  }
+  const st = suPaneSteps(), n = st.filter(x=>x.done).length;
+  el.innerHTML = `<div class="wwf">
+      <div class="wwf-top"><div class="wwf-count"><b>${n}</b><span>of ${st.length} in place</span></div>
+        <p class="wwf-lead">The walk through your character, your RuneLite data, what you are working toward, how the app looks, your widgets and Claude. Run all of it again, or go straight to one step.</p>
+        <div class="wwf-go"><button type="button" class="primary" data-sufrun="1">Run setup again</button><button type="button" class="ghost" data-suftour="1">Take the tour</button></div></div>
+      <div class="suf-steps">${st.map((x, i)=>`<button type="button" class="suf-step ${x.done ? "on" : ""}" data-sufstep="${x.id}"><i>${i + 1}</i><span><b>${x.n}</b><small>${escapeHtml(x.say)}</small></span><em>${x.done ? "in place" : "not yet"}</em></button>`).join("")}</div>
+      <p class="set-note">Setup never erases anything. Each step starts from what you already have, and only what you change is saved.</p>
+    </div>`;
+  setFeatSubs();
+}
+function clHeroDraw(){
+  const el = $("#clHero"); if(!el) return;
+  if(!el._w){
+    el._w = true;
+    el.addEventListener("click", e=>{
+      const b = e.target.closest("button"); if(!b) return;
+      if(b.dataset.clask){ closeSettings(); if(tpFocus()){ const a = document.activeElement; if(a && /^(tpIn|tfIn|trIn)$/.test(a.id)){ a.value = "-mort "; a.dispatchEvent(new Event("input", {bubbles:true})); } } return; }
+      if(b.dataset.clkey){ const i = $("#claudeKeyIn"); if(i){ try{ i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); }catch(err){ i.focus(); } } }
+    });
+  }
+  const on = claudeOn(), label = (CLAUDE_MODELS.find(x=>x[0] === claudeModel()) || [])[1] || "", term = document.body.dataset.skin === "term";
+  el.innerHTML = setFeatHero(on ? "On" : "Off", on ? escapeHtml(label) : "no key yet",
+    on ? "A question asked with -mort goes to Claude, with your account alongside. He reads your save, and changes it when you ask: quests, goals, notes, the journal, priorities, the app's options, any pane or widget, and anything the console can do. Every change is listed under his answer with an undo."
+       : "Mortimer answers from this device for now. With your own Claude API key he can answer nearly anything about the game for your account, and change things in the app when you ask him to.",
+    on ? (term ? `<button type="button" class="primary" data-clask="1">Ask Mortimer</button>` : "") + `<button type="button" class="ghost" data-clkey="1">Change the key</button>`
+       : `<button type="button" class="primary" data-clkey="1">Add a key</button>`);
+}
+function bkHeroDraw(){
+  const el = $("#bkHero"); if(!el) return;
+  if(!el._w){
+    el._w = true;
+    el.addEventListener("click", e=>{
+      const b = e.target.closest("button"); if(!b) return;
+      if(b.dataset.bkfile){ $("#exportBtn").click(); return; }
+      if(b.dataset.bksnap){ b.disabled = true; snapshotNow("taken by hand").then(()=>renderBackups()).then(()=>{ bkHeroDraw(); setFeatSubs(); toast("Snapshot taken."); }, ()=>{ b.disabled = false; toast("The snapshot could not be taken.", true); }); }
+    });
+  }
+  const list = backupList(), ago = ts=>{ const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " day" + (Math.round(m / 1440) === 1 ? "" : "s") + " ago"; };
+  el.innerHTML = setFeatHero(list.length, list.length === 1 ? "snapshot kept" : "snapshots kept",
+    (list.length ? `The newest is from ${ago(list[0].ts)}. ` : "") + "Snapshots are taken daily and before anything risky, and they live on this device. A backup file is the copy you keep somewhere else. "
+      + (state.lastExportAt ? `Yours was last saved ${ago(state.lastExportAt)}.` : "You have not saved one yet."),
+    `<button type="button" class="primary" data-bkfile="1">Save a backup file</button><button type="button" class="ghost" data-bksnap="1">Take a snapshot now</button>`);
 }
 function wwClose(){
   const el = $("#wwBack"); if(el) el.classList.add("hidden"); wwF.make = null;
@@ -22353,11 +22486,13 @@ function cfParseGp(t){
 // where the "some day" quests wait without crowding it.
 const MAP_SECTIONS = [
   {id:"planner", label:"Planner", icon:"🧭"},
+  {id:"pins",    label:"Pinned", icon:"📌"},
   {id:"folders", label:"Folders", icon:"📁"},
   {id:"guide",   label:"Optimal guide", icon:"🧾"},
 ];
 const MAP_BLURB = {
   planner: "Pick a goal and the whole chain draws itself. Tap any quest for its path and everything about it.",
+  pins: "Every quest you have pinned, in one place: what is ready, what you have started, and what each one still needs.",
   folders: "Your board and your own lists side by side. Drag a quest between them, or drop it on a row to put it in that spot.",
   guide: "The wiki's optimal quest order, step by step, ticked off against your own quests, levels and diaries.",
 };
@@ -22369,7 +22504,9 @@ function applyMapSec(){
   const eb = $("#mapEyebrow"); if(eb) eb.textContent = (MAP_SECTIONS.find(m=>m.id===cur)||{}).label || "";
   const bl = $("#mapBlurb"); if(bl) bl.textContent = MAP_BLURB[cur];
   const sub = $("#qpSub"); if(sub && cur!=="planner") sub.textContent = "";
+  try{ qpPinsBtnDraw(); }catch(e){}
   if(cur==="folders") renderFolders();
+  else if(cur==="pins") renderPins();
   else if(cur==="guide"){ renderGuide(); guideDbEnsure(); }
   else { renderQuestPlanner(); qpFitTree(); }
 }
@@ -22441,6 +22578,7 @@ function qpListMove(fromId, quest, toId, at){
 let mapDrag = null;
 function renderFolders(){
   const el = $("#qpFoldersView"); if(!el) return;
+  try{ qpPinsBtnDraw(); }catch(e){}
   const db = questDB();
   if(!db){ el.innerHTML = `<div class="panel"><div class="empty">Quest data is still loading.</div></div>`; return; }
   const lists = qpLists();
@@ -22773,6 +22911,84 @@ function renderGuide(){
     state.qpTarget = st.quest; state.qpHist = []; save(); setMapSec("planner");
   });
 }
+// ---- Pinned quests: a button at the head of Quest Hub, on every one of its sections, and the
+// section it goes to. Each pinned quest gets a card that says where it stands.
+function qpPinsBtnDraw(){
+  const b = $("#qpPinsBtn"); if(!b) return;
+  const db = questDB(), pins = qpBoard(), on = mapSec() === "pins";
+  const ready = db ? pins.filter(n=>n !== "__ALL__" && db.quests[n] && questStatus(n, db) === "ready").length : 0;
+  b.classList.toggle("on", on);
+  b.title = on ? "Back to the planner" : "Every quest you have pinned, in one place";
+  b.innerHTML = on ? `<span class="lbl">Back to the planner<small>${pins.length} pinned</small></span>`
+    : `<span class="n">${pins.length}</span><span class="lbl">Pinned quests<small>${pins.length ? (ready ? ready + " ready now" : "none ready yet") : "nothing pinned yet"}</small></span>`;
+  if(!b._w){ b._w = true; b.onclick = ()=>setMapSec(mapSec() === "pins" ? "planner" : "pins"); }
+}
+// how far through a quest's guide the ticks are, when its steps are on this device
+function qpStepsCount(n){
+  let r = null; try{ r = claudeStepsRef(n); }catch(e){}
+  if(!r || !r.at.length) return null;
+  const ticks = ((state.questSteps || {})[r.tkey]) || {};
+  return {total:r.at.length, done:r.at.filter(i=>ticks[i]).length};
+}
+var qpnShow = "all";
+function renderPins(){
+  const el = $("#qpPinsView"); if(!el) return;
+  try{ qpPinsBtnDraw(); }catch(e){}
+  const db = questDB();
+  if(!db){ el.innerHTML = `<div class="panel"><div class="empty">Quest data is still loading.</div></div>`; return; }
+  const esc = escapeHtml, GROUPS = [["prog", "Started in game"], ["ready", "Ready now"], ["blocked", "Not yet"], ["done", "Done"]];
+  const cards = qpBoard().map(n=>{ const c = qpBoardCard(n, db); c.grp = c.status === "done" ? "done" : c.prog ? "prog" : c.status === "ready" ? "ready" : "blocked"; return c; });
+  const cnt = k=>cards.filter(c=>c.grp === k).length;
+  const pill = c=> c.grp === "done" ? `<span class="qb-pill done">Done</span>` : c.grp === "prog" ? `<span class="qb-pill prog">In progress</span>` : c.grp === "ready" ? `<span class="qb-pill ready">Ready now</span>` : `<span class="qb-pill blocked">Blocked</span>`;
+  const card = c=>{
+    const pct = c.all ? Math.round(c.done / c.all * 100) : 0, sc = c.everything || c.status === "done" ? null : qpStepsCount(c.n), qp = c.everything ? 0 : questQpGain(c.n, db);
+    const chain = c.status === "done" ? "Complete" : c.all > 1 ? `${c.done} of ${c.all} quests in its chain done` : "No other quest needed first";
+    const need = c.status === "done" ? "" : c.missing ? "Needs " + esc(c.missing) : c.everything ? "" : "No requirements left. Go and do it.";
+    return `<article class="qpn-c ${c.grp}" data-q="${esc(c.n)}">
+        <div class="qpn-h"><b>${esc(c.name)}</b>${pill(c)}</div>
+        <div class="qpn-line">${chain}</div>
+        <div class="qpn-bar"><i style="width:${pct}%"></i></div>
+        ${need ? `<div class="qpn-need">${need}</div>` : ""}
+        ${sc || qp ? `<div class="qpn-meta">${sc ? `<span>Guide: ${sc.done} of ${sc.total} steps ticked</span>` : ""}${qp ? `<span>${qp} quest point${qp === 1 ? "" : "s"}</span>` : ""}</div>` : ""}
+        <div class="qpn-acts"><button type="button" class="ghost small" data-qpnchart="1">Chart it</button><button type="button" class="ghost small" data-qpnopen="1">Open it</button><button type="button" class="ghost small" data-qpnunpin="1">Unpin</button></div>
+      </article>`;
+  };
+  const names = db.order.filter(n=>!qpBoardHas(n));
+  if(qpnShow !== "all" && !cnt(qpnShow)) qpnShow = "all";
+  const shown = GROUPS.flatMap(([k])=>qpnShow === "all" || qpnShow === k ? cards.filter(c=>c.grp === k) : []);
+  el.innerHTML = `<div class="panel qpn">
+      <div class="qpn-top">
+        <button type="button" class="qpn-stat ${qpnShow === "all" ? "on" : ""}" data-qpnshow="all"><b>${cards.length}</b><span>pinned</span></button>
+        ${GROUPS.map(([k, n])=>`<button type="button" class="qpn-stat ${k} ${qpnShow === k ? "on" : ""}" data-qpnshow="${k}" ${cnt(k) ? "" : "disabled"}><b>${cnt(k)}</b><span>${n.toLowerCase()}</span></button>`).join("")}
+      </div>
+      <div class="qpn-tools">
+        <input type="text" id="qpnAdd" list="qpnNames" placeholder="Pin a quest by name" autocomplete="off">
+        <button type="button" class="ghost small" id="qpnAddGo">Pin it</button>
+        ${cards.length > 1 ? `<button type="button" class="ghost small" id="qpnRoute" title="One route through everything pinned">Route for all</button>` : ""}
+        <button type="button" class="ghost small" id="qpnFolders" title="Reorder the pins, or park quests in folders">Arrange and folders</button>
+      </div>
+      <datalist id="qpnNames">${names.map(n=>`<option value="${esc(n)}"></option>`).join("")}</datalist>
+      ${cards.length ? `<div class="qpn-grid">${shown.map(card).join("")}</div>`
+        : `<div class="empty" style="margin-top:14px">Nothing pinned yet. Type a quest above, or use Pin on any quest's panel and the + beside a search hit in the planner.</div>`}
+    </div>`;
+  const pinGo = ()=>{
+    const inp = $("#qpnAdd"), v = inp ? inp.value.trim() : "", low = v.toLowerCase();
+    const n = !v ? null : db.quests[v] ? v : db.order.find(q=>q.toLowerCase() === low) || db.order.find(q=>q.toLowerCase().startsWith(low));
+    if(!n){ toast(v ? "No quest by that name." : "Type a quest's name first.", true); return; }
+    if(qpBoardAdd(n)){ toast(qpLabel(n) + " pinned."); renderPins(); }
+  };
+  $("#qpnAddGo").onclick = pinGo;
+  $("#qpnAdd").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); pinGo(); } });
+  $("#qpnFolders").onclick = ()=>setMapSec("folders");
+  $$("#qpPinsView [data-qpnshow]").forEach(b=>b.onclick = ()=>{ qpnShow = b.dataset.qpnshow; renderPins(); });
+  const rt = $("#qpnRoute"); if(rt) rt.onclick = ()=>{ state.qpTab = "route"; qpOpen("__BOARD__"); };
+  $$("#qpPinsView .qpn-c").forEach(a=>{
+    const n = a.dataset.q;
+    a.querySelector("[data-qpnchart]").onclick = ()=>{ state.qpTarget = n; state.qpHist = []; save(); setMapSec("planner"); };
+    a.querySelector("[data-qpnopen]").onclick = ()=>qpOpen(n);
+    a.querySelector("[data-qpnunpin]").onclick = ()=>{ qpBoardRemove(n); toast(qpCrumbName(n) + " unpinned."); renderPins(); };
+  });
+}
 function qpBoard(){
   if(!Array.isArray(state.qpBoard)){
     // the chips became the board, so bring them across
@@ -22788,12 +23004,14 @@ function qpBoardAdd(n){
   b.push(n);
   state.qpSaved = b.slice();   // keep the old key in step for anything still reading it
   save();
+  try{ qpPinsBtnDraw(); }catch(e){}
   return true;
 }
 function qpBoardRemove(n){
   state.qpBoard = qpBoard().filter(x=>x!==n);
   state.qpSaved = state.qpBoard.slice();
   save();
+  try{ qpPinsBtnDraw(); }catch(e){}
 }
 // One move function, so drag and the arrow buttons can't disagree about what happened.
 function qpBoardMove(from, to){
@@ -23072,9 +23290,10 @@ function qpStripsHtml(db, target){
   const chip = n => { const st = n==="__ALL__" ? "" : questStatus(n, db); return `<button class="qp-chip ${st}${questInProgress(n)&&st!=="done"?" prog":""} ${n===target?"on":""}" data-qpchart="${escapeHtml(n)}" title="Chart ${escapeHtml(qpCrumbName(n))}"><i></i><span>${escapeHtml(qpCrumbName(n))}</span></button>`; };
   const pins = b.length ? b.map(chip).join("") : `<span class="small muted">Nothing pinned yet. Pin from a quest's panel, or the + beside a search hit.</span>`;
   const route = b.length > 1 ? `<button class="qp-chip dim" data-qpopen="__BOARD__" title="One route through everything pinned"><span>Route for all</span></button>` : "";
+  const seeAll = b.length ? `<button class="qp-chip dim" data-msec-go="pins" title="Every pinned quest, with what each still needs"><span>See all pinned</span></button>` : "";
   const arrange = b.length ? `<button class="qp-chip dim" data-msec-go="folders" title="Reorder, or move quests between the board and folders"><span>Arrange</span></button>` : "";
   const fl = qpFolders().map(f=>`<button class="qp-chip fold" data-qpfolderopen="${f.id}" title="Open on the Folders page"><i></i><span>${escapeHtml(f.name)}</span><span class="n">${f.quests.length}</span></button>`).join("");
-  return `<div class="qp-strip"><span class="eb">Pinned</span>${pins}${route}${arrange}</div>
+  return `<div class="qp-strip"><span class="eb">Pinned</span>${pins}${seeAll}${route}${arrange}</div>
     <div class="qp-strip"><span class="eb">Folders</span>${fl}<button class="qp-chip dim" data-qpnewfold><span>+ New folder</span></button></div>`;
 }
 function qpStripsRefresh(){
@@ -24607,6 +24826,7 @@ function renderLookSettings(){
 const SET_SECS = {
   character:["Character", ()=>state.username ? `${termWho() || state.username}, from the hiscores.` : "No character yet. Setup adds one."],
   pages:["Pages", "How the pages open and count."],
+  setup:["Setup", "Your character, your data and your look, a step at a time."],
   widgets:["Widget workshop", "What shows on each page, all in one place."],
   appearance:["Appearance", "The look, and how it lays itself out."],
   theme:["Theme", ()=>{ const id = state.theme || DEFAULT_THEME, t = THEMES.find(x=>x[0] === id); return (t ? t[1] + ". " : "") + "The colour the whole app takes."; }],
@@ -24640,6 +24860,9 @@ function settingsTab(t){
   setCur = t; settingsHead();
   if(t === "presets"){ presetEdit = null; try{ renderPresets(); }catch(e){} }
   if(t === "widgets"){ try{ wwPaneDraw(); }catch(e){ console.error(e); } }
+  if(t === "setup"){ try{ suPaneDraw(); }catch(e){ console.error(e); } }
+  if(t === "claude"){ try{ clHeroDraw(); }catch(e){ console.error(e); } }
+  if(t === "backups"){ try{ bkHeroDraw(); }catch(e){ console.error(e); } }
   $$("#settingsModal .set-tipbox").forEach(x=>x.remove()); $$("#settingsModal .set-tip.on").forEach(x=>x.classList.remove("on"));
   tabs.forEach(b=>b.classList.toggle("on", b.dataset.settab===t));
   const onb = tabs.find(b=>b.dataset.settab===t); if(onb && onb.scrollIntoView) try{ onb.scrollIntoView({block:"nearest", inline:"nearest"}); }catch(e){}
@@ -24736,8 +24959,8 @@ function openSettings(tab){
   renderFontSeg(); renderLookSettings(); renderNumSeg(); renderTabSeg(); renderUpdSetting();
   $$("#setTabs [data-settab]").forEach(b=>b.onclick = ()=>settingsTab(b.dataset.settab));
   renderClaudeSetting();
-  try{ wwRailSub(); }catch(e){}
-  settingsTab(typeof tab === "string" ? tab : "character"); renderBackups(); renderStorage(); renderCeSetting(); renderVaultSetting(); renderSyncSetting();
+  try{ setFeatSubs(); }catch(e){}
+  settingsTab(typeof tab === "string" ? tab : "character"); renderBackups().then(()=>{ try{ bkHeroDraw(); setFeatSubs(); }catch(e){} }); renderStorage(); renderCeSetting(); renderVaultSetting(); renderSyncSetting();
   renderDevSection(); devWireSettings();
   try{ launchSettingsDraw(); }catch(e){ console.error(e); }
   settingsLabTab();
@@ -26683,6 +26906,8 @@ $("#exportBtn").onclick = ()=>{
   a.href = URL.createObjectURL(blob);
   a.download = "mortimeter-backup-"+todayISO()+".json";
   a.click(); URL.revokeObjectURL(a.href);
+  state.lastExportAt = Date.now(); save();
+  try{ bkHeroDraw(); }catch(e){}
   toast("Backup downloaded");
 };
 $("#importBtn").onclick = ()=>$("#importFile").click();
@@ -27582,7 +27807,6 @@ const SU_WIRE = {
     });
   },
 };
-$("#setupAgainBtn").onclick = openSetup;
 $("#suX").onclick = closeSetup;
 $("#suPrev").onclick = ()=>{ if(su && su.step>0){ su.step--; renderSetup(); } };
 $("#suNext").onclick = ()=>{
