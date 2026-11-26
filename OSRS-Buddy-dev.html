@@ -4695,6 +4695,50 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .sg-go .sg-d{stroke-dasharray:1; stroke-dashoffset:0; animation:sgDraw 1.15s cubic-bezier(.3,.7,.2,1) backwards}
   .sg-go .sg-f{animation:sgFade .55s ease-out backwards}
   @media (prefers-reduced-motion:reduce){ .sg-go .sg-d, .sg-go .sg-f, .sg-plate{animation:none; stroke-dasharray:none} .sg .sg-rk, .sg .sg-xh, .sg .sg-sph, .sg-seg button{transition:none} }
+  /* ---- Settings: a featured entry at the head of the list, for the few things that deserve more
+     than a row, and the Widget workshop's own pane: a board of every pane, widget and graph ---- */
+  #settingsModal .set-rail button.sr-feat{align-items:flex-start; margin:2px 0 2px; padding:10px; border:1px solid var(--gold-dim); color:var(--text);
+    background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 11%, transparent), transparent 72%); transition:background .15s, color .15s, border-color .15s}
+  #settingsModal .set-rail button.sr-feat i{color:var(--gold); opacity:1; margin-top:1px}
+  #settingsModal .set-rail button.sr-feat span{display:flex; flex-direction:column; gap:2px; min-width:0}
+  #settingsModal .set-rail button.sr-feat b{font-weight:600}
+  #settingsModal .set-rail button.sr-feat small{font-size:11px; color:var(--muted); font-weight:400}
+  #settingsModal .set-rail button.sr-feat:hover{border-color:var(--gold); background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 80%)}
+  #settingsModal .set-rail button.sr-feat.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 13%, var(--panel2))}
+  .wwf{display:flex; flex-direction:column; gap:16px; padding-top:14px}
+  .wwf-top{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 22px; align-items:center; padding:18px 20px; border:1px solid var(--gold-dim);
+    background:radial-gradient(ellipse 60% 130% at 0% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 72%), var(--bg)}
+  .wwf-count{grid-row:1 / span 2; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:92px}
+  .wwf-count b{font-family:var(--font-display); font-size:54px; line-height:1; font-weight:600; color:var(--gold); font-variant-numeric:tabular-nums}
+  .wwf-count span{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap}
+  .wwf-lead{margin:0; max-width:62ch; line-height:1.5; color:var(--muted)}
+  .wwf-go{display:flex; flex-wrap:wrap; gap:8px}
+  .wwf-board{display:flex; flex-direction:column; gap:14px}
+  .wwf-band{display:grid; grid-template-columns:128px minmax(0,1fr); gap:6px 14px; align-items:start}
+  .wwf-bh{display:flex; flex-direction:column; gap:2px; padding-top:4px}
+  .wwf-bh b{font-size:13.5px; font-weight:600}
+  .wwf-bh span{font-size:11.5px; color:var(--muted)}
+  .wwf-pips{display:flex; flex-wrap:wrap; gap:5px}
+  #settingsModal .wwf-pip{width:36px; height:36px; min-height:0; padding:0; display:grid; place-items:center; border:1px solid var(--border); border-radius:0; box-shadow:none; background:var(--inset); color:var(--muted);
+    font-family:var(--fm, ui-monospace, Consolas, monospace); font-size:10.5px; cursor:pointer; opacity:.55;
+    transition:opacity .18s ease, border-color .18s ease, color .18s ease, background-color .18s ease, transform .18s ease}
+  #settingsModal .wwf-pip.on{opacity:1; border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 14%, var(--inset))}
+  #settingsModal .wwf-pip:hover, #settingsModal .wwf-pip:focus-visible{opacity:1; border-color:var(--text); color:var(--text); transform:translateY(-1px)}
+  .wwf-none{padding-top:6px; font-size:12.5px; color:var(--muted)}
+  .wwf-read{min-height:40px; padding:10px 12px; border:1px solid var(--border); background:var(--inset); font-size:12.5px; line-height:1.45; color:var(--muted)}
+  .wwf-read b{color:var(--text); font-weight:600}
+  .wwf-sets{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+  .wwf-sets > span{margin-right:6px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  #settingsModal .wwf-sets button.on{border-color:var(--gold); color:var(--gold)}
+  @media (max-width:760px){
+    #settingsModal .set-rail button.sr-feat{align-items:center; margin:0; padding:6px 9px}
+    #settingsModal .set-rail button.sr-feat small{display:none}
+    .wwf-top{grid-template-columns:minmax(0,1fr); padding:14px}
+    .wwf-count{grid-row:auto; flex-direction:row; align-items:baseline; gap:10px}
+    .wwf-count b{font-size:40px}
+    .wwf-band{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){ #settingsModal .wwf-pip, #settingsModal .set-rail button.sr-feat{transition:none} #settingsModal .wwf-pip:hover{transform:none} }
   .ww-back{position:fixed; inset:0; z-index:75; display:flex; align-items:center; justify-content:center; padding:12px;
     background:color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); animation:wwFade .18s ease}
   .ww-back.hidden{display:none}
@@ -6482,6 +6526,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     <div id="settingsModal" class="tk" role="dialog" aria-label="Settings">
       <nav class="set-rail" id="setTabs" aria-label="Settings sections">
         <div class="set-title">Settings</div>
+        <button class="sr-feat term-only" data-settab="widgets"><i>&#9638;</i><span><b>Widget workshop</b><small id="srFeatSub"></small></span></button>
         <div class="sr-h">You</div>
         <button class="on" data-settab="character"><i>@</i>Character</button>
         <button data-settab="pages"><i>▤</i>Pages</button>
@@ -6514,6 +6559,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div id="ceSetting"></div>
           </div>
         </section>
+        <section class="set-pane hidden" data-setpane="widgets"><div id="wwSetPane"></div></section>
         <section class="set-pane hidden" data-setpane="pages">
           <div class="set-group">
             <div class="set-row"><div class="lbl"><b>Tabs</b><small>Where a page opens when you come back to <span class="set-nw">it. <button type="button" class="set-tip" aria-label="More about this" data-tip="Scroll, Achievements, Quest Hub, Coffer, Skills and Upgrades. The app itself always opens on Home.">?</button></span></small></div><div class="seg" id="tabSeg"></div></div>
@@ -6535,7 +6581,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
             <div class="set-row col"><div class="lbl"><b>Progress bars</b><small>How a bar is drawn wherever one appears. Their colours are under Theme.</small></div><div class="seg" id="barSeg"></div></div>
             <div class="set-row col"><div class="lbl"><b>Backdrop</b><small>What sits behind the panes. Clean is a soft glow with no <span class="set-nw">pattern. <button type="button" class="set-tip" aria-label="More about this" data-tip="Dots, Grid, Lines and Weave are faint patterns. Flat is the theme's plain colour.">?</button></span></small></div><div class="seg" id="bdSeg"></div></div>
             <div class="set-row"><div class="lbl"><b>Wide window</b><small>On a wide monitor the room beside a page fills with extra <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="The most useful come first, so more room only ever adds less essential ones. A pane's x hides it.">?</button></span></small></div><div class="set-ctl"><div class="seg" id="wfSeg"></div><button class="ghost small hidden" id="wfShowAll" title="Bring back the panes you hid"></button></div></div>
-            <div class="set-row"><div class="lbl"><b>Widget workshop</b><small>Every pane, widget and Scroll graph in one list, to turn on or off, with a maker for your own. Typing ww opens it too.</small></div><button class="ghost small" id="wwOpenBtn">Open the workshop</button></div>
             <div class="set-row"><div class="lbl"><b>Page layouts</b><small>Edit, on the line at the top of a page, moves and hides its <span class="set-nw">panes. <button type="button" class="set-tip" aria-label="More about this" data-tip="This puts every page back to how it started, with nothing hidden, and the console back at the side.">?</button></span></small></div><button class="ghost small" id="layoutResetBtn">Reset every page's layout</button></div>
           </div>
         </section>
@@ -19430,6 +19475,53 @@ function wwClick(e){
     wwF.make = null; wwF.show = "mine"; wwApply(); toast("Made: " + w.name);
   }
 }
+// ---- Settings: the workshop's own pane. A board with a square for every pane, widget and
+// graph, lit when it is showing, so the whole of it reads at a glance and one click switches one.
+function wwfAbbr(n){ const w = String(n).replace(/^the\s+/i, "").split(/[\s,]+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "?").slice(0, 2)).toUpperCase(); }
+function wwRailSub(){
+  const el = $("#srFeatSub"); if(!el) return;
+  let all = []; try{ all = wwAll(); }catch(e){}
+  el.textContent = all.length ? `${all.filter(w=>w.on).length} of ${all.length} on` : "";
+}
+function wwPaneRead(key){
+  const w = wwAll().find(x=>x.key === key), r = $("#wwfRead"); if(!w || !r) return;
+  r.innerHTML = `<b>${wfEsc(w.name)}</b>, ${wfEsc(w.where)}. ${w.on ? "Showing" : "Hidden"}: click to turn it ${w.on ? "off" : "on"}.${w.about ? " " + wfEsc(w.about) : ""}`;
+}
+function wwPaneDraw(){
+  const el = $("#wwSetPane"); if(!el) return;
+  if(document.body.dataset.skin !== "term"){ el.innerHTML = `<p class="wwf-lead" style="padding-top:14px">The Widget workshop is part of the Terminal look. Appearance has the switch.</p>`; return; }
+  if(!el._w){
+    el._w = true;
+    const over = e=>{ const b = e.target.closest("[data-wwfkey]"); if(b) wwPaneRead(b.dataset.wwfkey); };
+    el.addEventListener("mouseover", over); el.addEventListener("focusin", over);
+    el.addEventListener("click", e=>{
+      const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+      if(d.wwfkey){ wwToggle(d.wwfkey); wwPaneDraw(); wwPaneRead(d.wwfkey); const nb = el.querySelector(`[data-wwfkey="${CSS.escape(d.wwfkey)}"]`); if(nb) try{ nb.focus({preventScroll:true}); }catch(err){} return; }
+      if(d.wwfopen){ closeSettings(); wwOpen(d.wwfopen === "make"); return; }
+      if(d.wwfset){ wwSet(d.wwfset); wwPaneDraw(); return; }
+      if(d.wwfback && wwF.prev){ state.homeHide = JSON.parse(wwF.prev.homeHide); state.wfHide = JSON.parse(wwF.prev.wfHide); wwF.prev = null; wwApply(); wwPaneDraw(); }
+    });
+  }
+  const all = wwAll(), onN = all.filter(w=>w.on).length, now = wwSetNow();
+  const bands = [["home", "Home", "Home's own panes"], ["wf", "Beside a page", "Extra panes on a wide window"], ["sg", "On Scroll", "Graphs kept under the heatmap"], ["mine", "Yours", "Widgets you made"]];
+  const band = ([k, n, d])=>{
+    const ws = all.filter(w=>w.kind === k);
+    return `<div class="wwf-band"><div class="wwf-bh"><b>${n}</b><span>${ws.length ? `${ws.filter(w=>w.on).length} of ${ws.length} on` : d}</span></div>`
+      + (ws.length ? `<div class="wwf-pips">${ws.map(w=>`<button type="button" class="wwf-pip ${w.on ? "on" : ""}" data-wwfkey="${wfEsc(w.key)}" aria-pressed="${w.on}" aria-label="${wfEsc(w.name)}, ${wfEsc(w.where)}">${wfEsc(wwfAbbr(w.name))}</button>`).join("")}</div>`
+                   : `<div class="wwf-none">None yet. Make a widget builds one from your own figures.</div>`) + `</div>`;
+  };
+  el.innerHTML = `<div class="wwf">
+      <div class="wwf-top">
+        <div class="wwf-count"><b>${onN}</b><span>of ${all.length} on</span></div>
+        <p class="wwf-lead">Everything the app can put on a page, as one board. A square is a pane, a widget or a graph, and a lit one is showing. Click a square to switch it. The workshop has a picture of each and the maker for your own.</p>
+        <div class="wwf-go"><button type="button" class="primary" data-wwfopen="1">Open the workshop</button><button type="button" class="ghost" data-wwfopen="make">Make a widget</button></div>
+      </div>
+      <div class="wwf-board">${bands.map(band).join("")}</div>
+      <div class="wwf-read" id="wwfRead">Point at a square to see what it is.</div>
+      <div class="wwf-sets"><span>Start from</span>${WW_SETS.map(([k, n, d])=>`<button type="button" class="ghost small ${now === k ? "on" : ""}" data-wwfset="${k}" title="${wfEsc(d)}">${n}</button>`).join("")}${wwF.prev ? `<button type="button" class="ghost small" data-wwfback="1">Put back what I had</button>` : ""}</div>
+    </div>`;
+  wwRailSub();
+}
 function wwClose(){
   const el = $("#wwBack"); if(el) el.classList.add("hidden"); wwF.make = null;
   try{ if(su && SU_STEPS[su.step].id === "ww") renderSetup(); }catch(e){}   // Setup's step shows the new count
@@ -24515,6 +24607,7 @@ function renderLookSettings(){
 const SET_SECS = {
   character:["Character", ()=>state.username ? `${termWho() || state.username}, from the hiscores.` : "No character yet. Setup adds one."],
   pages:["Pages", "How the pages open and count."],
+  widgets:["Widget workshop", "What shows on each page, all in one place."],
   appearance:["Appearance", "The look, and how it lays itself out."],
   theme:["Theme", ()=>{ const id = state.theme || DEFAULT_THEME, t = THEMES.find(x=>x[0] === id); return (t ? t[1] + ". " : "") + "The colour the whole app takes."; }],
   type:["Type", "The face on the pages, and how heavy it draws."],
@@ -24546,6 +24639,7 @@ function settingsTab(t){
   if(!tabs.some(b=>b.dataset.settab===t && !b.classList.contains("hidden"))) t = "character";
   setCur = t; settingsHead();
   if(t === "presets"){ presetEdit = null; try{ renderPresets(); }catch(e){} }
+  if(t === "widgets"){ try{ wwPaneDraw(); }catch(e){ console.error(e); } }
   $$("#settingsModal .set-tipbox").forEach(x=>x.remove()); $$("#settingsModal .set-tip.on").forEach(x=>x.classList.remove("on"));
   tabs.forEach(b=>b.classList.toggle("on", b.dataset.settab===t));
   const onb = tabs.find(b=>b.dataset.settab===t); if(onb && onb.scrollIntoView) try{ onb.scrollIntoView({block:"nearest", inline:"nearest"}); }catch(e){}
@@ -24642,6 +24736,7 @@ function openSettings(tab){
   renderFontSeg(); renderLookSettings(); renderNumSeg(); renderTabSeg(); renderUpdSetting();
   $$("#setTabs [data-settab]").forEach(b=>b.onclick = ()=>settingsTab(b.dataset.settab));
   renderClaudeSetting();
+  try{ wwRailSub(); }catch(e){}
   settingsTab(typeof tab === "string" ? tab : "character"); renderBackups(); renderStorage(); renderCeSetting(); renderVaultSetting(); renderSyncSetting();
   renderDevSection(); devWireSettings();
   try{ launchSettingsDraw(); }catch(e){ console.error(e); }
@@ -27335,7 +27430,7 @@ const SU_VIEW = {
       <div class="su-ww">${WW_SETS.map(([k, n, d])=>`<button type="button" class="su-wwset ${now === k ? "on" : ""}" data-suwwset="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
       <div class="su-row"><button type="button" class="ghost" id="suWwOpen">Open the Widget workshop</button></div>
       <p class="su-note">${onN} of ${all.length} are on now. The workshop lists every pane, widget and graph with a small picture and an on or off, and has a maker for your own.</p>
-      <div class="su-safe"><b>Where it lives afterwards.</b> Settings, Appearance, Widget workshop. Typing ww on the line at the top of any page opens it too.</div>`;
+      <div class="su-safe"><b>Where it lives afterwards.</b> Settings, Widget workshop, at the head of the list. Typing ww on the line at the top of any page opens it too.</div>`;
   },
   ai: ()=>`<h3 class="su-h">Claude in the terminal <span class="su-opt">Optional</span></h3>
       <p class="su-p">Home has a terminal. Ask a question there with -mort and it is answered on this device, from what the app knows. Give it your own Claude API key and the question goes to Claude instead, along with your levels, so it can answer nearly anything about the game for your account.</p>
@@ -27488,7 +27583,6 @@ const SU_WIRE = {
   },
 };
 $("#setupAgainBtn").onclick = openSetup;
-$("#wwOpenBtn").onclick = ()=>{ closeSettings(); wwOpen(false); };
 $("#suX").onclick = closeSetup;
 $("#suPrev").onclick = ()=>{ if(su && su.step>0){ su.step--; renderSetup(); } };
 $("#suNext").onclick = ()=>{
