@@ -9759,8 +9759,9 @@ const HEAT_MODES = [["bars","📊 Bars"],["calendar","📅 Calendar"]];
 // migrate the old multi-style value → two modes
 function heatMode(){
   const m = state.scroll.heatMode;
-  // The heatmap's panel only draws what is a heatmap: bars, the calendar, and the graphs that are a
-  // record of days. A graph picked there before that rule moves to More graphs, under it.
+  // The heatmap's panel only draws heatmaps: bars and the calendar (Josh, 2026-11-28: "we need
+  // HEATMAPS for the HEATMAP section"). None of the nine graphs is one today; a graph marked
+  // heat:1 in SG's list would join the menu. A graph picked there before moves to More graphs.
   if(m && SG && SG.is(m) && !SG.heat(m)){ state.scroll.sgMode = m; state.scroll.heatMode = "bars"; return "bars"; }
   return m || "bars";
 }
@@ -10902,13 +10903,13 @@ var SG = (()=>{
   // ---------- the nine, and what each one says about the record ----------
   const wdMean = ()=>DOW.map((_, r)=>{ const ds = M.days.filter(d=>d.dow === r); return ds.reduce((a, d)=>a + d.tot, 0)/(ds.length || 1); });
   const G = [
-    {id:"climb", n:"The climb", about:"Your total xp as a line, or one skill's with its level ups.", f:gClimb, wide:1, heat:1, rd:()=>{ let b = 0, bs = 0; for(let i = 0; i + 6 < M.n; i++){ let s = 0; for(let j = 0; j < 7; j++) s += M.days[i+j].tot; if(s > bs){ bs = s; b = i; } }
+    {id:"climb", n:"The climb", about:"Your total xp as a line, or one skill's with its level ups.", f:gClimb, wide:1, rd:()=>{ let b = 0, bs = 0; for(let i = 0; i + 6 < M.n; i++){ let s = 0; for(let j = 0; j < 7; j++) s += M.days[i+j].tot; if(s > bs){ bs = s; b = i; } }
       return `${fx(M.tot0)} to ${fx(M.totAt[M.n-1])} xp in ${M.n} days. The biggest week started ${fd(M.days[b])}: ${fx(bs)}. Pick a skill to see its own line and its level ups.`; }},
     {id:"dial", n:"The dial", about:"A spoke for every day, round the clock, with your biggest days listed.", f:gDial, rd:()=>`${M.played} of ${M.n} days played. The biggest was ${fd(M.maxDay)}: ${fn(M.maxDay.tot)} xp, mostly ${nm(M.maxDay.top)}.`},
     {id:"radar", n:"Then and now", about:"Every level at the start of the range against today.", f:gRadar, rd:()=>{ const a = ORDER.reduce((s, k)=>s + lvl(M.start[k]), 0), b = ORDER.reduce((s, k)=>s + lvl(M.xpAt[k][M.n-1]), 0); return `Total level ${fn(a)} to ${fn(b)}, skill by skill.`; }},
     {id:"strata", n:"Strata", about:"A rolling week of xp, with a layer for each skill.", f:gStrata, rd:()=>`A rolling week of xp, a layer for each skill. ${nm(M.byGain[0])} carried the most: ${fx(M.gain[M.byGain[0]])}.`},
     {id:"ridges", n:"Ridges", about:"Each skill on its own scale, showing when you trained it.", f:gRidges, rd:()=>`Each skill on its own scale, so the shape shows when you trained it. Earliest at the top.`},
-    {id:"weeks", n:"Weeks", about:"A dot a day sized by its xp, and what each weekday is usually worth.", f:gWeeks, wide:1, heat:1, rd:()=>{ const mean = wdMean(), b = mean.indexOf(Math.max(...mean)); return `A dot a day, sized by its xp. ${DOWL[b]}s are your biggest days: ${fx(mean[b])} on average.`; }},
+    {id:"weeks", n:"Weeks", about:"A dot a day sized by its xp, and what each weekday is usually worth.", f:gWeeks, wide:1, rd:()=>{ const mean = wdMean(), b = mean.indexOf(Math.max(...mean)); return `A dot a day, sized by its xp. ${DOWL[b]}s are your biggest days: ${fx(mean[b])} on average.`; }},
     {id:"race", n:"The race", about:"Your skills ranked by total xp, week by week.", f:gRace, rd:()=>`Your skills ranked by total xp, week by week. ` + raceLine()},
     {id:"tree", n:"Where it went", about:"The xp you gained, shared out as a tile for each skill.", f:gTree, rd:()=>{ const c = catShare().sort((a, b)=>b.v - a.v)[0]; return `${fx(M.gainAll)} xp shared out by skill. ${CATN[c.c]} took ${Math.round(c.v/M.gainAll*100)}%.`; }},
     {id:"ledger", n:"The ledger", about:"A row for each skill: its line, its level ups and what it gained.", f:gLedger, wide:1, rd:()=>{ let ups = 0, sk = 0; for(const k of M.byGain){ const d = lvl(M.xpAt[k][M.n-1]) - lvl(M.start[k]); if(d){ ups += d; sk++; } } return `${fn(ups)} level ups across ${sk} skills since ${fd(M.days[0])}. Each tick on a line is one of them.`; }},
@@ -19737,7 +19738,7 @@ termDef(["ww", "workshop", "widgets"], "ww [make]", "Opens the Widget workshop: 
   return {hint:`<u>enter</u> opens the Widget workshop${w ? " at the maker" : ""}`, quiet:true, run:()=>wwOpen(!!w)};
 }, {soft:true});
 
-termDef(["graph", "graphs"], "graph [name]", "Puts a graph on Scroll: bars, calendar, The climb and Weeks draw in the heatmap's panel, the other seven in More graphs under it. On its own it lists them.", "App", rest=>{
+termDef(["graph", "graphs"], "graph [name]", "Puts a graph on Scroll: bars and calendar draw the heatmap, the nine graphs draw in More graphs under it. On its own it lists them.", "App", rest=>{
   const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"], ["calendar", "Calendar"]].concat(SG.list.map(g=>[g.id, g.n]));
   if(!v) return {hint:`<u>enter</u> lists the graphs`, run:()=>termOut(termLn(`<b>Scroll's graphs</b>`) + termLn(all.map(([id, n])=>termBtn("graph " + id, n)).join("  ")) + termLn(`<span class="dim">Click one to put it on Scroll.</span>`))};
   const hit = all.find(([id, n])=>id === v || n.toLowerCase() === v) || all.find(([id, n])=>id.startsWith(v) || n.toLowerCase().includes(v));
@@ -26182,7 +26183,7 @@ const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
   {v:"2.1", date:"November 28, 2026", title:"The Widget workshop, more graphs, pinned quests", notes:[
     "New: the Widget workshop, one place for every pane and widget in the app: Home's panes, the extras beside a page, Scroll's graphs and widgets you make yourself. Turn each on or off, or pick a set: Calm, Standard or Everything. Type ww in the console, or open it from Settings. Setup has a Widgets step as well.",
-    "Scroll has nine new graphs. The climb and Weeks are a record of days, so they sit in the heatmap's own style menu beside Bars and Calendar. The other seven have a panel of their own under it, More graphs: The dial, Then and now, Strata, Ridges, The race, Where it went and The ledger. Any of the nine can be kept as a pane of its own further down the page. graph in the console lists them.",
+    "Scroll has nine new graphs in a panel of their own under the heatmap, More graphs: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went and The ledger. The heatmap itself stays Bars and Calendar. Any of the nine can be kept as a pane of its own further down the page. graph in the console lists them.",
     "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
     "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
     "Settings puts four things at the head of its list, each with a pane of its own: Setup, the Widget workshop, Claude and Backups. Setup's pane opens any step directly. Backups shows how many snapshots are kept and when a backup file was last saved.",
