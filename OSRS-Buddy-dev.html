@@ -26125,13 +26125,27 @@ function renderPrestige(){
 }
 
 // ============ PATCH NOTES ============
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
 // What people see. Mortimeter starts at 1.0 on the surface; underneath, the number keeps counting
 // from where OSRS Buddy left off (2.0), so installers, tags and the update check always know a
 // newer build when they meet one. The rule: shown = internal major minus one. 2.0 is 1.0, 2.1 is 1.1.
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
+  {v:"2.1", date:"November 28, 2026", title:"The Widget workshop, more graphs, pinned quests", notes:[
+    "New: the Widget workshop, one place for every pane and widget in the app: Home's panes, the extras beside a page, Scroll's graphs and widgets you make yourself. Turn each on or off, or pick a set: Calm, Standard or Everything. Type ww in the console, or open it from Settings. Setup has a Widgets step as well.",
+    "Scroll has nine more graphs beside Bars and Calendar: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went and The ledger. Pick one from the style menu, and keep any of them as a pane of its own further down the page. graph in the console lists them.",
+    "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
+    "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
+    "Settings puts four things at the head of its list, each with a pane of its own: Setup, the Widget workshop, Claude and Backups. Setup's pane opens any step directly. Backups shows how many snapshots are kept and when a backup file was last saved.",
+    "With a Claude key, Mortimer can make changes when you ask for them: quests and guide steps, goals, notes, journal entries, priorities, pins, the theme and other options, widgets, and console commands. He says what he changed, and undo puts it back.",
+    "Goals suggest as you type and read the rest of the app: a quest or diary goal ticks itself when the game says it is done, and a quest goal opens to show the levels and quests it still needs.",
+    "Right-click a quest, skill, boss, money-maker or goal for a menu of what can be done with it.",
+    "Settings, Theme holds the colours: a picker on every swatch for text, bars and outlines, six bar fills, Default colours, and Blend, which runs bars and figures from the accent into the second colour. Presets save a whole look under a name, with no limit. Appearance, Theme and Type each have Reset to default.",
+    "Quest Hub fixes: the mouse wheel keeps working under the quest tree, unticking a quest opens its check, and guide steps tick themselves from the quest record.",
+    "Phones: layouts fit from 320 wide, the command line no longer widens the page on a folded screen, and Skills come ahead of the Debrief when Home's panes stack.",
+    "The Windows app opens larger, centred and fitted to the screen.",
+  ]},
   {v:"2.0", date:"November 20, 2026", title:"Farewell Buddy, hello Mortimeter", notes:[
     "The app is now Mortimeter. OSRS Buddy was one letter away from OSBuddy, a third-party client from years ago that this app has nothing to do with, and the name needed to be ours. Nothing about your save, your backups or your files changes.",
     "Mortimeter is Mortimer, the Slayer master, plus meter, because the app measures your account.",
