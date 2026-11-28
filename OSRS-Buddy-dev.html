@@ -18114,6 +18114,34 @@ wfAdd({id:"goals", tier:1, title:"Goals", not:["home", "goals"], sizes:true, dra
   if(!gs.length) return null;
   return {sub:`${gs.length} open`, html:gs.slice(0, wfN(sz, 2, 4, 8)).map(({g, p})=>wfRow(p.custom ? "Finish" : "Reach", g.label, p.custom && p.hasSteps ? `${p.doneSteps}/${p.totalSteps}` : Math.round(p.pct) + "%", {kb:"y", attrs:'data-wfgo="goals" title="Open Goals"'}) + wfMeter(p.pct, "var(--k-y)")).join("")};
 }});
+// Pace: what the last thirty days say about when each goal lands. A goal in a skill that has not
+// been trained in that time says so instead of guessing, and a quest has no pace at all.
+wfAdd({id:"pace", tier:1, title:"Pace", sizes:true, draw(v, sz){
+  if(!(live && live.skills)) return null;
+  const auto = (state.scroll && state.scroll.autoOn !== false && state.scroll.auto) || {}, from = wfIsoBack(29), gain = {}; let tot = 0;
+  for(const iso in auto){ if(iso < from) continue; const sk = (auto[iso] && auto[iso].skills) || {}; for(const k in sk) if(SKILL_ORDER.includes(k) && sk[k] > 0){ gain[k] = (gain[k] || 0) + sk[k]; tot += sk[k]; } }
+  if(!tot) return null;
+  const ups = SKILL_ORDER.reduce((t, k)=>{ const cur = liveSkillXp(k); return t + levelFromXp(cur) - levelFromXp(Math.max(0, cur - (gain[k] || 0))); }, 0);
+  const when = d=> d == null || !isFinite(d) ? null : d < 1.5 ? "about a day" : d < 14 ? "about " + Math.round(d) + " days" : d < 70 ? "about " + Math.round(d / 7) + " weeks" : d < 730 ? "about " + Math.round(d / 30.4) + " months" : "over two years";
+  const total = +((live.skills.overall || {}).level) || SKILL_ORDER.reduce((t, k)=>t + levelFromXp(liveSkillXp(k)), 0);
+  const rows = [], line = (act, label, left, pct, days, none)=>{ const w = when(days);
+    rows.push(wfRow(act, label, w || none, {kb:"y", kv:w ? (days > 180 ? "o" : "g") : "", attrs:'data-wfgo="goals" title="Open Goals"'}) + wfMeter(pct * 100, "var(--acc2, var(--gold))") + (sz >= 2 ? `<p class="wf-p">${wfEsc(left)}</p>` : "")); };
+  for(const g of (state.goals || [])){
+    if(rows.length >= wfN(sz, 2, 3, 6)) break;
+    const p = goalProgress(g); if(p.done) continue;
+    if(g.kind === "skill" && g.targetType === "level" && g.metric === "overall") line("Reach", g.label, `${fmt(g.target - total)} levels to go`, total / g.target, ups ? (g.target - total) / ups * 30 : null, "no levels lately");
+    else if(g.kind === "skill" && g.targetType === "level" && SKILL_ORDER.includes(g.metric)){ const left = Math.max(0, xpForLevel(g.target) - liveSkillXp(g.metric)), got = gain[g.metric] || 0; line("Reach", g.label, `${htShort(left)} xp to go`, p.pct / 100, got ? left / got * 30 : null, `no ${frSkName(g.metric)} lately`); }
+    else line(p.custom ? "Finish" : "Reach", g.label, "a quest or a to-do has no pace: it is done or it is not", p.pct / 100 || 0, null, "no pace");
+  }
+  const next = (Math.floor(total / 100) + 1) * 100;
+  line("Reach", fmt(next) + " total level", `${next - total} levels to go`, (total - (next - 100)) / 100, ups ? (next - total) / ups * 30 : null, "no levels lately");
+  if(sz >= 2){
+    const capXp = xpForLevel(99), cape = SKILL_ORDER.reduce((t, k)=>t + Math.min(liveSkillXp(k), capXp), 0), max = capXp * SKILL_ORDER.length;
+    const got = SKILL_ORDER.reduce((t, k)=>t + Math.min(gain[k] || 0, Math.max(0, capXp - (liveSkillXp(k) - (gain[k] || 0)))), 0);
+    line("Reach", "Max cape", `${(cape / max * 100).toFixed(1)}% of the xp`, cape / max, got ? (max - cape) / got * 30 : null, "no xp lately");
+  }
+  return {sub:"from your last 30 days", html:`<p class="wf-p">In the last 30 days: <b>${htShort(tot)} xp</b> and <b>${fmt(ups)} level${ups === 1 ? "" : "s"}</b>. Keep that up and this is when things land.</p>` + rows.join("")};
+}});
 wfAdd({id:"dust", tier:1, title:"Gathering dust", not:["home"], sizes:true, draw(v, sz){
   const al = (state.priorities || []).filter(x=>!prioSnoozed(x) && !prioTarget(x) && prioBucket(x) !== "someday" && prioTier(x) !== "ok").sort((a, b)=>prioScore(b) - prioScore(a)).slice(0, wfN(sz, 2, 4, 8));
   if(!al.length) return null;
@@ -26421,6 +26449,8 @@ const PATCH_NOTES = [
     "Quest Hub fixes: the mouse wheel keeps working under the quest tree, unticking a quest opens its check, and guide steps tick themselves from the quest record.",
     "Phones: layouts fit from 320 wide, the command line no longer widens the page on a folded screen, and Skills come ahead of the Debrief when Home's panes stack.",
     "The Mortimer theme takes its colours from Mortimer himself in the Terminal look: the second colour is the purple of his cape instead of amber, and what was yellow is the colour of bone, as are the bars that stand apart. Colours you picked for the theme yourself are kept.",
+    "Home's Debrief is about what you did: Today, Week or This month, the biggest things first in a list you can scroll, then what is ready now, your five closest level ups and your first three goals.",
+    "A new widget, Pace: what your last thirty days say about when each goal lands. It is in the Widget workshop.",
     "Tab on an empty command line runs the last line again. With something typed it still completes.",
     "The Windows app opens larger, centred and fitted to the screen.",
   ]},
