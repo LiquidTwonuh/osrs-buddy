@@ -27289,6 +27289,13 @@ function suGuard(text){
 // narrow layout, no RuneLite folder, the phone's update buttons. Rough, but it catches layout and
 // flow problems without a device in hand. Touch can't be faked; dragging still needs the phone.
 let phonePreview = false; try{ phonePreview = localStorage.getItem("osrs_phone_preview") === "1"; }catch(e){}
+// The preview is for a phone-sized window. Left on in a window dragged back to desktop size, it hid
+// the command line and the console on every page and switched off what only the desktop app does
+// (the save file, the backups, the RuneLite folder), with nothing but a small tag at the window's
+// edge to say so. That was Josh's Beta from 23 to 28 November 2026. A window wider than the phone
+// opened out ends the preview: at launch here, and after a resize in phoneSimTab.
+const PHONE_PREVIEW_MAX = 1000;
+try{ if(phonePreview && window.innerWidth > PHONE_PREVIEW_MAX){ phonePreview = false; localStorage.setItem("osrs_phone_preview", "0"); } }catch(e){}
 const IS_ANDROID = /Android/i.test(navigator.userAgent || "") || phonePreview;
 async function phonePreviewOff(){
   try{ localStorage.setItem("osrs_phone_preview", "0"); }catch(err){}
@@ -27328,13 +27335,19 @@ function phoneSimTab(){
     b.textContent = innerWidth + " \u00d7 " + innerHeight;
     m.innerHTML = Object.keys(z).map(k=>`<button type="button" data-sim="${k}" class="${near(k) ? "on" : ""}">${z[k].name} <small>${z[k].w} \u00d7 ${z[k].h}${z[k].real ? "" : ", a guess"}</small></button>`).join("")
       + `<button type="button" data-sim="turn">Turn it <small>${innerHeight} \u00d7 ${innerWidth}</small></button><button type="button" data-sim="off">Back to the desktop app</button>`
-      + `<p>Drag the window's edge for any size.${innerWidth < Math.min(z.cover.w, 400) ? "" : innerWidth > z.cover.w + 2 && innerWidth <= 421 ? " This build's window stops at 420 wide." : ""}</p>`;
+      + `<p>Drag the window's edge for any size up to ${PHONE_PREVIEW_MAX} wide; wider than that is the desktop app again.${innerWidth < Math.min(z.cover.w, 400) ? "" : innerWidth > z.cover.w + 2 && innerWidth <= 421 ? " This build's window stops at 420 wide." : ""}</p>`;
   };
   draw();
   b.onclick = ()=>{ el.classList.toggle("open"); draw(); };
   m.onclick = e=>{ const x = e.target.closest("[data-sim]"); if(!x) return; el.classList.remove("open"); phoneSimSet(x.dataset.sim); };
   document.addEventListener("pointerdown", e=>{ if(!e.target.closest("#simTab")) el.classList.remove("open"); }, true);
-  addEventListener("resize", ()=>{ draw(); try{ applySkin(); }catch(e){} });
+  let wide = 0;
+  addEventListener("resize", ()=>{
+    draw(); try{ applySkin(); }catch(e){}
+    // dragged wider than a phone and left there: it is the desktop app again
+    clearTimeout(wide);
+    if(innerWidth > PHONE_PREVIEW_MAX) wide = setTimeout(()=>{ if(innerWidth <= PHONE_PREVIEW_MAX) return; try{ localStorage.setItem("osrs_phone_preview", "0"); }catch(e){} location.reload(); }, 900);
+  });
 }
 // What this screen gives the page, in words (the console's `screen`).
 function screenReport(){
