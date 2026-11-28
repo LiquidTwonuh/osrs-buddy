@@ -4587,6 +4587,66 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
      Colours are the theme's tokens and the app's colour for each skill. ---- */
   .sg, .sg-tip{--sgh:color-mix(in srgb, var(--text) 9%, transparent); --sgh2:color-mix(in srgb, var(--text) 19%, transparent); --sgf:color-mix(in srgb, var(--muted) 56%, var(--bg));
     --sgm:var(--fm, ui-monospace, "Cascadia Mono", Consolas, monospace)}
+  /* ---- more heatmaps (HM) and the two kept as graphs ---- */
+  #heatPanel.hm-on :is(#heatPal, #heatFocusWrap, .heatwrap, #heatScrub, #actLegend){display:none}
+  .hm, .sg-hm{--hm0:color-mix(in srgb, var(--border) 34%, var(--bg)); --sg0:var(--hm0)}
+  .hm{min-width:0}
+  .hm:empty{display:none}
+  .hm-rd{margin:12px 0; text-align:center; color:var(--muted); font-size:12.5px; font-family:var(--fm)}
+  .hm-rd b{color:var(--text)}
+  .hm-nil{margin:18px auto; max-width:52ch; text-align:center; color:var(--muted)}
+  .hm-c{background:var(--c, var(--hm0)); border-radius:3px; cursor:pointer; transition:box-shadow .12s ease}
+  .hm-c[data-iso]:hover{box-shadow:0 0 0 1.5px var(--text); position:relative; z-index:2}
+  .hm-c.hm-today{box-shadow:inset 0 0 0 1.5px var(--text)}
+  .hm-c.hm-none{background:none; cursor:default}
+  .hm-leg{display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:12px; font-size:10.5px; font-family:var(--fm); color:var(--faint)}
+  .hm-leg i{width:11px; height:11px; border-radius:2px}
+  .hm-leg span{margin:0 4px}
+  .hm-gr{display:grid; grid-template-columns:auto 1fr; gap:4px 8px; width:max-content; max-width:100%; margin:0 auto}
+  .hm-grm{position:relative; height:13px; grid-column:2}
+  .hm-grm span{position:absolute; top:0}
+  .hm-grm span, .hm-grd span, .hm-axr span{font-size:10px; font-family:var(--fm); color:var(--faint); white-space:nowrap}
+  .hm-grd{display:grid; grid-template-rows:repeat(7, var(--z)); gap:var(--g); align-items:center}
+  .hm-grc{display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, var(--z)); grid-auto-columns:var(--z); gap:var(--g)}
+  .hm-grc .hm-ms::after{content:""; display:block; width:4px; height:4px; margin:1px 0 0 1px; border-radius:50%; background:var(--k-y)}
+  .hm-mo{display:flex; flex-wrap:wrap; gap:18px 22px; justify-content:center}
+  .hm-mob h4{display:flex; align-items:baseline; gap:8px; margin:0 0 6px; font-size:13px; font-family:var(--fm); color:var(--text)}
+  .hm-mob h4 span{margin-left:auto; font-size:11.5px; color:var(--acc2)}
+  .hm-mog{display:grid; grid-template-columns:repeat(7, var(--z)); gap:var(--g)}
+  .hm-mog > b{font-size:10px; font-family:var(--fm); color:var(--faint); text-align:center}
+  .hm-mog .hm-c{height:var(--z); padding:2px 3px; font-size:9.5px; font-family:var(--fm); color:var(--muted); border-radius:4px}
+  .hm-mog .hm-c.hm-hi{color:var(--bg)}
+  .hm-mog .hm-c.hm-best{outline:1.5px solid var(--k-y); outline-offset:1px}
+  .hm-tiw{max-height:440px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; padding-right:2px}
+  .hm-ti{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px}
+  .hm-ti > b{font-size:10px; font-family:var(--fm); color:var(--faint); padding:0 2px}
+  .hm-ti .hm-c{position:relative; min-height:58px; padding:5px 7px 9px; border-radius:5px; overflow:hidden; background:color-mix(in srgb, var(--c, var(--hm0)) 42%, var(--hm0))}
+  .hm-ti .hm-c.hm-none{background:none}
+  .hm-ti .hm-c u{display:block; font-size:10.5px; font-family:var(--fm); text-decoration:none; color:var(--muted)}
+  .hm-ti .hm-c strong{display:block; margin-top:2px; font-size:14px; line-height:1.1; font-family:var(--fm); letter-spacing:-.02em; color:var(--text)}
+  .hm-ti .hm-c em{display:block; font-size:10.5px; font-style:normal; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .hm-sp{position:absolute; left:0; right:0; bottom:0; display:flex; height:4px}
+  .hm-sp i{height:100%}
+  .hm-sk{display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:3px 10px; align-items:center}
+  .hm-nm{display:flex; align-items:center; gap:6px; font-size:12.5px; white-space:nowrap}
+  .hm-nm img{width:15px; height:15px; object-fit:contain}
+  .hm-nm.hm-all{font-size:11px; font-family:var(--fm); color:var(--muted)}
+  .hm-ln{display:flex; gap:var(--g); min-width:0}
+  .hm-ln .hm-c{flex:1 1 0; min-width:0; height:15px; border-radius:2px}
+  .hm-ln.hm-all .hm-c{height:19px}
+  .hm-tt{font-size:11.5px; font-family:var(--fm); color:var(--muted); text-align:right}
+  .hm-axr{grid-column:2; position:relative; height:13px}
+  .hm-axr span{position:absolute; top:1px}
+  .sg-stp{display:flex; height:104px}
+  .sg-stp i{flex:1 1 0; min-width:0; border-radius:1.5px; cursor:pointer}
+  .sg-stp i:hover{outline:1.5px solid var(--text)}
+  .sg-stpax{position:relative; height:14px; margin-top:4px}
+  .sg-stpax span{position:absolute; top:1px; font-size:10px; font-family:var(--sgm, var(--fm)); color:var(--faint)}
+  .sg-rng{display:flex; justify-content:center}
+  .sg-rng svg{overflow:visible}
+  .sg-rng path{stroke:var(--panel); stroke-width:1.5; cursor:pointer}
+  .sg-rng path:hover{stroke:var(--text)}
+  @media (prefers-reduced-motion:reduce){ .hm-c{transition:none} }
   #heatPanel.sg-on :is(#heatPal, #heatFocusWrap, .heatwrap, #heatScrub, #actLegend, #heatRange [data-range="week"]){display:none}
   .sg-one{min-width:0}
   .sg-pb{position:relative; min-width:0}
@@ -6934,6 +6994,7 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
       <div class="heatwrap big"><div id="heatmap" class="heatgrid"></div></div>
       <div class="heat-scrub hidden" id="heatScrub"><div class="hs-track"></div><b class="hs-thumb" tabindex="0" role="slider" aria-label="Scroll through the days"></b><span class="hs-tag" aria-hidden="true"></span></div>
       <div class="act-legend" id="actLegend"></div>
+      <div class="hm" id="hmMain"></div>
       <div class="sg" id="sgMain"></div>
 
     </div>
@@ -9776,7 +9837,7 @@ function sgPick(id){
 function renderHeatStyle(){
   const el = $("#heatStyle"); if(!el) return;
   const cur = heatMode();
-  el.innerHTML = HEAT_MODES.concat(SG ? SG.list.filter(g=>g.heat).map(g=>[g.id, g.n]) : []).map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
+  el.innerHTML = HEAT_MODES.concat(HM ? HM.modes : [], SG ? SG.list.filter(g=>g.heat).map(g=>[g.id, g.n]) : []).map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
   $$("#heatStyle [data-hmode]").forEach(b=>b.onclick=()=>{
     state.scroll.heatMode = b.dataset.hmode;
     // a week is too few days for the graphs, so they open on the month
@@ -10518,7 +10579,7 @@ document.addEventListener("click", e=>{
 }, true);
 document.addEventListener("click", e=>{
   const day=e.target.closest("[data-iso]");
-  if(day && day.closest("#heatmap, #heatmapHome")){ e.stopPropagation(); openDayPopover(day.dataset.iso, day); return; }
+  if(day && day.closest("#heatmap, #heatmapHome, #hmMain, .sg-hm")){ e.stopPropagation(); openDayPopover(day.dataset.iso, day); return; }
   if(!e.target.closest("#dayPop")) closeDayPopover();
 });
 
@@ -10902,6 +10963,28 @@ var SG = (()=>{
 
   // ---------- the nine, and what each one says about the record ----------
   const wdMean = ()=>DOW.map((_, r)=>{ const ds = M.days.filter(d=>d.dow === r); return ds.reduce((a, d)=>a + d.tot, 0)/(ds.length || 1); });
+  // ---------- two heatmaps kept as graphs, so they can be widgets: a stripe a day, a ring a week ----------
+  function hmCuts(){ const v = M.days.filter(d=>d.tot > 0).map(d=>d.tot).sort((a, b)=>a - b), at = q=>v.length ? v[Math.min(v.length - 1, Math.floor(v.length * q))] : 1; return [at(.25), at(.5), at(.75)]; }
+  const hmTint = (tot, c)=>{ const l = tot <= 0 ? 0 : tot < c[0] ? 1 : tot < c[1] ? 2 : tot < c[2] ? 3 : 4; return l ? `color-mix(in oklab, var(--gold) ${[0, 30, 52, 76, 100][l]}%, var(--sg0))` : "var(--sg0)"; };
+  const hmTitle = d=>`${DOW[d.dow]} ${fd(d)}: ${d.tot ? "+" + fn(d.tot) + " xp" + (d.top ? ", mostly " + nm(d.top) : "") : "nothing"}`;
+  function gStripes(el, W){
+    const c = hmCuts(), n = M.n, g = n > 120 ? 1 : 2;
+    const ticks = M.days.map((d, j)=>({j, d})).filter(t=>t.j === 0 || t.d.t.getUTCDate() === 1).filter((t, k, a)=>!(k === 0 && a[1] && a[1].j < 8))
+      .map(t=>`<span style="left:${(t.j / n * 100).toFixed(2)}%">${MON[t.d.t.getUTCMonth()]}</span>`).join("");
+    el.innerHTML = `<div class="sg-hm sg-stp" style="gap:${g}px">${M.days.map(d=>`<i data-iso="${d.iso}" title="${esc(hmTitle(d))}" style="background:${hmTint(d.tot, c)}"></i>`).join("")}</div><div class="sg-stpax">${ticks}</div>`;
+  }
+  function gRings(el, W){
+    const c = hmCuts(), cells = new Array(M.days[0].dow).fill(null).concat(M.days), wk = []; for(let i = 0; i < cells.length; i += 7) wk.push(cells.slice(i, i + 7));
+    const n = wk.length, size = Math.max(240, Math.min(430, W - 16)), R = size / 2 - 22, r0 = Math.max(30, R * .2), t = (R - r0) / n, cx = size / 2, cy = size / 2;
+    const pt = (r, a)=>[r1(cx + r * Math.sin(a)), r1(cy - r * Math.cos(a))];
+    const wedge = (ri, ro, a0, a1)=>{ const A = pt(ro, a0), B = pt(ro, a1), C = pt(ri, a1), D = pt(ri, a0); return `M${A} A${r1(ro)},${r1(ro)} 0 0 1 ${B} L${C} A${r1(ri)},${r1(ri)} 0 0 0 ${D}Z`; };
+    let s = "";
+    wk.forEach((w, x)=>w.forEach((d, j)=>{ if(!d) return; s += `<path class="sg-f" data-iso="${d.iso}" d="${wedge(r0 + x * t, r0 + (x + 1) * t, j / 7 * Math.PI * 2 + .02, (j + 1) / 7 * Math.PI * 2 - .02)}" style="fill:${hmTint(d.tot, c)}; animation-delay:${Math.min(x * 30, 600)}ms"><title>${esc(hmTitle(d))}</title></path>`; }));
+    DOW.forEach((name, j)=>{ const [x, y] = pt(R + 12, (j + .5) / 7 * Math.PI * 2); s += `<text class="sg-ax" x="${x}" y="${y + 4}" text-anchor="middle">${name}</text>`; });
+    s += `<text class="sg-ev" x="${cx}" y="${cy + 3}" text-anchor="middle">${fx(M.gainAll)}</text><text class="sg-ax" x="${cx}" y="${cy + 17}" text-anchor="middle">xp</text>`;
+    el.innerHTML = `<div class="sg-hm sg-rng"><svg width="${size}" height="${size}">${s}</svg></div>`;
+  }
+  const hmBestDow = ()=>{ const by = DOW.map((_, j)=>{ const v = M.days.filter(d=>d.dow === j && d.tot > 0); return v.length ? v.reduce((a, d)=>a + d.tot, 0) / v.length : 0; }), b = by.indexOf(Math.max(...by)); return `${DOWL[b]}s are your strongest days: ${fx(by[b])} on average when you play.`; };
   const G = [
     {id:"climb", n:"The climb", about:"Your total xp as a line, or one skill's with its level ups.", f:gClimb, wide:1, rd:()=>{ let b = 0, bs = 0; for(let i = 0; i + 6 < M.n; i++){ let s = 0; for(let j = 0; j < 7; j++) s += M.days[i+j].tot; if(s > bs){ bs = s; b = i; } }
       return `${fx(M.tot0)} to ${fx(M.totAt[M.n-1])} xp in ${M.n} days. The biggest week started ${fd(M.days[b])}: ${fx(bs)}. Pick a skill to see its own line and its level ups.`; }},
@@ -10913,6 +10996,8 @@ var SG = (()=>{
     {id:"race", n:"The race", about:"Your skills ranked by total xp, week by week.", f:gRace, rd:()=>`Your skills ranked by total xp, week by week. ` + raceLine()},
     {id:"tree", n:"Where it went", about:"The xp you gained, shared out as a tile for each skill.", f:gTree, rd:()=>{ const c = catShare().sort((a, b)=>b.v - a.v)[0]; return `${fx(M.gainAll)} xp shared out by skill. ${CATN[c.c]} took ${Math.round(c.v/M.gainAll*100)}%.`; }},
     {id:"ledger", n:"The ledger", about:"A row for each skill: its line, its level ups and what it gained.", f:gLedger, wide:1, rd:()=>{ let ups = 0, sk = 0; for(const k of M.byGain){ const d = lvl(M.xpAt[k][M.n-1]) - lvl(M.start[k]); if(d){ ups += d; sk++; } } return `${fn(ups)} level ups across ${sk} skills since ${fd(M.days[0])}. Each tick on a line is one of them.`; }},
+    {id:"stripes", n:"Stripes", about:"A heatmap in one band: a stripe for every day, stronger for more xp.", f:gStripes, wide:1, rd:()=>`A stripe for every day, stronger for more xp. ${M.played} of ${M.n} days played. Click a day for what happened on it.`},
+    {id:"rings", n:"Rings", about:"A heatmap in the round: a ring for each week, a wedge for each weekday.", f:gRings, rd:()=>`A ring is a week, this week on the outside; a wedge is a weekday. ` + hmBestDow()},
   ];
   // draws the graph a host asks for (data-sg) into its .sg-pb, at that box's width
   function drawOne(host, anim){
@@ -10925,6 +11010,99 @@ var SG = (()=>{
     return true;
   }
   return {list:G.map(g=>({id:g.id, n:g.n, about:g.about, wide:!!g.wide, heat:!!g.heat})), is:id=>G.some(g=>g.id === id), heat:id=>G.some(g=>g.id === id && g.heat), use:range=>(M = model(range)), draw:drawOne, tipHide};
+})();
+// ============ MORE HEATMAPS ============
+// Four more ways to draw the heatmap, picked from the same row as Bars and Calendar (Josh,
+// 2026-11-28, from the mockup scroll-heatmaps). Every one is a grid of days whose colour gets
+// stronger with the experience gained that day, in five steps cut where a quarter of the played
+// days fall, so one huge day cannot wash out the rest.
+//   grid       weeks as columns, Monday at the top      months     a small calendar for each month
+//   tiles      large days: date, xp, skills, a strip    skillsday  a row for each skill
+// Each is drawn at the width it is given. A day opens the same popover as the other two.
+var HM = (()=>{
+  const MODES = [["grid", "Grid"], ["months", "Months"], ["tiles", "Tiles"], ["skillsday", "Skills by day"]];
+  const SPAN = {week:7, month:35, "3mo":91, "6mo":182, "1y":371};
+  const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const MIX = [0, 30, 52, 76, 100];
+  const nm = k=> k === "runecrafting" ? "Runecraft" : k[0].toUpperCase() + k.slice(1);
+  const col = k=>SKILL_COLOR[skillColorKey(k)] || "var(--gold)";
+  const sh = n=> n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : fmt(n);
+  let ALL = [], CUTS = [1, 1, 1], TODAY = "";
+  function load(){
+    const au = (state.scroll.autoOn !== false && state.scroll.auto) || {}, isos = Object.keys(au).filter(i=>/^\d{4}-\d\d-\d\d$/.test(i)).sort();
+    ALL = []; TODAY = todayISO(); if(!isos.length) return;
+    const mile = typeof heatMileDays !== "undefined" && heatMileDays && heatMileDays.has ? heatMileDays : new Set(), auto = (typeof heatMsDays !== "undefined" && heatMsDays) || {};
+    for(let d = parseISO(isos[0]), end = parseISO(TODAY); d <= end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)){
+      const iso = isoDate(d), raw = (au[iso] && au[iso].skills) || {}, sk = {}; let tot = 0, top = null;
+      for(const k in raw) if(SKILL_ORDER.includes(k) && raw[k] > 0){ sk[k] = raw[k]; tot += sk[k]; if(!top || sk[k] > sk[top]) top = k; }
+      ALL.push({i:ALL.length, iso, d, sk, tot, top, dow:(d.getDay() + 6) % 7, ms:mile.has(iso) || !!auto[iso]});
+    }
+    const v = ALL.filter(d=>d.tot > 0).map(d=>d.tot).sort((a, b)=>a - b), at = q=>v.length ? v[Math.min(v.length - 1, Math.floor(v.length * q))] : 1;
+    CUTS = [at(.25), at(.5), at(.75)];
+  }
+  const lev = tot=> tot <= 0 ? 0 : tot < CUTS[0] ? 1 : tot < CUTS[1] ? 2 : tot < CUTS[2] ? 3 : 4;
+  const tint = (hue, l)=> l ? `color-mix(in oklab, ${hue} ${MIX[l]}%, var(--hm0))` : "var(--hm0)";
+  const tipOf = (d, k)=>{
+    const ks = Object.keys(d.sk).sort((a, b)=>d.sk[b] - d.sk[a]), v = k ? (d.sk[k] || 0) : d.tot;
+    return `${DOW[d.dow]} ${d.d.getDate()} ${MON[d.d.getMonth()]}: ${v ? "+" + fmt(v) + " xp" : "nothing"}${k ? " in " + nm(k) : ks.length ? ". " + ks.slice(0, 3).map(x=>nm(x) + " " + sh(d.sk[x])).join(", ") + (ks.length > 3 ? ", " + (ks.length - 3) + " more" : "") : ""}`;
+  };
+  const cell = (d, cls, inner)=> d ? `<div class="hm-c ${cls || ""}${d.iso === TODAY ? " hm-today" : ""}" data-iso="${d.iso}" title="${escapeHtml(tipOf(d))}" style="--c:${tint("var(--gold)", lev(d.tot))}">${inner || ""}</div>` : `<div class="hm-c hm-none"></div>`;
+  // the same days, padded back to a Monday so the weeks line up; a null is a blank before the first day
+  const weeksOf = days=>{ const cells = new Array(days[0].dow).fill(null).concat(days), w = []; for(let i = 0; i < cells.length; i += 7){ const x = cells.slice(i, i + 7); while(x.length < 7) x.push(null); w.push(x); } return w; };
+  const legend = ()=>`<div class="hm-leg"><span>less</span>${[0, 1, 2, 3, 4].map(l=>`<i style="background:${tint("var(--gold)", l)}"></i>`).join("")}<span>more</span></div>`;
+  function grid(days, W){
+    const wk = weeksOf(days), g = 3, z = Math.max(9, Math.min(26, Math.floor((W - 34) / wk.length) - g));
+    let ms = "", last = -1;
+    wk.forEach((w, x)=>{ const d = w.find(Boolean), m = d.d.getMonth(); if(m !== last && (x === 0 || w.some(q=>q && q.d.getDate() <= 7))){ if(x < wk.length - 1 || wk.length < 3) ms += `<span style="left:${x * (z + g)}px">${MON[m]}</span>`; last = m; } });
+    return `<div class="hm-gr" style="--z:${z}px; --g:${g}px"><div class="hm-grm">${ms}</div>
+      <div class="hm-grd">${DOW.map((n, i)=>`<span>${i % 2 === 0 ? n : ""}</span>`).join("")}</div>
+      <div class="hm-grc">${wk.map(w=>w.map(d=>cell(d, d && d.ms ? "hm-ms" : "")).join("")).join("")}</div></div>${legend()}`;
+  }
+  function months(days, W){
+    const by = new Map(); days.forEach(d=>{ const k = d.iso.slice(0, 7); if(!by.has(k)) by.set(k, []); by.get(k).push(d); });
+    const g = 3, per = Math.max(1, Math.min(by.size, Math.floor((W + 22) / 212) || 1)), z = Math.max(20, Math.min(34, Math.floor(((W - (per - 1) * 22) / per) / 7) - g));
+    const best = days.reduce((m, d)=>d.tot > (m ? m.tot : 0) ? d : m, null);
+    return `<div class="hm-mo" style="--z:${z}px; --g:${g}px">${[...by.values()].map(ds=>{
+      const tot = ds.reduce((a, d)=>a + d.tot, 0);
+      return `<div class="hm-mob"><h4>${MONL[ds[0].d.getMonth()]}<span>${tot ? "+" + sh(tot) : "nothing"}</span></h4><div class="hm-mog">${DOW.map(x=>`<b>${x[0]}</b>`).join("")}${new Array(ds[0].dow).fill(`<div class="hm-c hm-none"></div>`).join("")}${ds.map(d=>cell(d, (lev(d.tot) >= 3 ? "hm-hi" : "") + (best && d === best && d.tot ? " hm-best" : ""), d.d.getDate())).join("")}</div></div>`; }).join("")}</div>${legend()}`;
+  }
+  function tiles(days, W){
+    const wk = weeksOf(days), narrow = W < 560;
+    const tile = d=>{ if(!d) return `<div class="hm-c hm-none"></div>`;
+      const ks = Object.keys(d.sk).sort((a, b)=>d.sk[b] - d.sk[a]), head = d.d.getDate() === 1 || d === days[0] ? d.d.getDate() + " " + MON[d.d.getMonth()] : d.d.getDate();
+      return cell(d, "", `<u>${head}</u>${d.tot ? `<strong>${narrow ? sh(d.tot) : "+" + sh(d.tot)}</strong>${narrow ? "" : `<em>${ks.slice(0, 2).map(nm).join(", ")}</em>`}<span class="hm-sp">${ks.slice(0, 5).map(k=>`<i style="width:${(d.sk[k] / d.tot * 100).toFixed(1)}%; background:${col(k)}"></i>`).join("")}</span>` : ""}`); };
+    return `<div class="hm-tiw"><div class="hm-ti">${DOW.map(n=>`<b>${n}</b>`).join("")}${wk.map(w=>w.map(tile).join("")).join("")}</div></div>${legend()}`;
+  }
+  function skills(days, W){
+    // a column a day while that stays readable, a column a week beyond it
+    const byWeek = days.length > 100, cols = byWeek ? weeksOf(days).map(w=>w.filter(Boolean)) : days.map(d=>[d]);
+    const sum = (c, k)=>c.reduce((a, d)=>a + (k ? (d.sk[k] || 0) : d.tot), 0);
+    const tot = {}; days.forEach(d=>{ for(const k in d.sk) tot[k] = (tot[k] || 0) + d.sk[k]; });
+    const ks = Object.keys(tot).sort((a, b)=>tot[b] - tot[a]), g = cols.length > 60 ? 1 : 2;
+    if(!ks.length) return `<p class="hm-nil">No experience on record in this range.</p>`;
+    const max = Math.max(1, ...ks.map(k=>Math.max(...cols.map(c=>sum(c, k)))));
+    const lane = (k, cls)=>`<div class="hm-ln ${cls || ""}" style="--g:${g}px">${cols.map(c=>{ const v = sum(c, k), d = c[c.length - 1], played = Math.max(1, c.filter(x=>x.tot > 0).length);
+        const bg = !v ? "var(--hm0)" : k ? `color-mix(in oklab, ${col(k)} ${Math.round(24 + Math.sqrt(v / max) * 76)}%, var(--hm0))` : tint("var(--gold)", lev(v / (byWeek ? played : 1)));
+        const tip = byWeek ? `${c[0].d.getDate()} ${MON[c[0].d.getMonth()]} to ${d.d.getDate()} ${MON[d.d.getMonth()]}: ${v ? "+" + fmt(v) + " xp" : "nothing"}${k ? " in " + nm(k) : ""}` : tipOf(d, k);
+        return `<div class="hm-c" data-iso="${d.iso}" title="${escapeHtml(tip)}" style="--c:${bg}"></div>`; }).join("")}</div>`;
+    const ticks = cols.map((c, j)=>({j, d:c[0]})).filter((t, j)=>j === 0 || t.d.d.getMonth() !== cols[j - 1][0].d.getMonth()).filter((t, k, a)=>!(k === 0 && a[1] && a[1].j < (byWeek ? 2 : 7)))
+      .map(t=>`<span style="left:${(t.j / cols.length * 100).toFixed(2)}%">${MON[t.d.d.getMonth()]}</span>`).join("");
+    return `<div class="hm-sk"><div class="hm-nm hm-all">all skills</div>${lane(null, "hm-all")}<div class="hm-tt">${sh(sum(days))}</div>
+      ${ks.map(k=>`<div class="hm-nm"><img src="${skillIconUrl(k)}" alt="" width="15" height="15" loading="lazy">${nm(k)}</div>${lane(k)}<div class="hm-tt">${sh(tot[k])}</div>`).join("")}
+      <div class="hm-axr">${ticks}</div></div>`;
+  }
+  const F = {grid, months, tiles, skillsday:skills};
+  function draw(el, mode, range){
+    if(!el || !F[mode]) return;
+    load();
+    const days = ALL.slice(-(SPAN[range] || ALL.length));
+    if(!days.length){ el.innerHTML = `<p class="hm-nil">Nothing on record yet. Days fill in on their own once your stats have been read after you play.</p>`; return; }
+    const W = Math.floor(el.clientWidth) || 820, played = days.filter(d=>d.tot > 0).length, tot = days.reduce((a, d)=>a + d.tot, 0);
+    el.innerHTML = `<p class="hm-rd"><b>${played} of ${days.length}</b> days played, <b>${sh(tot)}</b> xp. Click a day for what happened on it.</p>` + F[mode](days, W);
+    const tw = el.querySelector(".hm-tiw"); if(tw) tw.scrollTop = tw.scrollHeight;
+  }
+  return {modes:MODES, is:id=>!!F[id], draw};
 })();
 function sgPins(){ return (Array.isArray(state.scroll.sgPins) ? state.scroll.sgPins : []).filter(id=>SG.is(id)); }
 function sgPinToggle(id){
@@ -10992,6 +11170,10 @@ function renderHeatmap(){
   // one of the other graphs is picked: the map steps aside before anything is measured
   const sgOn = !!(SG && SG.is(mode)), sgPanel = $("#heatPanel");
   if(sgPanel) sgPanel.classList.toggle("sg-on", sgOn);
+  // or one of the other heatmaps, which draw in a box of their own in the same panel
+  const hmOn = !!(HM && HM.is(mode)), hmEl = $("#hmMain");
+  if(sgPanel) sgPanel.classList.toggle("hm-on", hmOn);
+  if(hmEl && !hmOn) hmEl.innerHTML = "";
   // null unless one skill is focused; tally scoped to the days this range shows
   heatFocus = buildHeatFocus(heatFocusKey(), visibleIsos(mode, range, tbd));
   const sw = $("#heatmap") && $("#heatmap").closest(".heatwrap");
@@ -10999,6 +11181,7 @@ function renderHeatmap(){
   const hsWas = sw ? sw.scrollWidth - sw.clientWidth - sw.scrollLeft : null;   // how far from today the box stood
   heatLastTbd = tbd;
   if(sgOn){ /* sgRender draws it, further down */ }
+  else if(hmOn){ try{ HM.draw(hmEl, mode, range); }catch(e){ console.error(e); } }
   else if(mode==="bars"){
     drawRibbon("heatmap", range, tbd, logBy, {daily:true, xl, h: xl ? 250 : 0, minBar: xl ? 13 : 8});
     $("#heatmap").className = "";
@@ -11029,7 +11212,7 @@ function renderHeatmap(){
     $("#heatmap").className = "heatgrid";
     if(sw) sw.className = "heatwrap big mode-calendar hs";
   }
-  if(!sgOn) try{ heatScrollSync(sw, mode + "|" + range + "|" + (xl ? 1 : 0), hsWas); }catch(e){ console.error(e); }
+  if(!sgOn && !hmOn) try{ heatScrollSync(sw, mode + "|" + range + "|" + (xl ? 1 : 0), hsWas); }catch(e){ console.error(e); }
   // Home widget: its own range and display mode. It's a different shape of space to the
   // Scroll's, so it keeps its own two settings rather than inheriting them. Palette and
   // skill focus stay shared, because those are about how you read colour.
@@ -16776,7 +16959,7 @@ const CLAUDE_OPTS = {
   home_layout:  {vals:()=>["mosaic", "orderly"], get:()=>state.tiles === "orderly" ? "orderly" : "mosaic", set:v=>setTiles(v)},
   wide_window:  {vals:()=>["fill", "empty"], get:()=>state.wideFill === false ? "empty" : "fill", set:v=>{ state.wideFill = v === "fill"; save(); wfDraw(); }},
   console:      {vals:()=>["side", "float", "off"], get:()=>conWhere(), set:v=>conPrefer(v)},
-  scroll_graph: {vals:()=>["bars", "calendar"].concat(SG.list.map(g=>g.id)), get:()=>heatMode(), set:v=>sgPick(v)},
+  scroll_graph: {vals:()=>["bars", "calendar"].concat(HM.modes.map(m=>m[0]), SG.list.map(g=>g.id)), get:()=>heatMode(), set:v=>sgPick(v)},
   scroll_range: {vals:()=>HEAT_RANGES.map(r=>r[0]), get:()=>state.scroll.range || "month", set:v=>{ state.scroll.range = v; save(); renderHeatRange(); renderHeatmap(); }},
   money_layout: {vals:()=>COFFER_LAYOUTS.map(c=>c[0]), get:()=>cofferLayout(), set:v=>cofferLayoutSet(v)},
   widget_set:   {vals:()=>WW_SETS.map(x=>x[0]), get:()=>wwSetNow() || "a mix of your own", set:v=>wwSet(v)},
@@ -19738,8 +19921,8 @@ termDef(["ww", "workshop", "widgets"], "ww [make]", "Opens the Widget workshop: 
   return {hint:`<u>enter</u> opens the Widget workshop${w ? " at the maker" : ""}`, quiet:true, run:()=>wwOpen(!!w)};
 }, {soft:true});
 
-termDef(["graph", "graphs"], "graph [name]", "Puts a graph on Scroll: bars and calendar draw the heatmap, the nine graphs draw in More graphs under it. On its own it lists them.", "App", rest=>{
-  const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"], ["calendar", "Calendar"]].concat(SG.list.map(g=>[g.id, g.n]));
+termDef(["graph", "graphs"], "graph [name]", "Puts a heatmap or a graph on Scroll: bars, calendar, grid, months, tiles and skills by day draw the heatmap, the rest draw in More graphs under it. On its own it lists them.", "App", rest=>{
+  const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"], ["calendar", "Calendar"]].concat(HM.modes, SG.list.map(g=>[g.id, g.n]));
   if(!v) return {hint:`<u>enter</u> lists the graphs`, run:()=>termOut(termLn(`<b>Scroll's graphs</b>`) + termLn(all.map(([id, n])=>termBtn("graph " + id, n)).join("  ")) + termLn(`<span class="dim">Click one to put it on Scroll.</span>`))};
   const hit = all.find(([id, n])=>id === v || n.toLowerCase() === v) || all.find(([id, n])=>id.startsWith(v) || n.toLowerCase().includes(v));
   if(!hit) return `No graph called ${v}. graph lists them.`;
@@ -26183,7 +26366,8 @@ const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
   {v:"2.1", date:"November 28, 2026", title:"The Widget workshop, more graphs, pinned quests", notes:[
     "New: the Widget workshop, one place for every pane and widget in the app: Home's panes, the extras beside a page, Scroll's graphs and widgets you make yourself. Turn each on or off, or pick a set: Calm, Standard or Everything. Type ww in the console, or open it from Settings. Setup has a Widgets step as well.",
-    "Scroll has nine new graphs in a panel of their own under the heatmap, More graphs: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went and The ledger. The heatmap itself stays Bars and Calendar. Any of the nine can be kept as a pane of its own further down the page. graph in the console lists them.",
+    "Scroll's heatmap has four new ways to be drawn beside Bars and Calendar: Grid, Months, Tiles and Skills by day. In each, a day gets stronger with the experience gained on it, and clicking a day opens it.",
+    "Scroll has eleven graphs in a panel of their own under the heatmap, More graphs: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went, The ledger, Stripes and Rings. Any of them can be kept as a pane of its own further down the page, or picked in the Widget workshop. graph in the console lists them.",
     "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
     "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
     "Settings puts four things at the head of its list, each with a pane of its own: Setup, the Widget workshop, Claude and Backups. Setup's pane opens any step directly. Backups shows how many snapshots are kept and when a backup file was last saved.",
