@@ -8473,7 +8473,7 @@ function combatLevel(){
 function reqMet(reqs){ return !reqs || Object.entries(reqs).every(([k,v])=> lvlOf(k)>=v); }
 function reqText(reqs){ return Object.entries(reqs||{}).map(([k,v])=>`${v} ${nice(k)}`).join(", "); }
 
-// ===== Roadmap tracks — mid-game progression (Buddy only; KK keeps its beginner path) =====
+// ===== Roadmap tracks: mid-game progression =====
 // Item shapes:
 //   reqs:{skill:lvl}  — feeds the "In reach" engine and the unlocked/locked tag
 //   kind:"milestone"  — done is COMPUTED (reqs met, or fn()); no tick
