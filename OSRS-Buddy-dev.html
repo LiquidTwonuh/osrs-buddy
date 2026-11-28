@@ -5852,7 +5852,11 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
      Settings, Theme has a hue slider that sets --acc2 per theme (state.acc2, body[data-acc2]);
      lightness and chroma are fixed there, so any hue keeps its contrast on the dark grounds. */
   body[data-skin="term"]{--acc2:var(--gold); --acc2-dim:var(--gold-dim)}
-  body[data-skin="term"][data-theme="mortimer"]{--acc2:#dba36a; --acc2-dim:#a77a4c}
+  /* Mortimer's pair is his own: the teal of his armour and the purple of his cape (the cape's hue,
+     lifted until it reads as text on the dark grounds). It was amber until 2026-11-28. The yellow
+     of the right-click colours (a person, a priority's name) is bone here, so the theme has no
+     yellow in it at all (Josh, 2026-11-28). */
+  body[data-skin="term"][data-theme="mortimer"]{--acc2:#df8ee7; --acc2-dim:#ad6fb2; --k-y:#c4ccbc}
   body[data-skin="term"][data-theme="night"]{--gold:#b8c4e6; --gold-dim:#7f8aa8; --gold2:#a3afd0; --gold3:#4a5268; --glow:rgba(184,196,230,.12); --active:#171a22; --acc2:#e2b55b; --acc2-dim:#a8864a}
   body[data-skin="term"][data-theme="black"]{--acc2:#b48cff; --acc2-dim:#7f63b8}
   body[data-skin="term"][data-theme="crystal"]{--acc2:#d7a6ea; --acc2-dim:#9c77ad}
@@ -5899,6 +5903,9 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     body[data-skin="term"][data-blendown]{--bl-b:oklch(from var(--gold) l c calc(h + 58))}
     body[data-skin="term"]{--b2-b:oklch(from var(--k-g) l c calc(h + 58))}
   }
+  /* Mortimer's bars that stand apart are bone, light and in shadow, as on his skull. This sits
+     ahead of the rules for colours picked in Settings, so a picked colour still wins. */
+  body[data-skin="term"][data-theme="mortimer"]{--bar2:#bcc4b4; --b2-a:#8c9484; --b2-b:#c4ccbc}
   body[data-skin="term"][data-blend-a]{--bl-a:var(--c-a1); --bar1:var(--c-a1)}
   body[data-skin="term"][data-blend-b]{--bl-b:var(--c-a2)}
   body[data-skin="term"][data-bar2-a]{--b2-a:var(--c-b1); --bar2:var(--c-b1)}
@@ -16732,7 +16739,7 @@ const CLAUDE_WRITES = ["set_quest_done", "set_quest_steps", "add_goal", "add_goa
   "change_note", "change_journal", "change_priority", "set_option", "set_widget", "run_command"];
 // Console commands left to the player: the ones that would have Mortimer call himself, handle the
 // key, or wipe the log his own answers are in.
-const CLAUDE_NO_CMD = ["mort", "claude", "undo", "exit", "history", "clear", "boot", "sim"];
+const CLAUDE_NO_CMD = ["mort", "claude", "exit", "history", "clear", "boot", "sim"];
 // The app's own options, each with the values it takes, what it is now, and how it is set.
 const CLAUDE_OPTS = {
   theme:        {vals:()=>THEMES.map(t=>t[0]), get:()=>state.theme || DEFAULT_THEME, set:v=>{ state.theme = v; save(); applyTheme(); }},
@@ -17070,7 +17077,7 @@ function claudeRedraw(){
 // the line under an answer that says what was changed, with the way back
 function claudeDidHtml(){
   const d = claudeAsk.did || []; claudeAsk.did = [];
-  return d.length ? `<br><span class="muted">Changed: ${escapeHtml(d.join("; "))}.</span> ${termBtn("undo", "undo")}` : "";
+  return d.length ? `<br><span class="muted">Changed: ${escapeHtml(d.join("; "))}.</span> ${termBtn("-mort undo", "undo")}` : "";
 }
 function claudeUndo(){
   const b = claudeUndoBuf;
@@ -17423,7 +17430,10 @@ function tlKeys(){
   inp.addEventListener("input", tlHint);
   inp.addEventListener("keydown", e=>{
     if(e.key === "Escape"){ e.preventDefault(); tlClose(); return; }
-    if(e.key === "Tab"){ const r = termResolve(inp.value); if(r && r.fill){ e.preventDefault(); inp.value = r.fill; tlHint(); } return; }
+    if(e.key === "Tab"){
+      if(!inp.value.trim()){ const l = termAgain(); if(l){ e.preventDefault(); inp.value = l; tlRun(); } return; }
+      const r = termResolve(inp.value); if(r && r.fill){ e.preventDefault(); inp.value = r.fill; tlHint(); } return;
+    }
     if(e.key === "ArrowUp" && termHist.length){ e.preventDefault(); termHistAt = termHistAt < 0 ? termHist.length - 1 : Math.max(0, termHistAt - 1); inp.value = termHist[termHistAt]; tlHint(); }
   });
   if(hint) hint.onclick = ()=>{ const r = termResolve(inp.value); if(r && r.fill){ inp.value = r.fill; tlHint(); } else if(!inp.value.trim()){ inp.value = "-help"; tlHint(); } inp.focus(); };
@@ -18287,7 +18297,11 @@ function termNote(text){
     termLog("m", text); try{ renderNotes(); }catch(e){}
   }};
 }
-function termAskCmd(q){ return {hint:`<u>enter</u> asks ${termAi() ? "Claude" : "Mortimer"}`, ask:true, run:()=>termAsk(q)}; }
+function termAskCmd(q){
+  // -mort undo takes back what he changed in his last answer; it is not a question
+  if(/^-?undo$/i.test(String(q || "").trim())) return {hint:`<u>enter</u> takes back what Mortimer last changed`, run:()=>termOut(tE(claudeUndo()))};
+  return {hint:`<u>enter</u> asks ${termAi() ? "Claude" : "Mortimer"}`, ask:true, run:()=>termAsk(q)};
+}
 // Mort mode: -mort on its own, and every line that is not a command is a question until -mort again.
 // It lasts the session only, so a restart is back to the safe side and nothing is sent by accident.
 var termAskMode = false;
@@ -18339,13 +18353,13 @@ function termLoose(raw){
 function termHint(){
   const inp = $("#htIn"), hint = $("#htHint"); if(!inp || !hint) return;
   const r = termResolve(inp.textContent);
-  hint.innerHTML = r ? r.hint : "a command. -help lists them, -note keeps a note, -mort asks a question";
+  hint.innerHTML = r ? r.hint : "a command. -help lists them, -note keeps a note, -mort asks a question" + termAgainHint();
   // a long line shows its end, where the cursor is
   const ln = inp.parentElement; if(ln) ln.scrollLeft = ln.scrollWidth;
 }
 function termHelp(){
   const acts = [...new Set(termRounds().filter(m=>m.st.up).map(m=>termVerb(m).act.toLowerCase()))];
-  termLog("s", "-note keeps a note in Notes. -mort asks a question; on its own it turns mort mode on, where every line is a question. " + (acts.length ? `Type the start of an action to tick it: ${acts.join(", ")}. ` : "") + "A page or a skill opens it. Also: theme and a name, layout mosaic or orderly, claude, clear. Plain text that is none of these is an error, not a note. Tab completes, the up arrow brings back the last line.");
+  termLog("s", "-note keeps a note in Notes. -mort asks a question; on its own it turns mort mode on, where every line is a question. " + (acts.length ? `Type the start of an action to tick it: ${acts.join(", ")}. ` : "") + "A page or a skill opens it. Also: theme and a name, layout mosaic or orderly, claude, clear. Plain text that is none of these is an error, not a note. Tab completes what you are typing, and on an empty line runs the last line again. The up arrow brings back the last line.");
 }
 function termAsk(q){
   termLog("q", q);
@@ -18362,6 +18376,9 @@ function termAsk(q){
   if(termAi()) claudeAsk(q).then(txt=>done(claudeHtml(txt) + claudeDidHtml()), err=>{ const did = claudeDidHtml(); local(`Claude did not answer (${escapeHtml(String(err && err.message || err))}).${did ? " Before that it had made changes." + did + "<br>" : ""} On this device: `); });
   else local("");
 }
+// Tab on an empty line runs the last line again; with something typed it completes, as it always has
+function termAgain(){ return termHist.length ? termHist[termHist.length - 1] : ""; }
+function termAgainHint(){ const l = termAgain(); return l ? `. <u>tab</u> runs <span class="c">${tE(l.length > 30 ? l.slice(0, 29) + "\u2026" : l)}</span> again` : ""; }
 // runs one line, whichever input it came from; clear empties that input before the line acts
 function termExec(v, clear){
   const r = termResolve(v); if(!r) return;
@@ -18384,7 +18401,10 @@ function termWire(){
   inp.addEventListener("input", termHint);
   inp.addEventListener("keydown", e=>{
     if(e.key === "Enter"){ e.preventDefault(); termRun(); return; }
-    if(e.key === "Tab"){ const r = termResolve(inp.textContent); if(r && r.fill){ e.preventDefault(); inp.textContent = r.fill; termCaretEnd(); termHint(); } return; }
+    if(e.key === "Tab"){
+      if(!inp.textContent.trim()){ const l = termAgain(); if(l){ e.preventDefault(); inp.textContent = l; termRun(); } return; }
+      const r = termResolve(inp.textContent); if(r && r.fill){ e.preventDefault(); inp.textContent = r.fill; termCaretEnd(); termHint(); } return;
+    }
     if(e.key === "Escape"){ inp.textContent = ""; termHint(); inp.blur(); return; }
     if(e.key === "ArrowUp" && termHist.length){ e.preventDefault(); termHistAt = termHistAt < 0 ? termHist.length - 1 : Math.max(0, termHistAt - 1); inp.textContent = termHist[termHistAt]; termCaretEnd(); termHint(); return; }
     if(e.key === "ArrowDown" && termHistAt >= 0){ e.preventDefault(); termHistAt++; inp.textContent = termHistAt >= termHist.length ? "" : termHist[termHistAt]; if(termHistAt >= termHist.length) termHistAt = -1; termCaretEnd(); termHint(); }
@@ -18563,7 +18583,6 @@ termDef(["tick"], "tick <action>", "Ticks a routine that is ready, the same as t
   if(!hit) return low ? `Nothing ready matches ${rest.trim()}. ready lists what is.` : "tick needs an action: tick herb. ready lists them.";
   return {hint:`<u>enter</u> ${tE(hit.v.act)} <span class="${hit.v.kind}">${tE(hit.v.tgt)}</span>`, fill:"tick " + hit.v.tgt.toLowerCase(), run:()=>roundTick(hit.m.key), quiet:true};
 }, {soft:true});
-termDef(["undo"], "undo", "Takes back what Mortimer changed in his last answer, when Claude is connected and you asked him to change something.", "Write", ()=>({hint:`<u>enter</u> takes back what Mortimer last changed`, run:()=>termOut(tE(claudeUndo()))}), {bare:true});
 
 // ---- looking things up ----
 termDef(["stats", "xp"], "stats [skill]", "Your levels in brief, or one skill: level, experience, and how far to the next.", "Look up", rest=>{
@@ -18699,7 +18718,7 @@ termDef(["boot"], "boot [first]", "Plays the launch screen again. boot first pre
 }, {soft:true});
 termDef(["reload", "refresh"], "reload", "Reads your stats from the hiscores again.", "App", ()=>state.username ? {hint:`<u>enter</u> reads your stats again`, run:()=>{ termOut("Reading your stats from the hiscores."); loadCharacter({name:state.username, live:true}); }} : "No character is loaded yet.", {bare:true});
 termDef(["claude"], "claude", "Opens the setup for answers from Claude, with your own key.", "App", ()=>termLoose("claude"), {bare:true});
-termDef(["mort", "ask"], "mort [question]", "Asks Mortimer a question: Claude with a key, this device without. On its own it turns mort mode on or off, where every line that is not a command is a question.", "App", rest=>rest.trim() ? termAskCmd(rest.trim()) : termAskToggle());
+termDef(["mort", "ask"], "mort [question]", "Asks Mortimer a question: Claude with a key, this device without. On its own it turns mort mode on or off, where every line that is not a command is a question. -mort undo takes back what he changed in his last answer.", "App", rest=>rest.trim() ? termAskCmd(rest.trim()) : termAskToggle());
 termDef(["clear", "cls"], "clear", "Empties the log.", "App", ()=>termLoose("clear"), {bare:true});
 termDef(["history"], "history", "The last lines you ran.", "App", ()=>({hint:`<u>enter</u> lists the last lines you ran`, run:()=>termOut(termHist.slice(-12, -1).map(h=>termLn(termBtn(h, h))).join("") || "Nothing yet.")}), {bare:true});
 termDef(["echo"], "echo <text>", "Prints the text back. Useful in an alias.", "App", rest=>({hint:`<u>enter</u> prints it`, run:()=>termOut(tE(rest))}));
@@ -18735,7 +18754,7 @@ termDef(["help", "man", "h", "?"], "help [command]", "Lists the commands, or say
   return {hint:`<u>enter</u> lists the commands`, run:()=>{
     const groups = ["Go", "Write", "Look up", "App"];
     termOut(groups.map(g=>termLn(`<span class="dim">${tE(g.toLowerCase().padEnd(8, " "))}</span>` + TERM_CMD_LIST.filter(c=>c.group === g && !c.egg).map(c=>termBtn("help " + c.name, c.name)).join(" "))).join("")
-      + termLn(`<span class="dim">A hyphen in front means "this is a command": -log, -help. ~ is a path: ~ is Home, ~/scroll/journal a section. Join two with &amp;&amp;. Tab completes, the up arrow brings back the last line. Anything that is not a command is read as before: an action, a page, a skill, a question, or a note. Click a name for what it does.</span>`));
+      + termLn(`<span class="dim">A hyphen in front means "this is a command": -log, -help. ~ is a path: ~ is Home, ~/scroll/journal a section. Join two with &amp;&amp;. Tab completes what you are typing, and on an empty line runs the last line again. The up arrow brings back the last line. Anything that is not a command is read as before: an action, a page, a skill, a question, or a note. Click a name for what it does.</span>`));
   }};
 });
 
@@ -18769,6 +18788,8 @@ function termResolve(raw, depth){
   // a command of your own stands for the line it was given
   const al = termState().alias || {}, w0 = v.split(/\s/)[0].toLowerCase();
   if(al[w0] && (depth || 0) < 4){ const r = termResolve(al[w0] + v.slice(w0.length), (depth || 0) + 1); if(r) return Object.assign({}, r, {cmd:true}); }
+  // undo on its own is not a command: Mortimer's changes are his to take back, with -mort undo
+  if(/^undo$/i.test(v) && (strict || !termAskMode)) return {hint:`Mortimer's changes are taken back with <span class="c">-mort undo</span>. <u>tab</u> writes it`, fill:"-mort undo", cmd:true, run:()=>termOut(`<span class="warn">Mortimer's changes are taken back with -mort undo.</span>`)};
   let r = termCmd(v, strict);
   if(typeof r === "string"){ const msg = r; r = {hint:tE(msg), run:()=>termOut(`<span class="warn">${tE(msg)}</span>`)}; }
   if(r) return Object.assign({cmd:true}, r);
@@ -18829,22 +18850,25 @@ function tpFocus(){ const inp = (tfOn() && $("#tfIn")) || (trShown && $("#trIn")
 function tpKeys(inp, hint, bar){
   const show = ()=>{
     const r = termResolve(inp.value);
-    hint.innerHTML = r ? r.hint : `a command. <u>-help</u> lists them, -note keeps a note, -mort asks a question`;
+    hint.innerHTML = r ? r.hint : `a command. <u>-help</u> lists them, -note keeps a note, -mort asks a question` + termAgainHint();
     if(bar){ const el = $("#termPath"); if(el) el.classList.toggle("has", !!inp.value); }
   };
   inp.addEventListener("input", show);
   inp.addEventListener("focus", show);
   inp.addEventListener("blur", ()=>setTimeout(()=>{ if(bar) tpIdle(); else if(!inp.value) hint.innerHTML = ""; }, 0));
   inp.addEventListener("keydown", e=>{
-    if(e.key === "Enter"){
-      e.preventDefault(); const v = inp.value.trim(); if(!v) return;
+    const run = v=>{
       if(bar) tpOpen("run");
       termExec(v, ()=>{ inp.value = ""; });
       if(bar && tpShown && tpHomeLogSeen()) tpClose();
-      show(); return;
-    }
+      show();
+    };
+    if(e.key === "Enter"){ e.preventDefault(); const v = inp.value.trim(); if(v) run(v); return; }
     if(e.key === "Escape"){ e.preventDefault(); if(inp.value){ inp.value = ""; show(); } else if(bar) tpClose(true); else inp.blur(); return; }
-    if(e.key === "Tab"){ const r = termResolve(inp.value); if(r && r.fill){ e.preventDefault(); inp.value = r.fill; show(); } return; }
+    if(e.key === "Tab"){
+      if(!inp.value.trim()){ const l = termAgain(); if(l){ e.preventDefault(); run(l); } return; }
+      const r = termResolve(inp.value); if(r && r.fill){ e.preventDefault(); inp.value = r.fill; show(); } return;
+    }
     if(e.key === "ArrowUp" && termHist.length){ e.preventDefault(); termHistAt = termHistAt < 0 ? termHist.length - 1 : Math.max(0, termHistAt - 1); inp.value = termHist[termHistAt]; show(); return; }
     if(e.key === "ArrowDown" && termHistAt >= 0){ e.preventDefault(); termHistAt++; inp.value = termHistAt >= termHist.length ? "" : termHist[termHistAt]; if(termHistAt >= termHist.length) termHistAt = -1; show(); }
   });
@@ -26138,12 +26162,14 @@ const PATCH_NOTES = [
     "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
     "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
     "Settings puts four things at the head of its list, each with a pane of its own: Setup, the Widget workshop, Claude and Backups. Setup's pane opens any step directly. Backups shows how many snapshots are kept and when a backup file was last saved.",
-    "With a Claude key, Mortimer can make changes when you ask for them: quests and guide steps, goals, notes, journal entries, priorities, pins, the theme and other options, widgets, and console commands. He says what he changed, and undo puts it back.",
+    "With a Claude key, Mortimer can make changes when you ask for them: quests and guide steps, goals, notes, journal entries, priorities, pins, the theme and other options, widgets, and console commands. He says what he changed, and -mort undo puts it back.",
     "Goals suggest as you type and read the rest of the app: a quest or diary goal ticks itself when the game says it is done, and a quest goal opens to show the levels and quests it still needs.",
     "Right-click a quest, skill, boss, money-maker or goal for a menu of what can be done with it.",
     "Settings, Theme holds the colours: a picker on every swatch for text, bars and outlines, six bar fills, Default colours, and Blend, which runs bars and figures from the accent into the second colour. Presets save a whole look under a name, with no limit. Appearance, Theme and Type each have Reset to default.",
     "Quest Hub fixes: the mouse wheel keeps working under the quest tree, unticking a quest opens its check, and guide steps tick themselves from the quest record.",
     "Phones: layouts fit from 320 wide, the command line no longer widens the page on a folded screen, and Skills come ahead of the Debrief when Home's panes stack.",
+    "The Mortimer theme takes its colours from Mortimer himself in the Terminal look: the second colour is the purple of his cape instead of amber, and what was yellow is the colour of bone, as are the bars that stand apart. Colours you picked for the theme yourself are kept.",
+    "Tab on an empty command line runs the last line again. With something typed it still completes.",
     "The Windows app opens larger, centred and fitted to the screen.",
   ]},
   {v:"2.0", date:"November 20, 2026", title:"Farewell Buddy, hello Mortimeter", notes:[
