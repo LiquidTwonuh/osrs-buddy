@@ -4302,6 +4302,8 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   body:not([data-theme-art]) .sx-art{display:none}
   .sx-name{display:block; font-size:24px; line-height:1.05; font-family:var(--fm); letter-spacing:-.6px; color:var(--text); overflow-wrap:anywhere; text-shadow:0 1px 3px var(--bg), 0 0 8px var(--bg)}
   .sx-name em{margin-left:10px; font-style:normal; font-size:.56em; letter-spacing:0; color:var(--gold); white-space:nowrap}
+  .sx-rel{min-height:0; margin-left:8px; padding:0 5px; background:none; border:0; border-radius:0; box-shadow:none; font-size:15px; line-height:1; color:var(--faint); cursor:pointer; vertical-align:middle; transition:color .15s ease}
+  .sx-rel:hover{color:var(--text)}
   .sx-sub{margin:5px 0 0; font-size:13px; color:var(--muted); text-shadow:0 1px 3px var(--bg), 0 0 8px var(--bg)}
   .sx-top{position:relative; z-index:1; display:flex; flex-direction:column; gap:14px; max-width:62%; padding:14px}
   .sx-orbs{gap:14px 22px}
@@ -4370,6 +4372,8 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent)}
   .ht-menu.db .db-list.db-cap{max-height:380px}
   .db-list > :last-child{margin-bottom:14px}
+  .ht-menu.db .db-list .grp{color:var(--muted)}
+  .db-seg button{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .ht-menu.db .db-foot{flex:0 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; border-top:1px solid var(--line); background:color-mix(in srgb, var(--bg) 40%, transparent); padding-bottom:6px}
   .ht-menu.db .db-foot .grp{margin-top:6px; border-top:1px solid var(--line)}
   .ht-menu.db .db-foot .grp:first-child{margin-top:0; border-top:0}
@@ -17774,7 +17778,7 @@ function htSkillsDraw(){
   const el = $("#htSkills"), seg = $("#htSkillsLook"); if(!el || !(live && live.skills)) return;
   const look = SX_LOOKS.some(l=>l[0] === state.skillsLook) ? state.skillsLook : "classic";
   if(seg){
-    seg.innerHTML = SX_LOOKS.map(([v, n])=>`<button type="button" data-sxlook="${v}" class="${v === look ? "on" : ""}" title="${v === "classic" ? "The skills as they have always been drawn" : v === "sheet" ? "A character sheet: your name and vitals over the game's own skills tab" : "A crest: one large combat level beside a board of large numerals"}">${n}</button>`).join("");
+    seg.innerHTML = SX_LOOKS.map(([v, n])=>`<button type="button" data-sxlook="${v}" class="${v === look ? "on" : ""}" title="${v === "classic" ? "The skills as they have always been drawn, beside the Character and Vitals panes" : v === "sheet" ? "A character sheet: your name and vitals over the game's own skills tab. It takes the place of the Character and Vitals panes" : "A crest: one large combat level beside a board of large numerals. It takes the place of the Character and Vitals panes"}">${n}</button>`).join("");
     seg.onclick = e=>{ const b = e.target.closest("[data-sxlook]"); if(!b || b.dataset.sxlook === look) return; state.skillsLook = b.dataset.sxlook; save(); htSkillsDraw(); try{ htArrange(true); htPlay(); htMenuFit(); wfLater(); }catch(err){} };
   }
   const order = SX_ORDER.filter(k=>SKILL_ORDER.includes(k)).concat(SKILL_ORDER.filter(k=>!SX_ORDER.includes(k)));
@@ -17790,11 +17794,11 @@ function htSkillsDraw(){
   el.className = look === "classic" ? "ht-skills" : "sx sx-" + look;
   if(look === "classic") el.innerHTML = SKILL_ORDER.map(cell).join("");
   else if(look === "sheet"){
-    el.innerHTML = `<i class="sx-art"></i><div class="sx-top"><div><b class="sx-name">${name}${m.combat != null ? `<em>level-${escapeHtml(String(m.combat))}</em>` : ""}</b><p class="sx-sub">${escapeHtml(type)} · ${fmt(overall.experience || 0)} experience · ${capeTxt}</p></div>
+    el.innerHTML = `<i class="sx-art"></i><div class="sx-top"><div><b class="sx-name">${name}${m.combat != null ? `<em>level-${escapeHtml(String(m.combat))}</em>` : ""}<button type="button" class="sx-rel" data-sxreload="1" title="Pull your current stats live from the game">↻</button></b><p class="sx-sub">${escapeHtml(type)} · ${fmt(overall.experience || 0)} experience · ${capeTxt}</p></div>
       <div class="ht-orbs sx-orbs">${($("#htOrbs") || {}).innerHTML || ""}</div></div><div class="sx-grid">${order.map(cell).join("")}</div>`;
   } else {
     const near = htNear(1)[0], xp = +overall.experience || 0, step = xp < 1e7 ? 1e6 : xp < 5e7 ? 5e6 : xp < 2e8 ? 1e7 : 2.5e7, hi = (Math.floor(xp / step) + 1) * step;
-    el.innerHTML = `<div class="sx-cr"><div class="sx-side"><div class="sx-crart"><i class="sx-art"></i><b class="sx-name">${name}</b><p class="sx-sub">${escapeHtml(type)} · ${capeTxt}</p></div>
+    el.innerHTML = `<div class="sx-cr"><div class="sx-side"><div class="sx-crart"><i class="sx-art"></i><b class="sx-name">${name}<button type="button" class="sx-rel" data-sxreload="1" title="Pull your current stats live from the game">↻</button></b><p class="sx-sub">${escapeHtml(type)} · ${capeTxt}</p></div>
       <div class="sx-cb">${gameIc("file", "Combat_icon.png")}<b>${m.combat != null ? escapeHtml(String(m.combat)) : "?"}</b><small>/126</small><span>combat level</span></div>
       <div class="sx-meter"><i style="--p:${((m.combat || 0) / 126 * 100).toFixed(1)}%"></i></div>
       <dl class="sx-led"><div><dt>total level</dt><dd>${fmt(overall.level || 0)}<small>/${fmt(MAX_TOTAL_LEVEL)}</small></dd></div>
@@ -17803,7 +17807,10 @@ function htSkillsDraw(){
         <div><dt>at 99</dt><dd>${maxed}<small>/${SKILL_ORDER.length}</small></dd></div></dl></div>
       <div class="sx-board">${down.map((k, i)=>{ const p = P[k]; return `<div class="sx-bk${cls(p)}${i === 8 || i === 16 ? " gs" : ""}" tabindex="0" data-skillinfo="${k}"><img src="${skillIconUrl(k)}" alt="" width="20" height="20"><span class="nm">${frSkName(k)}</span><b>${p.lvl}</b><div class="bar"><i style="--p:${(p.frac * 100).toFixed(1)}%;--n:${i}"></i></div>${tip(k, p)}</div>`; }).join("")}</div></div>`;
   }
-  el.onclick = e=>{ const t = e.target.closest("[data-skillinfo]"); if(t) openSkillModal(t.dataset.skillinfo); };
+  el.onclick = e=>{
+    if(e.target.closest("[data-sxreload]")){ loadCharacter({live:true}); return; }
+    const t = e.target.closest("[data-skillinfo]"); if(t) openSkillModal(t.dataset.skillinfo);
+  };
 }
 function renderHomeTerm(){
   const root = $("#homeTerm"); if(!root || document.body.dataset.skin !== "term") return;
@@ -17885,7 +17892,7 @@ function htArrClean(a, key){
   return out;
 }
 function htArrGet(key){
-  const full = htArrClean(state.homeArr && state.homeArr[key], key) || JSON.parse(JSON.stringify(HT_ARR[key].def)), hide = state.homeHide || {};
+  const full = htArrClean(state.homeArr && state.homeArr[key], key) || JSON.parse(JSON.stringify(HT_ARR[key].def)), hide = htHide();
   return full.map(c=>c.map(r=>r.filter(p=>!hide[p])).filter(r=>r.length)).filter(c=>c.length);
 }
 // which arrangement applies: "w", "m", "" for none (stacked, Orderly), null when Home is not on screen
@@ -17898,10 +17905,18 @@ function htArrKey(){
 function htArrRects(){ const m = {}; for(const s of document.querySelectorAll("#homeTerm section[data-pane]")) m[s.dataset.pane] = s.getBoundingClientRect(); return m; }
 // Puts the panes into their columns and rows. The wrappers it makes are invisible to layout
 // (display:contents) whenever no arrangement applies, so the other layouts place the panes as before.
+// Which of Home's panes are off: the ones you hid, and, while the Skills pane is drawn as a Sheet or
+// a Crest, Character and Vitals as well, because those two looks carry the name, the picture and
+// the vitals themselves. Your own choices in state.homeHide are left alone, so Classic brings them back.
+function htHide(){
+  const h = Object.assign({}, state.homeHide);
+  if((state.skillsLook === "sheet" || state.skillsLook === "crest") && !h.skills){ h.id = 1; h.orbs = 1; }
+  return h;
+}
 function htArrange(anim){
   const root = $("#homeTerm"); if(!root) return;
   const key = htArrKey(); if(key == null) return;
-  const hide = state.homeHide || {};
+  const hide = htHide();
   for(const p in HT_PANES){ const sec = root.querySelector("section.hs-" + p); if(sec){ sec.dataset.pane = p; sec.classList.toggle("pane-off", !!hide[p]); } }
   if(!key){
     if(root.dataset.arr){ delete root.dataset.arr; htArrange.sig = ""; root.querySelectorAll("section[data-pane]").forEach(sec=>{ sec.style.minHeight = ""; }); }
@@ -18485,13 +18500,13 @@ function htDone(range){
   return {from, days, n:days.length, skills, boss, ms, notes, tot:days.reduce((t, d)=>t + d.tot, 0), played:days.filter(d=>d.tot > 0 || d.kills > 0).length,
     ups:skills.reduce((t, x)=>t + Math.max(0, x.now - x.was), 0), kills:Object.values(boss).reduce((t, n)=>t + n, 0), best:days.reduce((m, d)=>d.tot > (m ? m.tot : 0) ? d : m, null)};
 }
-const HT_RANGES = [["today", "Today"], ["week", "Week"], ["month", "This month"]];
+const HT_RANGES = [["today", "Today"], ["week", "Week"], ["month", "This month"], ["next", "Up next"]];
 // The Debrief (Josh, 2026-11-28, from the mockup debrief.html, the Ledger): what you did over the
 // range, the biggest thing first whatever kind it is, in a list that scrolls. Under it, always in
 // view: what is ready now, the five closest level ups, and the first three goals you set.
 function htMenu(){
   const el = $("#htMenu"); if(!el) return;
-  const esc = escapeHtml, up = termRounds().filter(m=>m.st.up), R = htRecent(), has = !!(live && live.skills);
+  const esc = escapeHtml, rounds = termRounds(), up = rounds.filter(m=>m.st.up), wait = rounds.filter(m=>!m.st.up), R = htRecent(), has = !!(live && live.skills);
   const range = HT_RANGES.some(r=>r[0] === state.debriefRange) ? state.debriefRange : "week";
   const row = (attrs, act, tgt, kind, st, cls, ic, share, extra, i)=>`<button class="ht-opt ${extra || ""}" ${attrs}${i != null ? ` style="--i:${Math.min(i, 14)}"` : ""}><span class="act">${esc(act)}</span><span class="t ${kind}">${ic || ""}${esc(tgt)}</span><span class="st ${cls || ""}">${esc(st)}</span>${share ? `<i class="db-share" style="--p:${Math.max(2, Math.round(share * 100))}%"></i>` : ""}</button>`;
   const dayName = iso=> iso === todayISO() ? "Today" : parseISO(iso).toLocaleDateString([], {weekday:"short", day:"numeric", month:"short"});
@@ -18504,7 +18519,7 @@ function htMenu(){
     el.innerHTML = head + `<p class="lead">${has ? "No play recorded yet. Once your stats have been read on two different days, what you did shows here." : "Load a character and this fills in: what you did, what is ready and what is close."}</p>`;
     return;
   }
-  const w = htDone(range), list = [];
+  const w = htDone(range === "next" ? "week" : range), list = [];
   w.ms.forEach(m=>list.push({s:1000 + (m.kind === "total" ? 60 : m.kind === "xp" ? 40 : 20), h:i=>row("", "Reached", m.label, "y", dayName(m.iso), "db-big", "", 0, "db-top", i)}));
   w.skills.filter(x=>x.now > x.was).forEach(x=>list.push({s:520 + (x.now - x.was) * 40 + x.now, h:i=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Levelled", frSkName(x.k), "g", `${x.was} to ${x.now}, +${htShort(x.xp)}`, "ready", gameIc("skill", x.k), w.tot ? x.xp / w.tot : 0, "", i)}));
   if(w.best && w.best.tot && w.n > 1){ const top = Object.keys(w.best.sk).sort((x, y)=>w.best.sk[y] - w.best.sk[x]).slice(0, 2).map(frSkName).join(" and "); list.push({s:470, h:i=>row(`data-hday="${w.best.iso}" title="Open that day"`, "Best-day", dayName(w.best.iso), "c", `+${fmt(w.best.tot)}, ${top}`, "db-big", "", 0, "", i)}); }
@@ -18514,6 +18529,21 @@ function htMenu(){
   list.sort((x, y)=>y.s - x.s);
   const where = range === "today" ? "today" : range === "week" ? "the last seven days" : "this month";
   const body = list.length ? list.map((x, i)=>x.h(i)).join("") : `<div class="nil">Nothing on record for ${where}. Days fill in once your stats have been read after you play.</div>`;
+  let sum = `<div class="db-sum"><b>+${htShort(w.tot)}<small>xp</small></b><span><i>${plural(w.ups, "level")}</i> · <i>${w.played} of ${w.n}</i> ${w.n === 1 ? "day" : "days"} played${w.kills ? ` · <i>${plural(w.kills, "kill")}</i>` : ""}</span></div>`;
+  let title = "Recent activity", count = list.length, shown = body;
+  // Up next: what the pane showed before it became a ledger, kept one press away. This week's
+  // targets, the priorities gathering dust, and the routines that are ready soon.
+  if(range === "next"){
+    const wk = prioWeekList(), met = wk.filter(x=>x.w.done).length;
+    const al = (state.priorities || []).filter(x=>!prioSnoozed(x) && !prioTarget(x) && prioBucket(x) !== "someday" && prioTier(x) !== "ok").sort((x, y)=>prioScore(y) - prioScore(x)).slice(0, 8);
+    const parts = [];
+    if(wk.length) parts.push(`<div class="grp"><b>This week</b></div>` + wk.map(({p, w})=>row(`data-hprio="${esc(p.id)}" title="Worked on it today? Click to say so"`, w.done ? "Done" : prioVerb(p), w.done ? p.label : prioName(p), "y", prioWeekText(w), w.done ? "ready" : w.late ? "warn" : "")).join(""));
+    if(al.length) parts.push(`<div class="grp"><b>Gathering dust</b></div>` + al.map(x=>{ const d = prioDays(x); return row(`data-hprio="${esc(x.id)}" title="Worked on it today? Click to say so"`, "Return-to", x.label, "y", d == null ? "no record" : d + (d === 1 ? " day" : " days"), "warn"); }).join(""));
+    if(wait.length) parts.push(`<div class="grp"><b>Ready soon</b></div>` + wait.slice(0, 8).map(m=>{ const v = termVerb(m); return row(`data-hgo="${esc(m.key)}" title="Open it in Coffer"`, v.act, v.tgt, v.kind, roundWhen(m.st.next), ""); }).join(""));
+    sum = `<div class="db-sum"><b>${met}<small>of ${wk.length} weekly ${wk.length === 1 ? "target" : "targets"} met</small></b><span><i>${al.length}</i> gathering dust · <i>${wait.length}</i> ready soon</span></div>`;
+    title = "Up next"; count = wk.length + al.length + wait.length;
+    shown = parts.join("") || `<div class="nil">Nothing lined up. Give a priority a weekly target on Scroll, or pick a routine in Coffer, and it shows here.</div>`;
+  }
   // under the list
   const foot = [];
   const lates = lateSuspects().slice(0, 2);
@@ -18528,8 +18558,8 @@ function htMenu(){
   el.classList.add("db");
   el.innerHTML = head
     + `<div class="db-seg" role="group" aria-label="What the Debrief covers">${HT_RANGES.map(([v, n])=>`<button type="button" data-dbrange="${v}" class="${v === range ? "on" : ""}">${n}</button>`).join("")}</div>`
-    + `<div class="db-sum"><b>+${htShort(w.tot)}<small>xp</small></b><span><i>${plural(w.ups, "level")}</i> · <i>${w.played} of ${w.n}</i> ${w.n === 1 ? "day" : "days"} played${w.kills ? ` · <i>${plural(w.kills, "kill")}</i>` : ""}</span></div>`
-    + `<div class="grp"><b>Recent activity</b><small>${list.length || ""}</small></div><div class="db-list${fresh ? " db-in" : ""}">${body}</div>`
+    + sum
+    + `<div class="grp"><b>${title}</b><small>${count || ""}</small></div><div class="db-list${fresh ? " db-in" : ""}">${shown}</div>`
     + `<div class="db-foot">${foot.join("")}</div>`;
   htMenu.shown = range;
   const now = el.querySelector(".db-list"); if(now && keepTop) now.scrollTop = keepTop;
@@ -18539,6 +18569,8 @@ function htMenu(){
     if(r){ state.debriefRange = r.dataset.dbrange; save(); htMenu(); return; }
     const b = e.target.closest(".ht-opt"); if(!b) return; const d = b.dataset;
     if(d.htick) roundTick(d.htick);
+    else if(d.hgo) cofferGoRound(d.hgo);
+    else if(d.hprio){ const x = (state.priorities || []).find(y=>String(y.id) === d.hprio); if(x){ prioTick(x); save(); renderPriorities(); renderGlance(); termLog("g", `You return to ${x.label}.`); htMenu(); } }
     else if(d.hgoal) switchView("goals");
     else if(d.hlate){ e.stopPropagation(); lateOpen(d.hlate, b); }
     else if(d.hday){ e.stopPropagation(); openDayPopover(d.hday, b); }
@@ -26535,25 +26567,24 @@ const APP_VERSION = "2.1";
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
-  {v:"2.1", date:"November 28, 2026", title:"The Widget workshop, more graphs, pinned quests", notes:[
-    "New: the Widget workshop, one place for every pane and widget in the app: Home's panes, the extras beside a page, Scroll's graphs and widgets you make yourself. Turn each on or off, or pick a set: Calm, Standard or Everything. Type ww in the console, or open it from Settings. Setup has a Widgets step as well.",
-    "Scroll's heatmap is drawn five ways: Bars, Grid, Months, Tiles and Skills by day. In the four new ones a day gets stronger with the experience gained on it, and clicking a day opens it. Grid takes the place of the old Calendar.",
-    "Scroll has eleven graphs in a panel of their own under the heatmap, More graphs: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went, The ledger, Stripes and Rings. Any of them can be kept as a pane of its own further down the page, or picked in the Widget workshop. graph in the console lists them.",
-    "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
-    "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
-    "Settings puts four things at the head of its list, each with a pane of its own: Setup, the Widget workshop, Claude and Backups. Setup's pane opens any step directly. Backups shows how many snapshots are kept and when a backup file was last saved.",
-    "With a Claude key, Mortimer can make changes when you ask for them: quests and guide steps, goals, notes, journal entries, priorities, pins, the theme and other options, widgets, and console commands. He says what he changed, and -mort undo puts it back.",
-    "Goals suggest as you type and read the rest of the app: a quest or diary goal ticks itself when the game says it is done, and a quest goal opens to show the levels and quests it still needs.",
-    "Right-click a quest, skill, boss, money-maker or goal for a menu of what can be done with it.",
-    "Settings, Theme holds the colours: a picker on every swatch for text, bars and outlines, six bar fills, Default colours, and Blend, which runs bars and figures from the accent into the second colour. Presets save a whole look under a name, with no limit. Appearance, Theme and Type each have Reset to default.",
-    "Quest Hub fixes: the mouse wheel keeps working under the quest tree, unticking a quest opens its check, and guide steps tick themselves from the quest record.",
-    "Phones: layouts fit from 320 wide, the command line no longer widens the page on a folded screen, and Skills come ahead of the Debrief when Home's panes stack.",
-    "The Mortimer theme takes its colours from Mortimer himself in the Terminal look: the second colour is the purple of his cape instead of amber, and what was yellow is the colour of bone, as are the bars that stand apart. Colours you picked for the theme yourself are kept.",
-    "Home's Debrief is about what you did: Today, Week or This month, the biggest things first in a list you can scroll, then what is ready now, your five closest level ups and your first three goals.",
-    "A new widget, Pace: what your last thirty days say about when each goal lands. It is in the Widget workshop.",
-    "Home's Skills pane has a switch at its top: Classic as it was, Sheet, a character sheet in the order of the game's own skills tab, or Crest, one large combat level beside a board of large numerals.",
-    "Tab on an empty command line runs the last line again. With something typed it still completes.",
-    "The Windows app opens larger, centred and fitted to the screen.",
+  {v:"2.1", date:"November 28, 2026", title:"Widgets, heatmaps and a new Debrief", notes:[
+    "Widget workshop: one place to turn every pane and widget on or off, or pick a set. Type ww, or open it from Settings. Setup has a Widgets step.",
+    "Scroll's heatmap has five views: Bars, Grid, Months, Tiles and Skills by day. Click a day to open it. Grid replaces the old Calendar.",
+    "Scroll has a More graphs panel with eleven graphs. Any of them can be kept on the page as its own pane.",
+    "Home's Debrief shows what you did: Today, Week or This month, biggest first. Up next has your weekly targets, what is gathering dust and what is ready soon. Ready now, your closest level ups and your goals stay at the bottom.",
+    "New widget, Pace: when each goal lands at the rate of your last 30 days.",
+    "Home's Skills pane has three looks: Classic, Sheet and Crest. Sheet and Crest take the place of the Character and Vitals panes.",
+    "Quest Hub has a Pinned quests button and a Pinned section, with a card for each pinned quest.",
+    "Settings: Setup, the Widget workshop, Claude and Backups lead the list, each with its own pane.",
+    "With a Claude key, Mortimer can change things when you ask: quests, goals, notes, the journal, priorities, options and widgets. -mort undo takes his last change back.",
+    "Goals suggest as you type. Quest and diary goals tick themselves.",
+    "Right-click a quest, skill, boss, money-maker or goal for a menu.",
+    "Theme colours: a picker on every swatch, six bar fills, Blend and Default colours. Presets save a whole look.",
+    "The Mortimer theme uses the purple of his cape, and bone in place of amber and yellow.",
+    "Tab on an empty command line runs the last command again.",
+    "Quest Hub fixes: scrolling works over the quest tree, unticking a quest opens its check, and guide steps tick from the quest record.",
+    "Phones: layouts fit from 320 wide, and Skills come before the Debrief.",
+    "The Windows app opens larger and centred.",
   ]},
   {v:"2.0", date:"November 20, 2026", title:"Farewell Buddy, hello Mortimeter", notes:[
     "The app is now Mortimeter. OSRS Buddy was one letter away from OSBuddy, a third-party client from years ago that this app has nothing to do with, and the name needed to be ours. Nothing about your save, your backups or your files changes.",
