@@ -4289,6 +4289,35 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   /* rows of the debrief past a list's usual length, shown only while they fit (htMenuFit) */
   body[data-skin="term"] .ht-opt.xh{display:none}
   body[data-skin="term"] .ht-menu i.end{display:block; height:0}
+  /* ---- the Debrief as a ledger: a range, a summary, a list that scrolls, three sections under it ---- */
+  body[data-skin="term"] .ht-menu.db{display:flex; flex-direction:column; min-height:0; overflow:hidden; padding-bottom:0}
+  .ht-menu.db > *{flex:none}
+  .db-seg{display:flex; margin:9px 11px 0; border:1px solid var(--line)}
+  .db-seg button{flex:1 1 0; min-width:0; min-height:0; padding:5px 4px; background:none; border:0; border-left:1px solid var(--line); border-radius:0; box-shadow:none; font-size:12px; font-family:var(--fm); color:var(--muted); cursor:pointer; transition:background .15s ease, color .15s ease}
+  .db-seg button:first-child{border-left:0}
+  .db-seg button:hover{color:var(--text)}
+  .db-seg button.on{background:color-mix(in srgb, var(--gold) 16%, transparent); color:var(--gold)}
+  .db-sum{display:flex; align-items:baseline; gap:4px 10px; flex-wrap:wrap; padding:11px 11px 2px}
+  .db-sum b{font-size:25px; line-height:1; font-family:var(--fm); letter-spacing:-.02em; color:var(--acc2, var(--gold))}
+  .db-sum b small{margin-left:5px; font-size:13px; letter-spacing:0; color:var(--muted)}
+  .db-sum span{font-size:12px; font-family:var(--fm); color:var(--muted)}
+  .db-sum span i{font-style:normal; color:var(--text)}
+  .ht-menu.db .grp{display:flex; align-items:baseline; gap:8px; font-size:11.5px; letter-spacing:.09em; color:var(--text)}
+  .ht-menu.db .grp small{margin-left:auto; letter-spacing:0; text-transform:none; color:var(--muted)}
+  .ht-menu.db .db-list{flex:1 9999 auto; min-height:96px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent)}
+  .ht-menu.db .db-list.db-cap{max-height:380px}
+  .db-list > :last-child{margin-bottom:14px}
+  .ht-menu.db .db-foot{flex:0 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; border-top:1px solid var(--line); background:color-mix(in srgb, var(--bg) 40%, transparent); padding-bottom:6px}
+  .ht-menu.db .db-foot .grp{margin-top:6px; border-top:1px solid var(--line)}
+  .ht-menu.db .db-foot .grp:first-child{margin-top:0; border-top:0}
+  .ht-menu.db .ht-opt{position:relative}
+  .db-share{position:absolute; left:11px; right:11px; bottom:0; height:2px; background:linear-gradient(90deg, var(--acc2, var(--gold)) var(--p), transparent var(--p)); opacity:.55; pointer-events:none}
+  .ht-opt .st.db-big{color:var(--acc2, var(--gold))}
+  .ht-opt.db-note .t{font-style:italic; color:var(--muted)}
+  @keyframes dbIn{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  .db-list.db-in .ht-opt{animation:dbIn .26s ease-out backwards; animation-delay:calc(var(--i, 0) * 18ms)}
+  @media (prefers-reduced-motion:reduce){ .db-list.db-in .ht-opt{animation:none} .db-seg button{transition:none} }
 
   /* ---- dragging a pane by its header ---- */
   body[data-skin="term"] #homeTerm[data-arr] :is(.ht-lab, .ht-menu .ttl, .ht-term .top){cursor:grab; -webkit-user-select:none; user-select:none}
@@ -9824,6 +9853,8 @@ function heatMode(){
   // HEATMAPS for the HEATMAP section"). None of the nine graphs is one today; a graph marked
   // heat:1 in SG's list would join the menu. A graph picked there before moves to More graphs.
   if(m && SG && SG.is(m) && !SG.heat(m)){ state.scroll.sgMode = m; state.scroll.heatMode = "bars"; return "bars"; }
+  // the old Calendar left Scroll's menu on 2026-11-28; Grid is the same days drawn the new way
+  if(m === "calendar"){ state.scroll.heatMode = "grid"; return "grid"; }
   return m || "bars";
 }
 // the graph showing in More graphs
@@ -9837,7 +9868,7 @@ function sgPick(id){
 function renderHeatStyle(){
   const el = $("#heatStyle"); if(!el) return;
   const cur = heatMode();
-  el.innerHTML = HEAT_MODES.concat(HM ? HM.modes : [], SG ? SG.list.filter(g=>g.heat).map(g=>[g.id, g.n]) : []).map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
+  el.innerHTML = HEAT_MODES.filter(m=>m[0] !== "calendar").concat(HM ? HM.modes : [], SG ? SG.list.filter(g=>g.heat).map(g=>[g.id, g.n]) : []).map(([id,label])=>`<button class="${id===cur?"on":""}" data-hmode="${id}">${label}</button>`).join("");
   $$("#heatStyle [data-hmode]").forEach(b=>b.onclick=()=>{
     state.scroll.heatMode = b.dataset.hmode;
     // a week is too few days for the graphs, so they open on the month
@@ -16959,7 +16990,7 @@ const CLAUDE_OPTS = {
   home_layout:  {vals:()=>["mosaic", "orderly"], get:()=>state.tiles === "orderly" ? "orderly" : "mosaic", set:v=>setTiles(v)},
   wide_window:  {vals:()=>["fill", "empty"], get:()=>state.wideFill === false ? "empty" : "fill", set:v=>{ state.wideFill = v === "fill"; save(); wfDraw(); }},
   console:      {vals:()=>["side", "float", "off"], get:()=>conWhere(), set:v=>conPrefer(v)},
-  scroll_graph: {vals:()=>["bars", "calendar"].concat(HM.modes.map(m=>m[0]), SG.list.map(g=>g.id)), get:()=>heatMode(), set:v=>sgPick(v)},
+  scroll_graph: {vals:()=>["bars"].concat(HM.modes.map(m=>m[0]), SG.list.map(g=>g.id)), get:()=>heatMode(), set:v=>sgPick(v)},
   scroll_range: {vals:()=>HEAT_RANGES.map(r=>r[0]), get:()=>state.scroll.range || "month", set:v=>{ state.scroll.range = v; save(); renderHeatRange(); renderHeatmap(); }},
   money_layout: {vals:()=>COFFER_LAYOUTS.map(c=>c[0]), get:()=>cofferLayout(), set:v=>cofferLayoutSet(v)},
   widget_set:   {vals:()=>WW_SETS.map(x=>x[0]), get:()=>wwSetNow() || "a mix of your own", set:v=>wwSet(v)},
@@ -17991,21 +18022,9 @@ function htDragEnd(commit){
 // The debrief shows more of each list when its pane has height to spare. Rows past a list's usual
 // length are written hidden; this shows them one at a time, a list at a time, for as long as they fit.
 function htMenuFit(){
-  const el = $("#htMenu"); if(!el) return;
-  const xs = [...el.querySelectorAll(".ht-opt[data-x]")], end = el.querySelector("i.end");
-  xs.forEach(b=>b.classList.add("xh"));
-  if(!end || !xs.length) return;
-  const room = el.getBoundingClientRect().height; if(!room) return;
-  const fits = ()=>end.getBoundingClientRect().top - el.getBoundingClientRect().top <= room - 8;
-  const lists = []; let cur = null;
-  for(const n of el.children){ if(n.classList.contains("grp")){ cur = []; lists.push(cur); } else if(cur && n.dataset.x) cur.push(n); }
-  for(let i = 0, more = true; more; i++){
-    more = false;
-    for(const l of lists){
-      const b = l[i]; if(!b) continue; more = true;
-      b.classList.remove("xh"); if(!fits()){ b.classList.add("xh"); return; }
-    }
-  }
+  const el = $("#htMenu"), list = el && el.querySelector(".db-list"); if(!list) return;
+  list.classList.remove("db-cap");
+  if(list.scrollHeight - list.clientHeight <= 1 && list.clientHeight > 380) list.classList.add("db-cap");
 }
 // ---- FILLING A WIDE WINDOW ----
 // On a wide monitor a page stops at about 1400 and the rest of the window was empty (Josh,
@@ -18319,59 +18338,83 @@ function htRecent(){
   const day = iso=>{ const x = Object.entries((auto[iso] || {}).skills || {}).filter(e=>e[1] > 0 && SKILL_ORDER.includes(e[0])).sort((a, b)=>b[1] - a[1]); return {xp:x.reduce((a, e)=>a + e[1], 0), skills:x.map(e=>e[0])}; };
   return {auto, last, idle, sk, boss, day};
 }
+// What was done over a range, for the Debrief: today, week (the last seven days) or month (this
+// calendar month so far). Levels are worked back from what each skill is now.
+function htDone(range){
+  const auto = (state.scroll && state.scroll.autoOn !== false && state.scroll.auto) || {}, T = todayISO();
+  const from = range === "today" ? T : range === "week" ? isoDate(new Date(parseISO(T).getTime() - 6 * 864e5)) : T.slice(0, 8) + "01";
+  const days = [], gain = {}, boss = {};
+  for(let d = parseISO(from), end = parseISO(T); d <= end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)){
+    const iso = isoDate(d), raw = auto[iso] || {}, sk = {}; let tot = 0, kills = 0;
+    for(const k in (raw.skills || {})) if(SKILL_ORDER.includes(k) && raw.skills[k] > 0){ sk[k] = raw.skills[k]; tot += sk[k]; gain[k] = (gain[k] || 0) + sk[k]; }
+    for(const x in (raw.bosses || {})) if(raw.bosses[x] > 0){ boss[x] = (boss[x] || 0) + raw.bosses[x]; kills += raw.bosses[x]; }
+    days.push({iso, sk, tot, kills});
+  }
+  const skills = Object.keys(gain).map(k=>{ const cur = liveSkillXp(k); return {k, xp:gain[k], now:levelFromXp(cur), was:levelFromXp(Math.max(0, cur - gain[k]))}; }).sort((x, y)=>y.xp - x.xp);
+  const ms = Object.entries(state.milestones || {}).filter(([key, iso])=>/^\d{4}-/.test(iso) && iso >= from && iso <= T).map(([key, iso])=>{ const [kind, v] = key.split(":");
+    return {iso, kind, label: kind === "total" ? fmt(+v) + " total level" : kind === "combat" ? "Combat level " + v : kind === "xp" ? v + " million total xp" : nice(kind) + " " + v}; });
+  const notes = ((state.scroll && state.scroll.log) || []).filter(e=>e.date >= from && e.date <= T && e.text).map(e=>({iso:e.date, text:String(e.text)}));
+  return {from, days, n:days.length, skills, boss, ms, notes, tot:days.reduce((t, d)=>t + d.tot, 0), played:days.filter(d=>d.tot > 0 || d.kills > 0).length,
+    ups:skills.reduce((t, x)=>t + Math.max(0, x.now - x.was), 0), kills:Object.values(boss).reduce((t, n)=>t + n, 0), best:days.reduce((m, d)=>d.tot > (m ? m.tot : 0) ? d : m, null)};
+}
+const HT_RANGES = [["today", "Today"], ["week", "Week"], ["month", "This month"]];
+// The Debrief (Josh, 2026-11-28, from the mockup debrief.html, the Ledger): what you did over the
+// range, the biggest thing first whatever kind it is, in a list that scrolls. Under it, always in
+// view: what is ready now, the five closest level ups, and the first three goals you set.
 function htMenu(){
   const el = $("#htMenu"); if(!el) return;
-  const rows = termRounds(), up = rows.filter(m=>m.st.up), wait = rows.filter(m=>!m.st.up);
-  const opt = (attrs, act, tgt, kind, st, cls, x, ic)=>`<button class="ht-opt${x ? " xh" : ""}"${x ? ' data-x="1"' : ""} ${attrs}><span class="act">${escapeHtml(act)}</span><span class="t ${kind}">${ic || ""}${escapeHtml(tgt)}</span><span class="st ${cls || ""}">${escapeHtml(st)}</span></button>`;
-  const R = htRecent(), has = !!(live && live.skills);
-  const names = ks=>{ const n = ks.map(frSkName); return n.length <= 1 ? (n[0] || "") : n.length <= 3 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : `${n[0]}, ${n[1]} and ${n.length - 2} more`; };
-  const whenDay = iso=>parseISO(iso).toLocaleDateString([], {weekday:"short", day:"numeric", month:"short"});
-  let tag, lead;
+  const esc = escapeHtml, up = termRounds().filter(m=>m.st.up), R = htRecent(), has = !!(live && live.skills);
+  const range = HT_RANGES.some(r=>r[0] === state.debriefRange) ? state.debriefRange : "week";
+  const row = (attrs, act, tgt, kind, st, cls, ic, share, extra, i)=>`<button class="ht-opt ${extra || ""}" ${attrs}${i != null ? ` style="--i:${Math.min(i, 14)}"` : ""}><span class="act">${esc(act)}</span><span class="t ${kind}">${ic || ""}${esc(tgt)}</span><span class="st ${cls || ""}">${esc(st)}</span>${share ? `<i class="db-share" style="--p:${Math.max(2, Math.round(share * 100))}%"></i>` : ""}</button>`;
+  const dayName = iso=> iso === todayISO() ? "Today" : parseISO(iso).toLocaleDateString([], {weekday:"short", day:"numeric", month:"short"});
+  const plural = (n, w)=>fmt(n) + " " + w + (n === 1 ? "" : "s");
+  let tag = "no play recorded";
+  if(R.idle === 0) tag = "played today"; else if(R.idle === 1) tag = "last played yesterday"; else if(R.idle != null) tag = `${R.idle} days away`;
+  const head = `<div class="ttl">Debrief<small class="${R.idle === 0 ? "" : "none"}">${esc(tag)}</small></div>`;
   if(R.idle == null){
-    tag = "no play recorded";
-    lead = has ? "No play recorded yet. Once your stats have been read on two different days, what you gained shows here." : "Load a character and this fills in: what is ready, what you gained and what is close.";
-  } else {
-    const d = R.day(R.last), what = d.xp ? `<b>+${fmt(d.xp)}</b> xp in ${escapeHtml(names(d.skills))}` : "boss kills, no experience";
-    if(R.idle === 0){ tag = "played today"; lead = `Today so far: ${what}.`; }
-    else if(R.idle === 1){ tag = "last played yesterday"; lead = `Yesterday: ${what}. Nothing yet today.`; }
-    else if(R.idle < 7){ tag = `${R.idle} days away`; lead = `Last played ${whenDay(R.last)}, ${R.idle} days ago: ${what}.`; }
-    else { tag = `${R.idle} days away`; lead = `<b>${R.idle} days</b> since you last gained experience. You left off on ${whenDay(R.last)}: ${what}.`; }
+    el.classList.remove("db");
+    el.innerHTML = head + `<p class="lead">${has ? "No play recorded yet. Once your stats have been read on two different days, what you did shows here." : "Load a character and this fills in: what you did, what is ready and what is close."}</p>`;
+    return;
   }
-  const sec = {};
-  if(up.length) sec.now = `<div class="grp">Ready now</div>` + up.slice(0, 8).map(m=>{ const v = termVerb(m); return opt(`data-htick="${escapeHtml(m.key)}" title="Done it? Click to tick it"`, v.act, v.tgt, v.kind, "ready", "ready"); }).join("");
-  // what the last week of play added: levels first, then the most experience, then kills
-  if(has){
-    const g = Object.keys(R.sk).map(k=>{ const cur = liveSkillXp(k), now = levelFromXp(cur), was = levelFromXp(Math.max(0, cur - R.sk[k])); return {k, xp:R.sk[k], now, up:Math.max(0, now - was)}; })
-      .sort((a, b)=>b.up - a.up || b.xp - a.xp).slice(0, 8);
-    const kills = Object.entries(R.boss).sort((a, b)=>b[1] - a[1]).slice(0, 4);
-    if(g.length || kills.length) sec.gain = `<div class="grp">${R.idle != null && R.idle <= 1 ? "Gained, last 7 days" : "Where you left off"}</div>`
-      + g.map((x, i)=>opt(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Gained", frSkName(x.k), "g", x.up ? `+${x.up} level${x.up === 1 ? "" : "s"}, now ${x.now}` : `+${htShort(x.xp)} xp`, x.up ? "ready" : "", i >= 4, gameIc("skill", x.k))).join("")
-      + kills.map(([b, n], i)=>opt(`data-bossinfo="${escapeHtml(b)}" title="Open ${escapeHtml(nice(b))}"`, "Killed", nice(b), "y", `${fmt(n)} kill${n === 1 ? "" : "s"}`, "", i >= 2, gameIc("boss", b))).join("");
-  }
-  const near = htNear(8);
-  if(near.length) sec.near = `<div class="grp">Closest level ups</div>` + near.map((x, i)=>opt(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Train", frSkName(x.k), "g", `${fmt(x.p.toNext)} xp to ${x.p.next}`, "", i >= 3, gameIc("skill", x.k))).join("");
-  const goals = (state.goals || []).map(g=>({g, p:goalProgress(g)})).filter(x=>!x.p.done).sort((a, b)=>b.p.pct - a.p.pct).slice(0, 8);
-  if(goals.length) sec.goals = `<div class="grp">Goals you are tracking</div>` + goals.map(({g, p}, i)=>opt(`data-hgoal="1" title="Open Goals"`, p.custom ? "Finish" : "Reach", g.label, "y", p.custom ? (p.hasSteps ? `${p.doneSteps}/${p.totalSteps}` : "to-do") : Math.round(p.pct) + "%", "", i >= 4)).join("");
-  const wk = prioWeekList();
-  if(wk.length) sec.week = `<div class="grp">This week</div>` + wk.slice(0, 8).map(({p, w}, i)=>opt(`data-hprio="${escapeHtml(p.id)}" title="Worked on it today? Click to say so"`, w.done ? "Done" : prioVerb(p), w.done ? p.label : prioName(p), "y", prioWeekText(w), w.done ? "ready" : w.late ? "warn" : "", i >= 4)).join("");
-  const al = (state.priorities || []).filter(x=>!prioSnoozed(x) && !prioTarget(x) && prioBucket(x) !== "someday" && prioTier(x) !== "ok").sort((a, b)=>prioScore(b) - prioScore(a)).slice(0, 8);
-  if(al.length) sec.dust = `<div class="grp">Gathering dust</div>` + al.map((x, i)=>{ const d = prioDays(x); return opt(`data-hprio="${escapeHtml(x.id)}" title="Worked on it today? Click to say so"`, "Return-to", x.label, "y", d == null ? "no record" : d + (d === 1 ? " day" : " days"), "warn", i >= 4); }).join("");
-  if(wait.length) sec.soon = `<div class="grp">Ready soon</div>` + wait.slice(0, 8).map((m, i)=>{ const v = termVerb(m); return opt(`data-hgo="${escapeHtml(m.key)}" title="Open it in Coffer"`, v.act, v.tgt, v.kind, roundWhen(m.st.next), "", i >= 4); }).join("");
+  const w = htDone(range), list = [];
+  w.ms.forEach(m=>list.push({s:1000 + (m.kind === "total" ? 60 : m.kind === "xp" ? 40 : 20), h:i=>row("", "Reached", m.label, "y", dayName(m.iso), "db-big", "", 0, "db-top", i)}));
+  w.skills.filter(x=>x.now > x.was).forEach(x=>list.push({s:520 + (x.now - x.was) * 40 + x.now, h:i=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Levelled", frSkName(x.k), "g", `${x.was} to ${x.now}, +${htShort(x.xp)}`, "ready", gameIc("skill", x.k), w.tot ? x.xp / w.tot : 0, "", i)}));
+  if(w.best && w.best.tot && w.n > 1){ const top = Object.keys(w.best.sk).sort((x, y)=>w.best.sk[y] - w.best.sk[x]).slice(0, 2).map(frSkName).join(" and "); list.push({s:470, h:i=>row(`data-hday="${w.best.iso}" title="Open that day"`, "Best-day", dayName(w.best.iso), "c", `+${fmt(w.best.tot)}, ${top}`, "db-big", "", 0, "", i)}); }
+  Object.entries(w.boss).forEach(([x, n])=>list.push({s:300 + Math.min(150, n * 3), h:i=>row(`data-bossinfo="${esc(x)}" title="Open ${esc(nice(x))}"`, "Killed", nice(x), "y", plural(n, "kill"), "", gameIc("boss", x), 0, "", i)}));
+  w.skills.filter(x=>x.now <= x.was).forEach(x=>list.push({s:40 + (w.tot ? x.xp / w.tot * 240 : 0), h:i=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Gained", frSkName(x.k), "g", `+${htShort(x.xp)} xp`, "", gameIc("skill", x.k), w.tot ? x.xp / w.tot : 0, "", i)}));
+  w.notes.forEach(n=>list.push({s:35, h:i=>row(`data-hjournal="1" title="Open the journal"`, "Wrote", n.text, "", dayName(n.iso), "", "", 0, "db-note", i)}));
+  list.sort((x, y)=>y.s - x.s);
+  const where = range === "today" ? "today" : range === "week" ? "the last seven days" : "this month";
+  const body = list.length ? list.map((x, i)=>x.h(i)).join("") : `<div class="nil">Nothing on record for ${where}. Days fill in once your stats have been read after you play.</div>`;
+  // under the list
+  const foot = [];
   const lates = lateSuspects().slice(0, 2);
-  if(lates.length) sec.late = `<div class="grp">${LATE_NAME}?</div>` + lates.map(x=>opt(`data-hlate="${x.iso}" title="XP came in before ${LATE_HOUR}am on ${escapeHtml(fmtDay(x.next))} and this day shows nothing. Click to mark it as played."`, "Mark", fmtDay(x.iso), "y", "carry over?", "warn")).join("");
-  // back after a while, what went stale comes before what was gained
-  const order = R.idle != null && R.idle >= 3 ? ["now", "late", "week", "dust", "gain", "near", "goals", "soon"] : ["now", "late", "week", "gain", "near", "goals", "dust", "soon"];
-  const body = order.map(k=>sec[k] || "").join("");
-  el.innerHTML = `<div class="ttl">Debrief<small class="${R.idle === 0 ? "" : "none"}">${escapeHtml(tag)}</small></div><p class="lead">${lead}</p>`
-    + (body ? body + `<i class="end"></i>` : `<div class="nil">Nothing is waiting on you. Pick a routine in Coffer or set a goal, and it shows up here.</div>`);
+  if(lates.length) foot.push(`<div class="grp"><b>${LATE_NAME}?</b></div>` + lates.map(x=>row(`data-hlate="${x.iso}" title="XP came in before ${LATE_HOUR}am on ${esc(fmtDay(x.next))} and this day shows nothing. Click to mark it as played."`, "Mark", fmtDay(x.iso), "y", "carry over?", "warn")).join(""));
+  if(up.length) foot.push(`<div class="grp"><b>Ready now</b>${up.length > 4 ? `<small>${up.length}</small>` : ""}</div>` + up.slice(0, 4).map(m=>{ const v = termVerb(m); return row(`data-htick="${esc(m.key)}" title="Done it? Click to tick it"`, v.act, v.tgt, v.kind, "ready", "ready"); }).join(""));
+  const near = has ? htNear(5) : [];
+  if(near.length) foot.push(`<div class="grp"><b>Closest level ups</b></div>` + near.map(x=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Train", frSkName(x.k), "g", `${fmt(x.p.toNext)} xp to ${x.p.next}`, "", gameIc("skill", x.k))).join(""));
+  const goals = (state.goals || []).map(g=>({g, p:goalProgress(g)})).filter(x=>!x.p.done).slice(0, 3);
+  foot.push(`<div class="grp"><b>Your goals</b></div>` + (goals.length ? goals.map(({g, p})=>row(`data-hgoal="1" title="Open Goals"`, p.custom ? "Finish" : "Reach", g.label, "y", p.custom ? (p.hasSteps ? `${p.doneSteps}/${p.totalSteps}` : "to-do") : Math.round(p.pct) + "%", "", "", p.custom ? 0 : Math.max(.02, p.pct / 100))).join("")
+    : `<button class="ht-opt" data-hgoal="1"><span class="act">Set</span><span class="t y">a goal</span><span class="st">none yet</span></button>`));
+  const was = el.querySelector(".db-list"), keepTop = was && htMenu.shown === range ? was.scrollTop : 0, fresh = htMenu.shown !== range;
+  el.classList.add("db");
+  el.innerHTML = head
+    + `<div class="db-seg" role="group" aria-label="What the Debrief covers">${HT_RANGES.map(([v, n])=>`<button type="button" data-dbrange="${v}" class="${v === range ? "on" : ""}">${n}</button>`).join("")}</div>`
+    + `<div class="db-sum"><b>+${htShort(w.tot)}<small>xp</small></b><span><i>${plural(w.ups, "level")}</i> · <i>${w.played} of ${w.n}</i> ${w.n === 1 ? "day" : "days"} played${w.kills ? ` · <i>${plural(w.kills, "kill")}</i>` : ""}</span></div>`
+    + `<div class="grp"><b>Recent activity</b><small>${list.length || ""}</small></div><div class="db-list${fresh ? " db-in" : ""}">${body}</div>`
+    + `<div class="db-foot">${foot.join("")}</div>`;
+  htMenu.shown = range;
+  const now = el.querySelector(".db-list"); if(now && keepTop) now.scrollTop = keepTop;
   htMenuFit();
   el.onclick = e=>{
+    const r = e.target.closest("[data-dbrange]");
+    if(r){ state.debriefRange = r.dataset.dbrange; save(); htMenu(); return; }
     const b = e.target.closest(".ht-opt"); if(!b) return; const d = b.dataset;
     if(d.htick) roundTick(d.htick);
-    else if(d.hgo) cofferGoRound(d.hgo);
-    else if(d.hprio){ const x = (state.priorities || []).find(y=>String(y.id) === d.hprio); if(x){ prioTick(x); save(); renderPriorities(); renderGlance(); termLog("g", `You return to ${x.label}.`); } }
     else if(d.hgoal) switchView("goals");
     else if(d.hlate){ e.stopPropagation(); lateOpen(d.hlate, b); }
+    else if(d.hday){ e.stopPropagation(); openDayPopover(d.hday, b); }
+    else if(d.hjournal){ switchView("scroll"); try{ setScrollSec("journal"); }catch(err){} }
     else if(d.skillinfo) openSkillModal(d.skillinfo);
     else if(d.bossinfo) openBossModal(d.bossinfo);
   };
@@ -19596,7 +19639,7 @@ termDef(["edit"], "edit [reset|reset all]", "Turns edit mode on or off: move, hi
 // wfHide), so the two cannot disagree, and what you made is kept in wfMine and drawn as an extra.
 // Each extra's card shows what it would draw right now, from your own save.
 // Not here yet: putting an extra inside Home's own grid, sizes, and the first-run pass.
-const WW_HOME = {id:"The character that is loaded.", orbs:"Your vitals at a glance.", menu:"What you want to know on sitting back down: today's gains, or where you left off.",
+const WW_HOME = {id:"The character that is loaded.", orbs:"Your vitals at a glance.", menu:"What you did today, this week or this month, then what is ready, your closest levels and your goals.",
   skills:"Every level, laid out like the game's skills tab.", play:"A square a day, brighter for more experience.", term:"The command line and its log: notes, actions, pages and questions.", kc:"Your bosses by kills, and your clue counts."};
 const WW_SETS = [["calm", "Calm", "Your character, your levels, the Debrief and the command line. Nothing beside the page."],
   ["standard", "Standard", "All of Home's own panes. Nothing beside the page."],
@@ -19921,8 +19964,8 @@ termDef(["ww", "workshop", "widgets"], "ww [make]", "Opens the Widget workshop: 
   return {hint:`<u>enter</u> opens the Widget workshop${w ? " at the maker" : ""}`, quiet:true, run:()=>wwOpen(!!w)};
 }, {soft:true});
 
-termDef(["graph", "graphs"], "graph [name]", "Puts a heatmap or a graph on Scroll: bars, calendar, grid, months, tiles and skills by day draw the heatmap, the rest draw in More graphs under it. On its own it lists them.", "App", rest=>{
-  const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"], ["calendar", "Calendar"]].concat(HM.modes, SG.list.map(g=>[g.id, g.n]));
+termDef(["graph", "graphs"], "graph [name]", "Puts a heatmap or a graph on Scroll: bars, grid, months, tiles and skills by day draw the heatmap, the rest draw in More graphs under it. On its own it lists them.", "App", rest=>{
+  const v = String(rest || "").trim().toLowerCase(), all = [["bars", "Bars"]].concat(HM.modes, SG.list.map(g=>[g.id, g.n]));
   if(!v) return {hint:`<u>enter</u> lists the graphs`, run:()=>termOut(termLn(`<b>Scroll's graphs</b>`) + termLn(all.map(([id, n])=>termBtn("graph " + id, n)).join("  ")) + termLn(`<span class="dim">Click one to put it on Scroll.</span>`))};
   const hit = all.find(([id, n])=>id === v || n.toLowerCase() === v) || all.find(([id, n])=>id.startsWith(v) || n.toLowerCase().includes(v));
   if(!hit) return `No graph called ${v}. graph lists them.`;
@@ -26366,7 +26409,7 @@ const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
   {v:"2.1", date:"November 28, 2026", title:"The Widget workshop, more graphs, pinned quests", notes:[
     "New: the Widget workshop, one place for every pane and widget in the app: Home's panes, the extras beside a page, Scroll's graphs and widgets you make yourself. Turn each on or off, or pick a set: Calm, Standard or Everything. Type ww in the console, or open it from Settings. Setup has a Widgets step as well.",
-    "Scroll's heatmap has four new ways to be drawn beside Bars and Calendar: Grid, Months, Tiles and Skills by day. In each, a day gets stronger with the experience gained on it, and clicking a day opens it.",
+    "Scroll's heatmap is drawn five ways: Bars, Grid, Months, Tiles and Skills by day. In the four new ones a day gets stronger with the experience gained on it, and clicking a day opens it. Grid takes the place of the old Calendar.",
     "Scroll has eleven graphs in a panel of their own under the heatmap, More graphs: The climb, The dial, Then and now, Strata, Ridges, Weeks, The race, Where it went, The ledger, Stripes and Rings. Any of them can be kept as a pane of its own further down the page, or picked in the Widget workshop. graph in the console lists them.",
     "Scroll's heatmap draws every day at any range, with a scroller of its own and an expanded view.",
     "Quest Hub has a Pinned quests button at the top right and a Pinned section behind it: a card for each pinned quest with its state, how much of its chain is done, what it still needs and how far through its guide you are. The counts along the top filter the cards, and a quest can be pinned there by name.",
