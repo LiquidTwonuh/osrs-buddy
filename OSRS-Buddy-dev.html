@@ -12361,6 +12361,7 @@ const MUSEUM = [
   ["2026-09-24-v1.7-the-map.jpg", "24 September 2026", "v1.7. The Map replaces the quest planner; Achievements replaces the collection log."],
   ["2026-10-18-osrs-buddy-1.8-home.jpg", "18 October 2026", "The last day as OSRS Buddy. The Coffer was built, the phone could update itself, and the name was decided that night."],
   ["2026-11-18-mortimeter-1.0-home.jpg", "18 November 2026", "Mortimeter 1.0, the first release under the new name. The Terminal look: panes you arrange yourself, and a console on every page."],
+  ["2026-11-29-mortimeter-1.1-home.jpg", "29 November 2026", "Mortimeter 1.1. Home opens on the Sheet, the Debrief shows what you did, and the widgets are yours to pick."],
 ];
 function renderMuseum(){
   const el = $("#museumList"); if(!el) return;
@@ -18546,7 +18547,7 @@ function htMenu(){
   const w = htDone(range === "next" ? "week" : range), list = [];
   w.ms.forEach(m=>list.push({s:1000 + (m.kind === "total" ? 60 : m.kind === "xp" ? 40 : 20), h:i=>row("", "Reached", m.label, "y", dayName(m.iso), "db-big", "", 0, "db-top", i)}));
   w.skills.filter(x=>x.now > x.was).forEach(x=>list.push({s:520 + (x.now - x.was) * 40 + x.now, h:i=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Levelled", frSkName(x.k), "g", `${x.was} to ${x.now}, +${htShort(x.xp)}`, "ready", gameIc("skill", x.k), w.tot ? x.xp / w.tot : 0, "", i)}));
-  if(w.best && w.best.tot && w.n > 1){ const top = Object.keys(w.best.sk).sort((x, y)=>w.best.sk[y] - w.best.sk[x]).slice(0, 2).map(frSkName).join(" and "); list.push({s:470, h:i=>row(`data-hday="${w.best.iso}" title="Open that day"`, "Best-day", dayName(w.best.iso), "c", `+${fmt(w.best.tot)}, ${top}`, "db-big", "", 0, "", i)}); }
+  if(w.best && w.best.tot && w.n > 1){ const top = Object.keys(w.best.sk).sort((x, y)=>w.best.sk[y] - w.best.sk[x]).slice(0, 2).map(frSkName).join(" and "); list.push({s:470, h:i=>row(`data-hday="${w.best.iso}" title="Open that day"`, "Best-day", dayName(w.best.iso) + (top ? " · " + top : ""), "c", "+" + htShort(w.best.tot), "db-big", "", 0, "", i)}); }
   Object.entries(w.boss).forEach(([x, n])=>list.push({s:300 + Math.min(150, n * 3), h:i=>row(`data-bossinfo="${esc(x)}" title="Open ${esc(nice(x))}"`, "Killed", nice(x), "y", plural(n, "kill"), "", gameIc("boss", x), 0, "", i)}));
   w.skills.filter(x=>x.now <= x.was).forEach(x=>list.push({s:40 + (w.tot ? x.xp / w.tot * 240 : 0), h:i=>row(`data-skillinfo="${x.k}" title="Open ${frSkName(x.k)}"`, "Gained", frSkName(x.k), "g", `+${htShort(x.xp)} xp`, "", gameIc("skill", x.k), w.tot ? x.xp / w.tot : 0, "", i)}));
   w.notes.forEach(n=>list.push({s:35, h:i=>row(`data-hjournal="1" title="Open the journal"`, "Wrote", n.text, "", dayName(n.iso), "", "", 0, "db-note", i)}));
@@ -26591,7 +26592,7 @@ const APP_VERSION = "2.1";
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
-  {v:"2.1", date:"November 28, 2026", title:"Widgets, heatmaps and a new Debrief", notes:[
+  {v:"2.1", date:"November 29, 2026", title:"Widgets, heatmaps and a new Debrief", notes:[
     "Widget workshop: one place to turn every pane and widget on or off, or pick a set. Type ww, or open it from Settings. Setup has a Widgets step.",
     "Scroll's heatmap has five views: Bars, Grid, Months, Tiles and Skills by day. Click a day to open it. Grid replaces the old Calendar.",
     "Scroll has a More graphs panel with eleven graphs. Any of them can be kept on the page as its own pane.",
