@@ -2206,9 +2206,31 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   @keyframes celebShine{to{background-position:300% 0}}
   .celeb-more{margin-top:12px; display:flex; flex-direction:column; gap:3px; font-size:12.5px; color:var(--muted)}
   .celeb-btn{margin-top:16px}
+  /* a big quest: the theme's own colours across the name */
+  .celeb-card.quest{border-color:var(--gold)}
+  .celeb-card.quest .celeb-icon{color:var(--gold)}
+  .celeb-card.quest h2{background:linear-gradient(92deg, var(--gold), var(--text), var(--acc2, var(--gold)), var(--text), var(--gold));
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:celebShine 2.4s linear infinite}
   @media (prefers-reduced-motion: reduce){
-    .celeb-card, .celeb-icon, .celeb-card.nn h2{animation:none}
+    .celeb-card, .celeb-icon, .celeb-card.nn h2, .celeb-card.quest h2{animation:none}
   }
+  /* debug mode: the corner panel (left, right, down, down, down, up) */
+  #dbgPanel{position:fixed; right:12px; bottom:calc(12px + var(--dh, 0px)); z-index:9400; width:300px; max-width:calc(100vw - 24px); padding:10px 12px 12px;
+    display:flex; flex-direction:column; gap:7px; font:12px/1.45 var(--fm, ui-monospace, Consolas, monospace); color:var(--text);
+    background:var(--panel); border:1px solid var(--gold-dim); box-shadow:0 14px 40px rgba(0,0,0,.5); animation:dbgIn .22s ease both}
+  #dbgPanel.shut{width:auto; padding:0; border-color:var(--border)}
+  #dbgPanel button{font:inherit; color:var(--text); background:none; border:1px solid var(--border); border-radius:0; padding:3px 8px; min-height:0; margin:0;
+    cursor:pointer; box-shadow:none; transition:color .14s, border-color .14s}
+  #dbgPanel button:hover, #dbgPanel button:focus-visible{color:var(--gold); border-color:var(--gold); outline:0}
+  #dbgPanel.shut button{border:0; padding:5px 10px; color:var(--muted)}
+  #dbgPanel .dbg-h{display:flex; align-items:baseline; gap:8px}
+  #dbgPanel .dbg-h b{color:var(--gold)}
+  #dbgPanel .dbg-h span{flex:1; min-width:0; color:var(--muted); font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #dbgPanel .dbg-s{color:var(--muted); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; margin-top:2px}
+  #dbgPanel .dbg-r{display:flex; flex-wrap:wrap; gap:5px}
+  @keyframes dbgIn{from{opacity:0; transform:translateY(8px)}}
+  @media (prefers-reduced-motion: reduce){ #dbgPanel{animation:none} }
   /* settings modal */
   #settingsWrap{position:fixed; inset:0; z-index:80}
   #settingsBack{position:absolute; inset:0; background:rgba(0,0,0,.55)}
@@ -7914,6 +7936,7 @@ function saveMirror(force){
 let saveFailed = false;
 function save(){
   if(saveLock) return;        // the state didn't load; writing now would bury the real thing
+  qcLater();                  // a big quest newly done gets its fireworks, however it was marked
   state.__savedAt = Date.now();   // so two copies of the state can be told apart by age
   try{
     localStorage.setItem(LS_KEY, JSON.stringify(state));
@@ -13226,7 +13249,8 @@ function milestoneKeys(skills){
   return keys;
 }
 function milestoneInfo(key){
-  const [kind, val] = key.split(":");
+  const ci = key.indexOf(":"), kind = ci < 0 ? key : key.slice(0, ci), val = ci < 0 ? "" : key.slice(ci + 1);
+  if(kind==="quest")  return qcInfo(val);
   // the game's own wording — anyone who's seen a 99 knows this line
   if(kind==="99")     return {tier:"nn", icon:"🎆", title:"99 "+nice(val), skill:val,
                               sub:"Congratulations, you've just advanced your "+nice(val)+" level."};
@@ -13285,31 +13309,32 @@ async function scanMilestones(){
 
 // ---- the celebration ----
 // One canvas, two behaviours: confetti drifts down (gold/diamond), fireworks launch
-// and burst (a 99). Stops itself when everything has settled — no idle animation loop.
+// and burst (a 99). A big quest gets both at once, in the colours it is handed (the theme's).
 const CELEB_PALETTE = {
   gold:    ["#ffd23f","#ffe27a","#e8a92b","#fff4c4","#c98f18"],
   diamond: ["#ffffff","#bff0ff","#7fd8ff","#5ec9f5","#eafaff"],
   nn:      ["#ffd23f","#ffffff","#ff9f1c","#fff8d0","#ffb400","#ffe27a"],
 };
-let celebRAF = null, celebTimer = null;
+let celebRAF = null, celebTimer = null, celebQueue = [];
 function celebStop(){
   if(celebRAF){ cancelAnimationFrame(celebRAF); celebRAF=null; }
-  if(celebTimer){ clearInterval(celebTimer); celebTimer=null; }
+  if(celebTimer){ [].concat(celebTimer).forEach(t=>clearInterval(t)); celebTimer=null; }
 }
-function celebRun(tier){
+function celebRun(tier, own){
   const cv = $("#celebCanvas"); if(!cv) return;
   const ctx = cv.getContext("2d");
   const dpr = Math.min(window.devicePixelRatio||1, 2);
   const W = cv.width = innerWidth*dpr, H = cv.height = innerHeight*dpr;
   cv.style.width = innerWidth+"px"; cv.style.height = innerHeight+"px";
-  const pal = CELEB_PALETTE[tier] || CELEB_PALETTE.gold;
+  const pal = own && own.length >= 3 ? own : CELEB_PALETTE[tier] || CELEB_PALETTE.gold;
+  const fw = tier==="nn" || tier==="quest", conf = tier!=="nn", timers = [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = () => pal[(Math.random()*pal.length)|0];
   const bits = [], rockets = [];
   let shock = [];
   const PX = 3;   // particle grid, in CSS px — the chunky-sprite look
 
-  if(tier==="nn"){
+  if(fw){
     // Real fireworks: rockets with trails, big multi-stage bursts, shockwave rings,
     // a screen flash on detonation, and stragglers that crackle a beat later.
     const burstAt = (x,y,col)=>{
@@ -13343,9 +13368,10 @@ function celebRun(tier){
     launch(reduced?2:4);
     // keep launching for as long as the card is open — the show waits for you
     var keepLaunching = ()=>{ if(!celebRAF) return; launch(2 + ((Math.random()*3)|0)); };
-    var launchTimer = setInterval(()=>{ if(rockets.filter(r=>!r.burst).length < 5) keepLaunching(); }, 620);
+    timers.push(setInterval(()=>{ if(rockets.filter(r=>!r.burst).length < (conf ? 4 : 5)) keepLaunching(); }, conf ? 760 : 620));
     var doBurst = burstAt;
-  } else {
+  }
+  if(conf){
     // Confetti keeps falling for as long as the card is open, with sparkles drifting
     // up through it — a held moment rather than a one-shot burst.
     const spawn = (n, above)=>{ for(let i=0;i<n;i++) bits.push({
@@ -13356,15 +13382,15 @@ function celebRun(tier){
       flip:Math.random()*Math.PI, vf:0.08+Math.random()*0.13,
       sway:Math.random()*Math.PI, col:pick(),
       streamer:Math.random()<0.25}); };
-    spawn(tier==="diamond" ? 240 : 170, false);
-    var launchTimer = reduced ? null : setInterval(()=>{
+    spawn(tier==="diamond" ? 240 : tier==="quest" ? 120 : 170, false);
+    if(!reduced) timers.push(setInterval(()=>{
       if(!celebRAF) return;
-      spawn(tier==="diamond" ? 26 : 18, true);
+      spawn(tier==="diamond" ? 26 : tier==="quest" ? 12 : 18, true);
       // a few slow motes rising the other way — catches the eye without adding noise
       for(let i=0;i<4;i++) bits.push({
         x:Math.random()*W, y:H+10*dpr, vx:(Math.random()-.5)*0.5*dpr, vy:-(0.5+Math.random()*0.9)*dpr,
         r:(1.6+Math.random()*2.2)*dpr, life:1, decay:0.004, col:pick(), spark:true, twinkle:true});
-    }, 420);
+    }, 420));
   }
 
   let frame = 0;
@@ -13372,7 +13398,7 @@ function celebRun(tier){
     frame++;
     ctx.clearRect(0,0,W,H);
 
-    if(tier==="nn"){
+    if(fw){
       // No full-screen flash: it whited out the room. The game's fireworks are bright
       // sprites against a dark sky, not a camera bulb.
       ctx.globalCompositeOperation = "lighter";
@@ -13408,6 +13434,7 @@ function celebRun(tier){
     for(let i=bits.length-1;i>=0;i--){
       const b=bits[i];
       if(b.spark){
+        if(fw) ctx.globalCompositeOperation = "lighter";
         b.x+=b.vx; b.y+=b.vy;
         b.vy += 0.075*dpr; b.vx*=0.982; b.vy*=0.982;
         b.life -= b.decay;
@@ -13426,6 +13453,7 @@ function celebRun(tier){
         ctx.globalAlpha = a*0.9;
         ctx.fillRect(gx-rr/2, gy-rr/2, rr, rr);
       } else {
+        if(fw) ctx.globalCompositeOperation = "source-over";   // paper, not light
         b.sway += 0.05;
         b.x += b.vx + Math.sin(b.sway)*0.8*dpr;
         b.y += b.vy; b.vy += 0.022*dpr;
@@ -13449,10 +13477,120 @@ function celebRun(tier){
     celebRAF = requestAnimationFrame(tick);
   };
   celebStop();
-  celebTimer = launchTimer || null;
+  celebTimer = timers.length ? timers : null;
   tick();
 }
-function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); }
+// One card at a time: anything that arrived while a card was open is shown when it closes.
+function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); const next = celebQueue.shift(); if(next) setTimeout(()=>showCelebration(next), 260); }
+
+// ---- big quests ----
+// The Grandmaster quests, the popular goals and the quest cape get fireworks and confetti when they
+// turn up done: ticked by hand anywhere, or found done by a sync or an import (save() asks for the
+// check, so no way of marking a quest is missed). It waits for the launch screen to close, so a quest
+// finished since the last visit is the first thing seen after Let's go. Whatever was already done the
+// first time this runs is recorded quietly, and so is a change of ten or more quests at once or more
+// than three big ones: that is history being filled in, not news.
+// state.questCeleb: quest -> the day it was celebrated, or "pre". "__ALL__" is the quest cape.
+var qcT = null;
+function qcBig(n, db){ const q = db && db.quests[n]; return !!q && (q.difficulty === "Grandmaster" || QP_SUGGEST.includes(n)); }
+function qcInfo(n){
+  const cape = n === "__ALL__", db = questDB(), q = !cape && db ? db.quests[n] : null, look = QP_GOAL_LOOK[n];
+  const tok = t=>{ try{ return getComputedStyle(document.body).getPropertyValue(t).trim(); }catch(e){ return ""; } };
+  const pal = [tok("--gold"), tok("--acc2"), tok("--k-c"), tok("--k-y"), "#ffffff", look && look[0]].filter(c=>/^#[0-9a-f]{3,8}$/i.test(c || ""));
+  const diff = q && q.difficulty && isNaN(+q.difficulty) ? q.difficulty + " quest complete" : "Quest complete";
+  return {tier:"quest", icon:look ? look[1] : "✦", title:cape ? "Quest cape" : qpLabel(n), quest:n, pal, sub:cape ? "Every quest complete" : diff};
+}
+function qcStore(){ return state.questCeleb || (state.questCeleb = {}); }
+function qcLater(ms){ clearTimeout(qcT); qcT = setTimeout(()=>{ try{ qcCheck(); }catch(e){ console.error(e); } }, ms || 400); }
+function qcCheck(){
+  const db = questDB(); if(!db || !db.order || !db.order.length) return;
+  const store = qcStore(), big = db.order.filter(n=>qcBig(n, db));
+  const capeDone = db.order.every(questDone), total = Object.keys(state.questsDone || {}).length;
+  if(!state.questCelebAt){
+    big.forEach(n=>{ if(questDone(n)) store[n] = "pre"; });
+    if(capeDone) store.__ALL__ = "pre";
+    state.questCelebAt = Date.now(); state.questCelebN = total; save(); return;
+  }
+  // unticked again: forget it, so finishing it for real still counts
+  let changed = false;
+  Object.keys(store).forEach(n=>{ if(n === "__ALL__" ? !capeDone : !questDone(n)){ delete store[n]; changed = true; } });
+  const fresh = big.filter(n=>questDone(n) && !store[n]);
+  if(capeDone && !store.__ALL__) fresh.push("__ALL__");
+  const jump = total - (state.questCelebN || 0);
+  if(!fresh.length){ if(changed || jump){ state.questCelebN = total; save(); } return; }
+  if($("#mtBoot") || $("#mtTour")){ qcLater(600); return; }   // the launch screen and the tour first
+  const iso = todayISO();
+  fresh.forEach(n=>{ store[n] = iso; });
+  state.questCelebN = total; save();
+  if(fresh.length > 3 || jump >= 10) return;
+  const w = n=>n === "__ALL__" ? 2 : db.quests[n].difficulty === "Grandmaster" ? 1 : 0;
+  showCelebration(fresh.sort((a, b)=>w(b) - w(a)).map(n=>({key:"quest:" + n, iso})));
+}
+
+// ---- debug mode ----
+// Left, right, down, down, down, up, anywhere in the app (Josh, 2026-12-04). It is the same switch as
+// developer mode below, which a phone reaches with five taps on the version. While it is on, a small
+// panel sits in the corner whose buttons fire the celebrations, as often as wanted. The two under
+// "The real check" go through qcCheck itself: one finished big quest is forgotten and found again.
+const DBG_COMBO = ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"];
+let dbgKeys = [];
+document.addEventListener("keydown", e=>{
+  if(!/^Arrow/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey){ dbgKeys = []; return; }
+  dbgKeys.push(e.key); if(dbgKeys.length > DBG_COMBO.length) dbgKeys.shift();
+  if(dbgKeys.length < DBG_COMBO.length || !dbgKeys.every((k, i)=>k === DBG_COMBO[i])) return;
+  dbgKeys = [];
+  try{ if(RG.playing) return; }catch(err){}      // the rhythm game is all arrows
+  dbgSet(!devOn());
+}, true);
+function dbgSet(on){
+  state.devMode = !!on; if(on) state.dbgShut = false;
+  save(); renderDevSection();
+  toast(on ? "Debug mode on" : "Debug mode off");
+}
+function dbgForget(){
+  const db = questDB(), done = db ? db.order.filter(n=>qcBig(n, db) && questDone(n)) : [];
+  if(!done.length){ toast("No big quest is ticked yet, so there is nothing to find again", true); return false; }
+  if(!state.questCelebAt) qcCheck();
+  delete qcStore()[done[Math.floor(Math.random() * done.length)]];
+  state.questCelebN = Object.keys(state.questsDone || {}).length;
+  return true;
+}
+function dbgFire(what){
+  const db = questDB(), iso = todayISO(), big = db ? db.order.filter(n=>qcBig(n, db)) : [];
+  const any = not=>{ const l = big.filter(n=>n !== not); return l.length ? l[Math.floor(Math.random() * l.length)] : "Dragon Slayer II"; };
+  const best = live && live.skills ? Object.keys(live.skills).filter(k=>k !== "overall").sort((a, b)=>live.skills[b].level - live.skills[a].level)[0] : "slayer";
+  if(what === "open" || what === "shut"){ state.dbgShut = what === "shut"; save(); dbgPanel(); return; }
+  if(what === "off"){ dbgSet(false); return; }
+  if(what === "recheck"){ if(dbgForget()) qcCheck(); return; }
+  if(what === "reboot"){ if(dbgForget()){ closeCeleb(); bootPlay({replay:true}); qcLater(300); } return; }
+  const items = what === "qrand" ? [{key:"quest:" + any("Dragon Slayer II"), iso}]
+    : what === "qmulti" ? [{key:"quest:Dragon Slayer II", iso}, {key:"quest:" + any("Dragon Slayer II"), iso}]
+    : what === "nn" ? [{key:"99:" + best, iso}]
+    : what === "gold" ? [devNextMilestone()]
+    : what === "diamond" ? [{key:"total:2000", iso}]
+    : what === "multi" ? [{key:"99:" + best, iso}, devNextMilestone(), {key:"combat:100", iso}]
+    : [{key:what, iso}];
+  showCelebration(items, true);
+}
+function dbgPanel(){
+  let el = $("#dbgPanel");
+  if(!devOn()){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement("div"); el.id = "dbgPanel"; document.body.appendChild(el);
+    el.onclick = e=>{ const b = e.target.closest("[data-dbg]"); if(b) dbgFire(b.dataset.dbg); };
+  }
+  const shut = !!state.dbgShut, bt = (k, t, tip)=>`<button type="button" data-dbg="${k}"${tip ? ` title="${tip}"` : ""}>${t}</button>`;
+  el.classList.toggle("shut", shut);
+  el.innerHTML = shut ? bt("open", "debug", "Open the debug panel") : `
+    <div class="dbg-h"><b>debug mode</b><span>left right down down down up</span>${bt("shut", "hide", "Fold the panel away")}</div>
+    <div class="dbg-s">Big quest</div>
+    <div class="dbg-r">${bt("quest:Dragon Slayer II", "Dragon Slayer II")}${bt("qrand", "Another one")}${bt("quest:__ALL__", "Quest cape")}${bt("qmulti", "Two at once")}</div>
+    <div class="dbg-s">Other celebrations</div>
+    <div class="dbg-r">${bt("nn", "A 99")}${bt("gold", "Total level")}${bt("diamond", "Landmark")}${bt("multi", "Several at once")}</div>
+    <div class="dbg-s">The real check</div>
+    <div class="dbg-r">${bt("recheck", "As if it just synced", "Forgets one finished big quest and runs the check that finds it")}${bt("reboot", "Launch screen first", "The same, behind the launch screen: it plays after Let's go")}</div>
+    <div class="dbg-r">${bt("off", "Turn debug mode off")}</div>`;
+}
 
 // ---- developer mode ----
 // Hidden behind five taps on the version badge: celebrations and history scans are
@@ -13460,6 +13598,7 @@ function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); }
 let devTaps = 0, devTapT = null;
 function devOn(){ return !!state.devMode; }
 function renderDevSection(){
+  try{ dbgPanel(); }catch(e){}
   // Bud is shelved until he answers well; developer mode keeps him reachable (nav, and the Ask
   // buttons in the skill and boss cards through body.dev)
   const nav = $("#navAsk"); if(nav) nav.classList.toggle("hidden", !devOn());
@@ -13526,10 +13665,11 @@ function devTap(){
   }
 }
 // `items` = [{key, iso}] crossed since last time. One card, however many milestones.
-function showCelebration(items){
+function showCelebration(items, now){
   if(!items || !items.length) return;
+  if(!now && !$("#celebWrap").classList.contains("hidden")){ celebQueue.push(items); return; }
   const infos = items.map(i=>Object.assign({}, milestoneInfo(i.key), {iso:i.iso}));
-  const rank = {gold:0, diamond:1, nn:2};
+  const rank = {gold:0, diamond:1, nn:2, quest:3};
   infos.sort((a,b)=>rank[b.tier]-rank[a.tier]);
   const top = infos[0], rest = infos.slice(1);
   const card = $("#celebCard");
@@ -13542,7 +13682,7 @@ function showCelebration(items){
     <button class="primary celeb-btn" id="celebOk">${top.tier==="nn"?"Bask in it":"Nice"}</button>`;
   $("#celebWrap").classList.remove("hidden");
   $("#celebOk").onclick = closeCeleb;
-  celebRun(top.tier);
+  celebRun(top.tier, top.pal);
 }
 $("#celebBack").onclick = closeCeleb;
 $("#rgPick").onclick = ()=>$("#rgFile").click();
@@ -26585,13 +26725,19 @@ function renderPrestige(){
 }
 
 // ============ PATCH NOTES ============
-const APP_VERSION = "2.1";
+const APP_VERSION = "2.1.1";
 // What people see. Mortimeter starts at 1.0 on the surface; underneath, the number keeps counting
 // from where OSRS Buddy left off (2.0), so installers, tags and the update check always know a
-// newer build when they meet one. The rule: shown = internal major minus one. 2.0 is 1.0, 2.1 is 1.1.
+// newer build when they meet one. The rule: shown = internal major minus one. 2.0 is 1.0, 2.1 is 1.1,
+// 2.1.1 is 1.1.1.
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
+  {v:"2.1.1", date:"December 4, 2026", title:"Fireworks for the big quests", notes:[
+    "Finishing a Grandmaster quest, one of the popular goals or the quest cape now gets fireworks and confetti in your theme's colours.",
+    "It plays when you tick the quest, and right after the launch screen when a sync or an import finds it done.",
+    "Quests that were already done are not celebrated again, and neither is a large import.",
+  ]},
   {v:"2.1", date:"November 29, 2026", title:"Widgets, heatmaps and a new Debrief", notes:[
     "Widget workshop: one place to turn every pane and widget on or off, or pick a set. Type ww, or open it from Settings. Setup has a Widgets step.",
     "Scroll's heatmap has five views: Bars, Grid, Months, Tiles and Skills by day. Click a day to open it. Grid replaces the old Calendar.",
@@ -28813,6 +28959,7 @@ if(state.username){
 }
 setupRefresh();
 backupDaily();               // a restore point for today, before anything can go wrong
+try{ qcCheck(); }catch(e){}   // big quests: what is done now was done before, so it is recorded, not celebrated
 // Milestones: first run backfills history quietly (a summary, not a confetti storm);
 // after that, anything newly crossed gets its celebration.
 setTimeout(async ()=>{
