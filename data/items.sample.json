@@ -1,0 +1,522 @@
+{
+ "read": "2026-12-04",
+ "licence": "Text and figures are the Old School RuneScape Wiki's, CC BY-NC-SA 3.0.",
+ "note": "A sample of the gear list, to settle its shape before the whole list is kept.",
+ "whole": {
+  "lines": 5279,
+  "items": 4376,
+  "sizes": [
+   {
+    "label": "one object per piece",
+    "raw": 1296467,
+    "gzip": 179988,
+    "brotli": 112138
+   },
+   {
+    "label": "rows under column names",
+    "raw": 960045,
+    "gzip": 165495,
+    "brotli": 106732
+   },
+   {
+    "label": "rows, without examine text and release date",
+    "raw": 654596,
+    "gzip": 104099,
+    "brotli": 71826
+   }
+  ]
+ },
+ "gear": [
+  {
+   "n": "Abyssal whip",
+   "ids": [
+    4151
+   ],
+   "slot": "weapon",
+   "a": [
+    0,
+    82,
+    0,
+    0,
+    0
+   ],
+   "d": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "str": 82,
+   "spd": 4,
+   "rng": 1,
+   "style": "Whip",
+   "mem": 1,
+   "trade": 1,
+   "w": 0.453,
+   "alch": 72000,
+   "val": 120001,
+   "lim": 70,
+   "ex": "A weapon from the Abyss.",
+   "rel": "15 February 2005",
+   "league": "General,Kourend,Misthalin,Morytania,Wilderness"
+  },
+  {
+   "n": "Abyssal whip",
+   "page": "Abyssal whip (Last Man Standing)",
+   "ids": [
+    20405
+   ],
+   "slot": "weapon",
+   "a": [
+    0,
+    82,
+    0,
+    0,
+    0
+   ],
+   "d": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "str": 82,
+   "spd": 4,
+   "rng": 1,
+   "style": "Whip",
+   "trade": 1,
+   "w": 0.453,
+   "val": 750,
+   "ex": "A weapon from the Abyss.",
+   "img": "Abyssal_whip_(Last_Man_Standing).png",
+   "rel": "4 August 2016"
+  },
+  {
+   "n": "Twisted bow",
+   "ids": [
+    20997
+   ],
+   "slot": "2h",
+   "a": [
+    0,
+    0,
+    0,
+    0,
+    70
+   ],
+   "d": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "rstr": 20,
+   "spd": 6,
+   "rng": 10,
+   "style": "Bow",
+   "mem": 1,
+   "trade": 1,
+   "w": 1.814,
+   "alch": 2400000,
+   "val": 4000000,
+   "lim": 8,
+   "ex": "A mystical bow carved from the twisted remains of the Great Olm.",
+   "rel": "5 January 2017",
+   "league": "Kourend,Desert,Morytania"
+  },
+  {
+   "n": "Toxic blowpipe",
+   "v": "Charged",
+   "ids": [
+    12926
+   ],
+   "slot": "2h",
+   "a": [
+    0,
+    0,
+    0,
+    0,
+    30
+   ],
+   "d": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "rstr": 20,
+   "spd": 3,
+   "rng": 5,
+   "style": "Thrown",
+   "mem": 1,
+   "w": 0.5,
+   "alch": 72000,
+   "val": 120000,
+   "ex": "Fires darts while coating them with venom.",
+   "rel": "8 January 2015"
+  },
+  {
+   "n": "Dragon defender",
+   "page": "Dragon defender (Last Man Standing)",
+   "ids": [
+    23597
+   ],
+   "slot": "shield",
+   "a": [
+    25,
+    24,
+    23,
+    -3,
+    -2
+   ],
+   "d": [
+    25,
+    24,
+    23,
+    -3,
+    -2
+   ],
+   "str": 6,
+   "trade": 1,
+   "w": 0.453,
+   "val": 30,
+   "ex": "A defensive weapon.",
+   "img": "Dragon_defender_(Last_Man_Standing).png",
+   "rel": "11 July 2019"
+  },
+  {
+   "n": "Dragon defender",
+   "v": "Normal",
+   "ids": [
+    12954
+   ],
+   "slot": "shield",
+   "a": [
+    25,
+    24,
+    23,
+    -3,
+    -2
+   ],
+   "d": [
+    25,
+    24,
+    23,
+    -3,
+    -2
+   ],
+   "str": 6,
+   "mem": 1,
+   "w": 0.453,
+   "val": 68007,
+   "ex": "A defensive weapon.",
+   "rel": "5 February 2015",
+   "league": "Asgarnia"
+  },
+  {
+   "n": "Helm of Neitiznot",
+   "ids": [
+    10828
+   ],
+   "slot": "head",
+   "a": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "d": [
+    31,
+    29,
+    34,
+    3,
+    30
+   ],
+   "str": 3,
+   "pray": 3,
+   "mem": 1,
+   "trade": 1,
+   "w": 2.267,
+   "alch": 30000,
+   "val": 50000,
+   "lim": 70,
+   "ex": "A gift from Neitiznot's Burgher.",
+   "rel": "6 February 2007"
+  },
+  {
+   "n": "Helm of Neitiznot",
+   "page": "Helm of Neitiznot (Last Man Standing)",
+   "ids": [
+    23591
+   ],
+   "slot": "head",
+   "a": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "d": [
+    31,
+    29,
+    34,
+    3,
+    30
+   ],
+   "str": 3,
+   "pray": 3,
+   "trade": 1,
+   "w": 2.267,
+   "val": 300,
+   "ex": "A gift from Neitiznot's Burgher.",
+   "img": "Helm_of_Neitiznot_(Last_Man_Standing).png",
+   "rel": "11 July 2019"
+  },
+  {
+   "n": "Bandos chestplate",
+   "ids": [
+    11832
+   ],
+   "slot": "body",
+   "a": [
+    0,
+    0,
+    0,
+    -15,
+    -10
+   ],
+   "d": [
+    98,
+    93,
+    105,
+    -6,
+    133
+   ],
+   "str": 4,
+   "pray": 1,
+   "mem": 1,
+   "trade": 1,
+   "w": 12,
+   "alch": 174006,
+   "val": 290010,
+   "lim": 8,
+   "ex": "A sturdy chestplate.",
+   "rel": "17 October 2013",
+   "league": "Asgarnia"
+  },
+  {
+   "n": "Bandos chestplate",
+   "page": "Bandos chestplate (Pete Kayer's Challenges)",
+   "ids": [
+    34611
+   ],
+   "slot": "body",
+   "a": [
+    0,
+    0,
+    0,
+    -15,
+    -10
+   ],
+   "d": [
+    98,
+    93,
+    105,
+    -6,
+    133
+   ],
+   "str": 4,
+   "pray": 1,
+   "trade": 1,
+   "w": 12,
+   "val": 30,
+   "ex": "A sturdy chestplate.",
+   "rel": "7 October 2026"
+  },
+  {
+   "n": "Barrows gloves",
+   "ids": [
+    7462
+   ],
+   "slot": "hands",
+   "a": [
+    12,
+    12,
+    12,
+    6,
+    12
+   ],
+   "d": [
+    12,
+    12,
+    12,
+    6,
+    12
+   ],
+   "str": 12,
+   "mem": 1,
+   "w": 0.226,
+   "alch": 60000,
+   "val": 100000,
+   "ex": "A pair of very nice gloves.",
+   "rel": "15 March 2006"
+  },
+  {
+   "n": "Barrows gloves",
+   "page": "Barrows gloves (Last Man Standing)",
+   "ids": [
+    23593
+   ],
+   "slot": "hands",
+   "a": [
+    12,
+    12,
+    12,
+    6,
+    12
+   ],
+   "d": [
+    12,
+    12,
+    12,
+    6,
+    12
+   ],
+   "str": 12,
+   "trade": 1,
+   "w": 0.226,
+   "val": 500,
+   "ex": "A pair of very nice gloves.",
+   "img": "Barrows_gloves_(Last_Man_Standing).png",
+   "rel": "11 July 2019"
+  },
+  {
+   "n": "Primordial boots",
+   "ids": [
+    13239
+   ],
+   "slot": "feet",
+   "a": [
+    2,
+    2,
+    2,
+    -4,
+    -1
+   ],
+   "d": [
+    22,
+    22,
+    22,
+    0,
+    0
+   ],
+   "str": 5,
+   "mem": 1,
+   "trade": 1,
+   "w": 1.814,
+   "alch": 45000,
+   "val": 75000,
+   "lim": 15,
+   "ex": "A pair of upgraded dragon boots.",
+   "rel": "27 August 2015",
+   "league": "Asgarnia"
+  },
+  {
+   "n": "Fire cape",
+   "v": "Normal",
+   "ids": [
+    6570
+   ],
+   "slot": "cape",
+   "a": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "d": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "str": 4,
+   "pray": 2,
+   "mem": 1,
+   "w": 1.814,
+   "val": 65007,
+   "ex": "A cape of fire.",
+   "rel": "4 October 2005",
+   "league": "Karamja"
+  },
+  {
+   "n": "Amulet of fury",
+   "ids": [
+    6585
+   ],
+   "slot": "neck",
+   "a": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "d": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "str": 8,
+   "pray": 5,
+   "mem": 1,
+   "trade": 1,
+   "w": 0.01,
+   "alch": 121200,
+   "val": 202000,
+   "lim": 8,
+   "ex": "A very powerful onyx amulet.",
+   "rel": "4 October 2005"
+  },
+  {
+   "n": "Amulet of fury",
+   "page": "Amulet of fury (Last Man Standing)",
+   "ids": [
+    23640
+   ],
+   "slot": "neck",
+   "a": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "d": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "str": 8,
+   "pray": 5,
+   "trade": 1,
+   "w": 0.01,
+   "val": 300,
+   "ex": "A very powerful onyx amulet.",
+   "img": "Amulet_of_fury_(Last_Man_Standing).png",
+   "rel": "11 July 2019"
+  }
+ ]
+}
