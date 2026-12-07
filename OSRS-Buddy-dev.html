@@ -1104,10 +1104,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
      Save Point and Dungeon. Everything of theirs sits under .hlk so their short class names cannot
      meet the app's; the colours are the theme's own tokens. */
   #view-home.haslook > :not(#homeLook){display:none !important}
-  .hlk-bar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:0 0 10px; font-size:12px; color:var(--muted)}
-  .hlk-bar button{padding:3px 11px; border:1px solid var(--border); border-radius:999px; background:none; font:inherit; color:var(--muted); cursor:pointer; transition:color .2s ease, border-color .2s ease}
-  .hlk-bar button:hover{color:var(--text)}
-  .hlk-bar button.on{color:var(--gold); border-color:var(--gold3)}
   .hlk{container:app / inline-size; position:relative; margin:0 0 18px; color:var(--text);
     /* the second colours: the Terminal look's own, or the nearest the Classic look has */
     --h2:var(--acc2, var(--blue)); --hc:var(--k-c, var(--green)); --hy:var(--k-y, var(--xp)); --hg:var(--k-g, var(--green));
@@ -6894,6 +6890,152 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .acc2-row small:where(body[data-tweight] *):not(.tk, .tk *){font-weight:var(--tw)}
   .type-row > b:where(body[data-tweight] *):not(.tk, .tk *){font-weight:max(500, var(--tw))}
   /* ============ END OF THE WEIGHT LIFT ============ */
+  /*SKIN_LOOKS_START*/
+  /* ============ THE LOOKS: whole skins on top of the Terminal one ============
+     Rose Window, Save Point, Dungeon and Great Hall. Each keeps data-skin="term" on the body and
+     adds data-look, so everything written for the Terminal look still holds and a look only says
+     what it does differently: its type, its ground, how a pane is framed, what marks a heading,
+     how a button and a bar are drawn. Colour still comes from the theme, so every theme works.
+     Home is drawn by the look itself (#homeLook, hlkBuild). Keep this block last in the sheet. */
+  body[data-look]{
+    --h2:var(--acc2, var(--blue)); --hc:var(--k-c, var(--green)); --hy:var(--k-y, var(--xp)); --hg:var(--k-g, var(--green));
+    --lk-ink:color-mix(in srgb, var(--text) 88%, #000); --lk-ink2:color-mix(in srgb, var(--text) 46%, #000);
+    --lk-ground:#040405; --lk-rad:0px; --lk-pane:#060708; --lk-bd:1px solid var(--line); --lk-sh:none;
+    --lk-cap:.12em;                        /* letter-spacing of a look's capitals */
+    --font-display:var(--fm); --font-body:var(--fs);
+    background:var(--lk-ground);
+  }
+  /* the ground and the shell */
+  body[data-look] .sidebar{background:var(--lk-ground)}
+  body[data-look] .content{background:var(--lk-content, var(--lk-ground)) !important}
+  body[data-look] .navitem, body[data-look] .navsub, body[data-look] .side-mini, body[data-look] .char-pop{border-radius:var(--lk-rad)}
+  /* a pane, wherever one is drawn */
+  body[data-look] :is(.panel, .wf, #settingsModal, .char-pop, .term-rail){background:var(--lk-pane) !important; border:var(--lk-bd) !important; border-radius:var(--lk-rad) !important; box-shadow:var(--lk-sh) !important}
+  body[data-look] .term-path{background:var(--lk-pane); border:var(--lk-bd) !important; border-radius:var(--lk-rad); box-shadow:var(--lk-sh)}
+  body[data-look] :is(.stat, .skill, .sub-details, .su-theme, .skb, .side-mini, .skin-opt){border-radius:var(--lk-rad)}
+  body[data-look] :is(input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],select,textarea){border-radius:var(--lk-rad)}
+  body[data-look] :is(.pill, .tag, .rd-chip, .streak-pill){border-radius:var(--lk-rad)}
+  body[data-look] .seg button{border-radius:var(--lk-rad)}
+  :where(body[data-look]) button{border-radius:var(--lk-rad)}
+  body[data-look] ::-webkit-scrollbar-thumb{border-radius:var(--lk-rad)}
+  /* the capitals: headings, labels and the nav */
+  body[data-look]:not([data-look="px"]){--insc:"Cinzel","Felix Titling","EB Garamond",Georgia,serif}
+  body[data-look]:not([data-look="px"]) :is(.section-title h3, .wf-h, .set-h, .nav-sec, .ht-lab, .tf-h .lab){font-family:var(--insc); letter-spacing:var(--lk-cap)}
+  body[data-look]:not([data-look="px"]) .navitem{font-family:var(--insc); font-size:12.5px; letter-spacing:.09em; text-transform:uppercase}
+  body[data-look]:not([data-look="px"]) :is(.brand, .tb-title){font-family:var(--insc); letter-spacing:.03em; text-transform:uppercase; font-size:14px}
+  body[data-look]:not([data-look="px"]) .seg button{font-family:var(--insc); font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+  body[data-look]:not([data-look="px"]) :is(h1,h2){font-family:var(--insc); letter-spacing:.04em}
+  /* only the plain buttons are lettered: a card or a row that happens to be a button keeps its own type */
+  :where(body[data-look]:not([data-look="px"])) button:is(:not([class]), [class=""], .primary, .ghost, .small){font-family:var(--insc); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase}
+  body[data-look]:not([data-look="px"]) .tk{--fm:var(--ft)}                       /* the console keeps its monospace */
+  body[data-look]:not(.sb-rail) .navitem::before{font-family:inherit}
+  body[data-look] .hlk{font-size-adjust:none}                                      /* Home is drawn at the look's own sizes */
+
+  /* ---------- Rose Window: stained glass ---------- */
+  body[data-look="rw"]{
+    --fs:"EB Garamond",Garamond,"Noto Serif",Georgia,serif; --fm:var(--fs);
+    --lead:#020203; --lk-cap:.2em; --lk-rad:1px; font-size-adjust:.49;
+    --lk-content:radial-gradient(60% 34% at 50% 0, color-mix(in srgb, var(--gold) 9%, transparent), transparent 72%), linear-gradient(180deg, #070708, #030304 70%);
+    --lk-glass:linear-gradient(90deg, color-mix(in srgb, var(--h2) 62%, #0a0b0f) 0 24.7%, var(--lead) 24.7% 25.3%, color-mix(in srgb, var(--hc) 62%, #0a0b0f) 25.3% 49.7%, var(--lead) 49.7% 50.3%, color-mix(in srgb, var(--gold) 62%, #0a0b0f) 50.3% 74.7%, var(--lead) 74.7% 75.3%, color-mix(in srgb, var(--hy) 62%, #0a0b0f) 75.3%) top / 100% 5px no-repeat;
+    --lk-pane:var(--lk-glass), linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, #08090c), #050608 60%);
+    --lk-bd:1px solid color-mix(in srgb, var(--gold) 24%, #000); --lk-sh:0 0 0 3px var(--lead), 0 10px 30px rgba(0,0,0,.5);
+  }
+  body[data-look="rw"] .sidebar{border-right:3px solid var(--lead); box-shadow:inset -1px 0 0 color-mix(in srgb, var(--gold) 18%, transparent)}
+  body[data-look="rw"] :is(.section-title h3, .wf-h, .ht-lab){color:var(--gold)}
+  body[data-look="rw"] :is(.section-title h3, .wf-h, .ht-lab)::before{content:""; display:inline-block; width:6px; height:6px; margin:0 10px 1px 1px; transform:rotate(45deg); background:var(--gold); box-shadow:0 0 9px var(--gold)}
+  body[data-look="rw"]:not(.sb-rail) .navitem::before{content:""; flex:none; width:6px; height:6px; transform:rotate(45deg); background:var(--gold); box-shadow:0 0 9px var(--gold)}
+  body[data-look="rw"] .navitem.active{color:var(--text); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--gold) 60%, transparent); text-underline-offset:5px}
+  :where(body[data-look="rw"]) button{border-color:color-mix(in srgb, var(--gold) 34%, #000); background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 11%, #0a0b0f), #07080b)}
+  :where(body[data-look="rw"]) button:hover{background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 30%, #0a0b0f), color-mix(in srgb, var(--gold) 12%, #07080b)); border-color:color-mix(in srgb, var(--gold) 70%, #000)}
+  :where(body[data-look="rw"]) button.primary{background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 86%, #fff), color-mix(in srgb, var(--gold) 74%, #0a0b0f)); color:#050506; border-color:var(--lead)}
+  body[data-look="rw"] :is(.stat, .skill, .skb){background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 8%, #090a0d), #06070a); border-color:var(--lead); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--gold) 14%, transparent)}
+  body[data-look="rw"][data-bars] .bar{background:var(--lead); height:8px; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent)}
+  body[data-look="rw"][data-bars] .bar > i{background:linear-gradient(90deg, color-mix(in srgb, var(--gold) 50%, #0a0b0f), var(--gold)); box-shadow:0 0 10px color-mix(in srgb, var(--gold) 60%, transparent)}
+  body[data-look="rw"] .seg button.on{background:color-mix(in srgb, var(--gold) 22%, #08090c); border-color:color-mix(in srgb, var(--gold) 50%, #000)}
+
+  /* ---------- Save Point: a 16-bit status screen ---------- */
+  body[data-look="px"]{
+    --fm:"Pixelify Sans","Cascadia Mono",Consolas,monospace; --fs:"Pixelify Sans","Cascadia Mono",Consolas,monospace;
+    --lk-ground:#000; --lk-rad:0px; --lk-bd:0 solid transparent;
+    --lk-pane:repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px), linear-gradient(180deg, color-mix(in srgb, var(--gold) 15%, #04060b), color-mix(in srgb, var(--gold) 5%, #020307));
+    --lk-sh:0 -3px 0 0 var(--text), 0 3px 0 0 var(--text), -3px 0 0 0 var(--text), 3px 0 0 0 var(--text), inset 0 0 0 2px rgba(0,0,0,.5);
+    letter-spacing:.02em;
+  }
+  body[data-look="px"]::after{content:""; position:fixed; inset:0; z-index:99990; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px)}
+  body[data-look="px"] .sidebar{border-right:3px solid var(--text)}
+  body[data-look="px"] :is(.section-title h3, .wf-h, .set-h, .nav-sec, .ht-lab){font-size:13px; letter-spacing:.08em; color:var(--h2)}
+  body[data-look="px"] :is(.section-title h3, .wf-h, .ht-lab)::before{content:""; margin:0}
+  body[data-look="px"] :is(h1,h2,h3){letter-spacing:.03em}
+  body[data-look="px"] .navitem{font-family:var(--fm); font-size:15px; letter-spacing:.05em; text-transform:uppercase}
+  body[data-look="px"]:not(.sb-rail) .navitem::before{content:""; flex:none; width:0; height:0; border-style:solid; border-width:5px 0 5px 7px; border-color:transparent transparent transparent var(--text)}
+  body[data-look="px"]:not(.sb-rail) .navitem.active::before{animation:pxc .7s steps(2) infinite}
+  body[data-look="px"] .navitem:hover{background:none}
+  body[data-look="px"] .brand{text-transform:uppercase; letter-spacing:.04em}
+  :where(body[data-look="px"]) button{border:2px solid var(--text); background:#000; box-shadow:0 2px 0 rgba(0,0,0,.8)}
+  :where(body[data-look="px"]) button:is(:not([class]), [class=""], .primary, .ghost, .small){letter-spacing:.05em; text-transform:uppercase}
+  :where(body[data-look="px"]) button:hover{background:var(--text); color:#000; border-color:var(--text)}
+  :where(body[data-look="px"]) button:active{transform:translateY(2px); box-shadow:none}
+  :where(body[data-look="px"]) button.primary{background:var(--gold); color:#000; border-color:var(--text)}
+  :where(body[data-look="px"]) button.ghost{border-color:var(--muted)}
+  body[data-look="px"] :is(input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],select,textarea){border:2px solid var(--muted); background:#000}
+  body[data-look="px"] :is(.stat, .skill, .skb){background:#000; border:2px solid color-mix(in srgb, var(--text) 40%, #000)}
+  body[data-look="px"] .seg button{text-transform:uppercase; letter-spacing:.04em}
+  body[data-look="px"] .seg button.on{background:var(--text); color:#000; border-color:var(--text)}
+  body[data-look="px"][data-bars] .bar{height:10px; background:#000; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--text) 34%, #000)}
+  body[data-look="px"][data-bars] .bar > i{background:repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 8px); box-shadow:none}
+  body[data-look="px"] :is(.pill, .tag, .rd-chip, .streak-pill){border-width:2px}
+
+  /* ---------- Dungeon: a map of rooms ---------- */
+  body[data-look="dg"]{
+    --fs:"Inter","Segoe UI",system-ui,sans-serif; --fm:var(--fs);
+    --lk-ground:#030303; --lk-cap:.2em;
+    --lk-content:repeating-linear-gradient(45deg, color-mix(in srgb, var(--text) 10%, transparent) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text) 10%, transparent) 0 1px, transparent 1px 7px), #030303;
+    --lk-pane:radial-gradient(90px 46px at 22% 0, color-mix(in srgb, var(--gold) 30%, transparent), transparent 100%), linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 28px, linear-gradient(90deg, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px) 0 0 / 28px 100%, #040505;
+    --lk-bd:2px solid var(--lk-ink); --lk-sh:0 0 0 3px #030303, 0 0 0 4px var(--lk-ink2);
+  }
+  body[data-look="dg"] .sidebar{border-right:2px solid var(--lk-ink); box-shadow:3px 0 0 #030303, 4px 0 0 var(--lk-ink2)}
+  body[data-look="dg"] .content-inner{counter-reset:room}
+  body[data-look="dg"] :is(.section-title, .wf-h){counter-increment:room}
+  body[data-look="dg"] :is(.section-title h3, .wf-h, .ht-lab){color:var(--gold)}
+  body[data-look="dg"] :is(.section-title h3, .wf-h)::before{content:counter(room, upper-roman); display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 4px; margin:0 10px 0 0; border:1px solid var(--lk-ink); font-size:10px; letter-spacing:0; color:var(--text)}
+  body[data-look="dg"]:not(.sb-rail) .navitem::before{content:""; flex:none; width:7px; height:7px; transform:rotate(45deg); background:var(--gold); box-shadow:0 0 12px 2px var(--gold)}
+  body[data-look="dg"]:not(.sb-rail) .navitem.active::before{animation:breathe 2.2s ease-in-out infinite}
+  body[data-look="dg"] .navitem.active{color:var(--text)}
+  body[data-look="dg"] :is(.small.muted, .empty){font-family:"EB Garamond",Garamond,Georgia,serif; font-style:italic; font-size-adjust:.49}
+  :where(body[data-look="dg"]) button{border-color:var(--lk-ink); background:none}
+  :where(body[data-look="dg"]) button:hover{background:var(--text); color:#000; border-color:var(--text)}
+  :where(body[data-look="dg"]) button.primary{background:none; color:var(--gold); border-color:var(--gold)}
+  :where(body[data-look="dg"]) button.primary:hover{background:var(--gold); color:#000; border-color:var(--gold)}
+  body[data-look="dg"] :is(.stat, .skill, .skb){background:#050606; border:1px solid var(--lk-ink2)}
+  body[data-look="dg"][data-bars] .bar{height:4px; background:var(--lk-ink2)}
+  body[data-look="dg"][data-bars] .bar > i{background:var(--gold); box-shadow:0 0 8px var(--gold)}
+  body[data-look="dg"] .seg button.on{background:none; border-color:var(--lk-ink); color:var(--text)}
+
+  /* ---------- Great Hall: heraldry ---------- */
+  body[data-look="gh"]{
+    --fs:"EB Garamond",Garamond,"Noto Serif",Georgia,serif; --fm:var(--fs);
+    --lk-cap:.22em; font-size-adjust:.49;
+    --lk-content:linear-gradient(104deg, transparent 0 13%, rgba(255,255,255,.035) 16% 21%, transparent 25% 44%, rgba(255,255,255,.03) 47% 55%, transparent 59% 75%, rgba(255,255,255,.035) 78% 84%, transparent 88%), radial-gradient(70% 40% at 50% 0, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%), linear-gradient(180deg, #070708, #020203 70%);
+    --lk-rod:linear-gradient(180deg, color-mix(in srgb, var(--text) 46%, #000), color-mix(in srgb, var(--text) 15%, #000)) top / 100% 7px no-repeat;
+    --lk-dag:conic-gradient(from 135deg at 50% 0, color-mix(in srgb, var(--gold) 62%, #000) 90deg, transparent 0) bottom / 14px 7px repeat-x;
+    --lk-pane:var(--lk-rod), var(--lk-dag), linear-gradient(180deg, color-mix(in srgb, var(--gold) 6%, #0a0a0c), #060607 60%);
+    --lk-bd:0 solid transparent; --lk-sh:inset 1px 0 0 rgba(255,255,255,.07), inset -1px 0 0 rgba(255,255,255,.07), 0 14px 26px rgba(0,0,0,.55);
+  }
+  body[data-look="gh"] .sidebar{border-right:1px solid rgba(255,255,255,.09)}
+  body[data-look="gh"] :is(.section-title h3, .wf-h, .ht-lab){color:var(--text)}
+  body[data-look="gh"] :is(.section-title h3, .wf-h, .ht-lab)::before, body[data-look="gh"]:not(.sb-rail) .navitem::before{content:""; display:inline-block; flex:none; width:9px; height:11px; margin:0 10px 0 0; vertical-align:-1px; background:var(--gold); clip-path:polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%)}
+  body[data-look="gh"]:not(.sb-rail) .navitem::before{margin-right:0}
+  body[data-look="gh"] .navitem.active{color:var(--gold)}
+  :where(body[data-look="gh"]) button{border-color:color-mix(in srgb, var(--text) 45%, transparent); background:none}
+  :where(body[data-look="gh"]) button:hover{background:var(--text); color:#000; border-color:var(--text)}
+  :where(body[data-look="gh"]) button.primary{background:var(--gold); color:#050506; border-color:var(--gold)}
+  :where(body[data-look="gh"]) button.primary:hover{background:var(--gold); color:#050506; filter:brightness(1.15)}
+  body[data-look="gh"] :is(.stat, .skill, .skb){background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, #0a0a0c), #070708); border-color:rgba(255,255,255,.09)}
+  body[data-look="gh"][data-bars] .bar{height:6px; background:rgba(255,255,255,.09)}
+  body[data-look="gh"][data-bars] .bar > i{background:var(--gold); box-shadow:inset -2px 0 0 #fff}
+  body[data-look="gh"] .seg button.on{background:var(--gold); color:#050506; border-color:var(--gold)}
+  @media (prefers-reduced-motion:reduce){ body[data-look] .navitem::before{animation:none !important} }
+  /*SKIN_LOOKS_END*/
 </style>
 </head>
 <body>
@@ -7077,7 +7219,6 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
         <section class="set-pane hidden" data-setpane="appearance">
           <div class="set-group">
             <div class="set-row col"><div class="lbl"><b>Look</b></div><div class="skin-pick" id="skinPick"></div></div>
-            <div class="set-row col"><div class="lbl"><b>Home look</b><small>Home drawn another way. The rest of the app stays as it is, and Usual brings Home back.</small></div><div class="skin-pick" id="homeLookPick"></div></div>
           </div>
           <div class="set-group term-only">
             <div class="set-h">Terminal look</div>
@@ -13053,10 +13194,19 @@ const BAR_STYLES = [["solid", "Solid"], ["hair", "Hairline"], ["lit", "Lit tip"]
 // (Josh, 2026-11-20). track stretches the blend over the whole track. Styles under "BLEND".
 const BAR_BLENDS = [["solid", "Solid"], ["blend", "Blend"], ["track", "By progress"], ["mirror", "Mirror"], ["shade", "Gradient"], ["fade", "Fade"]];
 const BAR_TWO = new Set(["blend", "track", "mirror"]);   // the fills that use two colours
-const SKINS = [["term", "Terminal", "Monospace, hairlines, a command line on Home."], ["classic", "Classic", "The look before the redesign, exactly as it was."]];
+const SKINS = [["term", "Terminal", "Monospace, hairlines, a command line on Home."], ["classic", "Classic", "The look before the redesign, exactly as it was."],
+  ["rw", "Rose Window", "Stained glass. Serif type, leaded panes, every skill a pane on Home."], ["px", "Save Point", "A 16-bit status screen. Pixel type and window frames."],
+  ["dg", "Dungeon", "A map of rooms. Stone walls, numbered rooms, Home as the ground floor."], ["gh", "Great Hall", "Heraldry. A shield, a banner for every skill, inscriptions."]];
+// The four after Classic are whole looks built on the Terminal one: the body keeps data-skin="term"
+// (so everything written for it still holds) and carries the look's id as data-look.
+const SKIN_LOOKS = new Set(["rw", "px", "dg", "gh"]);
+function skinId(){ return SKINS.some(k=>k[0] === state.skin) ? state.skin : "term"; }
+function skinName(){ return SKINS.find(k=>k[0] === skinId())[1]; }
 function applySkin(){
   if(!state.skin){ state.skin = "term"; if(!state.theme || state.theme === "parchment") state.theme = "mortimer"; save(); }
+  if(state.homeLook){ if(SKIN_LOOKS.has(state.homeLook) && state.skin !== "classic") state.skin = state.homeLook; delete state.homeLook; save(); }   // a day of dev builds kept a look for Home alone
   document.body.dataset.skin = state.skin === "classic" ? "classic" : "term";
+  if(SKIN_LOOKS.has(state.skin)) document.body.dataset.look = state.skin; else delete document.body.dataset.look;
   document.body.dataset.tiles = state.tiles === "orderly" ? "orderly" : "mosaic";
   document.body.dataset.backdrop = BACKDROPS.some(b=>b[0] === state.backdrop) ? state.backdrop : "clean";
   document.body.dataset.bars = BAR_STYLES.some(b=>b[0] === state.barStyle) ? state.barStyle : "solid";
@@ -13076,9 +13226,11 @@ function setTiles(id){
   try{ htArrange(); htMenuFit(); setTimeout(htPlay, 60); }catch(e){}
 }
 function setSkin(id){
+  if(!SKINS.some(k=>k[0] === id)) id = "term";
   if(state.skin === id) return;
   state.skin = id; save(); applyTheme();
   try{ if(typeof renderHomeTerm === "function") renderHomeTerm(); }catch(e){}
+  try{ renderHomeLook(true); }catch(e){}
 }
 // the themes that carry a picture in the Terminal look (design/theme-art)
 const TERM_ART_THEMES = new Set(["mortimer", "parchment", "crystal", "air", "water", "earth", "fire", "mind", "nature", "law", "chaos", "death", "blood", "cosmic", "astral", "lava"]);
@@ -17469,7 +17621,7 @@ const CLAUDE_NO_CMD = ["mort", "claude", "exit", "history", "clear", "boot", "si
 // The app's own options, each with the values it takes, what it is now, and how it is set.
 const CLAUDE_OPTS = {
   theme:        {vals:()=>THEMES.map(t=>t[0]), get:()=>state.theme || DEFAULT_THEME, set:v=>{ state.theme = v; save(); applyTheme(); }},
-  look:         {vals:()=>["term", "classic"], get:()=>state.skin === "classic" ? "classic" : "term", set:v=>setSkin(v)},
+  look:         {vals:()=>SKINS.map(k=>k[0]), get:()=>skinId(), set:v=>setSkin(v)},
   scene_art:    {vals:()=>ART_CHOICES.map(a=>a[0]), get:()=>state.themeArt === "off" ? "off" : "on", set:v=>{ state.themeArt = v; save(); applyTheme(); }},
   backdrop:     {vals:()=>BACKDROPS.map(b=>b[0]), get:()=>document.body.dataset.backdrop || "clean", set:v=>{ state.backdrop = v; save(); applySkin(); }},
   progress_bars:{vals:()=>BAR_STYLES.map(b=>b[0]), get:()=>document.body.dataset.bars || "solid", set:v=>{ state.barStyle = v; save(); applySkin(); }},
@@ -20462,7 +20614,7 @@ function suPaneSteps(){
     {id:"char", n:"Character", done:!!state.username, say:state.username || "No character loaded yet"},
     {id:"rl",   n:"RuneLite",  done:!!state.charExport, say:state.charExport ? "Your game data is imported" : "Nothing imported yet"},
     {id:"prio", n:"Priorities", done:pn > 0, say:pn ? `${pn} set` : "None set yet"},
-    {id:"look", n:"Look", done:true, say:(state.skin === "classic" ? "Classic" : "Terminal") + (th ? ", " + th : "")},
+    {id:"look", n:"Look", done:true, say:skinName() + (th ? ", " + th : "")},
     {id:"ww",   n:"Widgets", done:true, say:ww || "Comes with the Terminal look"},
     {id:"ai",   n:"Claude", done:claudeOn(), say:claudeOn() ? "Connected" : "No key, so answers come from this device"},
   ];
@@ -20574,7 +20726,6 @@ termDef(["graph", "graphs"], "graph [name]", "Puts a heatmap or a graph on Scrol
 // Dungeon (Home as a map of rooms). A look replaces Home's panes while it is picked; nothing is
 // removed, and Usual on the strip above it brings Home back. The drawing code is the lab's, kept
 // whole inside hlkBuild so its short names stay its own; it reads the save each time it draws.
-const HOME_LOOKS = [["rw", "Rose Window", "Stained glass: every skill is a pane"], ["px", "Save Point", "A 16-bit status screen"], ["dg", "Dungeon", "Home as a map of rooms"], ["gh", "Great Hall", "A shield, and a banner for every skill"]];
 const HLK_ICON = "data/mortimer-boot.png", HLK_NARROW = 940;   // under this width a look stacks into one column
 let hlkIcon = "", hlkIconBusy = false, hlkT = null;
 function hlkBuild(ST, host){
@@ -20833,9 +20984,9 @@ function hlkIconLoad(){
   }catch(e){} };
   im.src = HLK_ICON;
 }
-function homeLookId(){ const x = state.homeLook; return HOME_LOOKS.some(l=>l[0] === x) ? x : ""; }
+function homeLookId(){ return SKIN_LOOKS.has(state.skin) ? state.skin : ""; }
 function homeLookReady(){ return !!(state.liveCache && state.liveCache.skills && state.liveCache.skills.overall && state.scroll); }
-function renderHomeLook(){
+function renderHomeLook(play){
   const host = $("#homeLook"), view = $("#view-home"); if(!host || !view) return;
   const id = homeLookId(), ok = !!id && homeLookReady();
   view.classList.toggle("haslook", ok); host.classList.toggle("hidden", !ok);
@@ -20844,17 +20995,10 @@ function renderHomeLook(){
   let look;
   try{ look = hlkBuild(state, host); }
   catch(e){ console.error(e); view.classList.remove("haslook"); host.classList.add("hidden"); return; }
-  const bar = `<div class="hlk-bar"><span>Home look</span>${[["", "Usual"]].concat(HOME_LOOKS).map(l=>`<button type="button" class="${l[0] === id ? "on" : ""}" data-hlk="${l[0]}"${l[2] ? ` title="${escapeHtml(l[2])}"` : ""}>${l[1]}</button>`).join("")}</div>`;
-  host.innerHTML = bar + look[id]();
+  host.innerHTML = look[id]();
   host.__read = look.read; host.__nar = host.clientWidth < HLK_NARROW; host.__id = id;
   if(id === "px") hlkIconLoad();
-}
-function setHomeLook(id){
-  state.homeLook = HOME_LOOKS.some(l=>l[0] === id) ? id : ""; save();
-  const host = $("#homeLook");
-  renderHomeLook();
-  if(host && state.homeLook && !matchMedia("(prefers-reduced-motion: reduce)").matches){ host.classList.add("anim"); clearTimeout(hlkT); hlkT = setTimeout(()=>host.classList.remove("anim"), 1800); }
-  try{ if($("#homeLookPick")) renderLookSettings(); }catch(e){}
+  if(play && !matchMedia("(prefers-reduced-motion: reduce)").matches){ host.classList.add("anim"); clearTimeout(hlkT); hlkT = setTimeout(()=>host.classList.remove("anim"), 1800); }
 }
 function hlkGo(label){
   const want = String(label || "").trim().toLowerCase();
@@ -20867,7 +21011,6 @@ function hlkGo(label){
   host.addEventListener("pointerover", read);
   host.addEventListener("click", e=>{
     read(e);
-    const sw = e.target.closest("[data-hlk]"); if(sw){ setHomeLook(sw.dataset.hlk); return; }
     const go = e.target.closest("[data-hlgo]"); if(go){ hlkGo(go.dataset.hlgo); return; }
     const a = e.target.closest(".cnav a, .px-menu a, .dg-leg a");
     if(a){ const px = a.querySelector(".pxt"); hlkGo(px ? px.getAttribute("aria-label") : a.textContent); return; }
@@ -25941,6 +26084,7 @@ function presetPut(v){
   if(v.weight === 400) delete state.typeWeight; else state.typeWeight = v.weight;
   save(); applyTheme(); applyFont();
   if(skinWas !== v.skin){ try{ renderHomeTerm(); }catch(e){} }
+  try{ renderHomeLook(); }catch(e){}
   try{ if(!$("#settingsWrap").classList.contains("hidden")){ renderFontSeg(); renderLookSettings(); } }catch(e){}
 }
 function presetApply(p){
@@ -26032,16 +26176,10 @@ function renderLookSettings(){
   const tp = $("#themePick"); if(!tp) return;
   settingsHead();
   try{ renderPresets(); }catch(e){ console.error(e); }
-  const sp = $("#skinPick"), skin = state.skin === "classic" ? "classic" : "term";
+  const sp = $("#skinPick"), skin = skinId();
   if(sp){
     sp.innerHTML = SKINS.map(([id,label,sub])=>`<button class="skin-opt ${id===skin?"on":""}" data-setskin="${id}"><b>${label}</b><small>${sub}</small></button>`).join("");
     sp.querySelectorAll("[data-setskin]").forEach(b=>b.onclick=()=>{ setSkin(b.dataset.setskin); renderLookSettings(); });
-  }
-  const hp = $("#homeLookPick");
-  if(hp){
-    const cur = homeLookId();
-    hp.innerHTML = [["", "Usual", "Home as it comes"]].concat(HOME_LOOKS).map(([id, label, sub])=>`<button class="skin-opt ${id === cur ? "on" : ""}" data-sethomelook="${id}"><b>${label}</b><small>${sub}</small></button>`).join("");
-    hp.querySelectorAll("[data-sethomelook]").forEach(b=>b.onclick=()=>setHomeLook(b.dataset.sethomelook));
   }
   const ts = $("#tilesSeg"), tcur = state.tiles === "orderly" ? "orderly" : "mosaic";
   if(ts){
@@ -27508,7 +27646,8 @@ const APP_VERSION = "2.1.1";
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
-  {v:"2.1.1", date:"December 6, 2026", title:"Fireworks for the big quests, and the bank's in and out", notes:[
+  {v:"2.1.1", date:"December 6, 2026", title:"Fireworks for the big quests, the bank's in and out, and four new looks", notes:[
+    "Four new looks in Settings, Look, beside Terminal and Classic: Rose Window, Save Point, Dungeon and Great Hall. Each one restyles the whole app in its own type and frames, and draws Home its own way. Your theme's colours still apply.",
     "Finishing a Grandmaster quest, one of the popular goals or the quest cape now gets fireworks and confetti in your theme's colours.",
     "It plays when you tick the quest, and right after the launch screen when a sync or an import finds it done.",
     "Quests that were already done are not celebrated again, and neither is a large import.",
@@ -29054,7 +29193,7 @@ const SU_VIEW = {
     return `<h3 class="su-h">Look and feel <span class="su-opt">Optional</span></h3>
       <p class="su-p">How the app looks and where things sit. Each one changes as you click, so you can see it straight away, and all of them stay in Settings, Appearance.</p>`
       + grp("Appearance",
-          opt("Look", "Terminal is the new one. Classic is the app as it was.", seg(SKINS, "data-suskin", term ? "term" : "classic"))
+          opt("Look", "Terminal is the new one. Classic is the app as it was. The other four are whole looks of their own.", seg(SKINS, "data-suskin", skinId()))
         + opt("Theme", "The colours, and for most themes a picture on Home.", `<div class="su-themes">${THEMES.map(([id,label,ic])=>`<button class="su-theme ${id===cur?"on":""}" data-sutheme="${id}"><img src="${WIKI+ic}" alt=""><span>${label}</span></button>`).join("")}</div>`)
         + opt("Picture", "The picture a theme carries, behind your character on Home.", seg(ART_CHOICES, "data-suart", state.themeArt === "off" ? "off" : "on"))
         + (term ? opt("Backdrop", "What sits behind the panes. Clean has no pattern. The others are faint ones.", seg(BACKDROPS, "data-subd", document.body.dataset.backdrop || "clean"))
@@ -29207,7 +29346,7 @@ const SU_WIRE = {
     $("#suPLabel").onkeydown = e=>{ if(e.key==="Enter") add(); };
   },
   look: ()=>{
-    $$("#suBody [data-suskin]").forEach(b=>b.onclick=()=>{ setSkin(b.dataset.suskin); suDid("skin", "Look set to " + (b.dataset.suskin === "classic" ? "Classic" : "Terminal")); renderSetup(); });
+    $$("#suBody [data-suskin]").forEach(b=>b.onclick=()=>{ setSkin(b.dataset.suskin); suDid("skin", "Look set to " + skinName()); renderSetup(); });
     $$("#suBody [data-suart]").forEach(b=>b.onclick=()=>{ state.themeArt = b.dataset.suart; save(); applyTheme(); $$("#suBody [data-suart]").forEach(x=>x.classList.toggle("on", x===b)); });
     $$("#suBody [data-subak]").forEach(b=>b.onclick=()=>{ cofferLayoutSet(b.dataset.subak); $$("#suBody [data-subak]").forEach(x=>x.classList.toggle("on", x===b)); });
     const suPick = (attr, b)=>$$(`#suBody [${attr}]`).forEach(x=>x.classList.toggle("on", x===b));
