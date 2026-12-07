@@ -6,7 +6,7 @@ use std::{
 
 // The RuneLite "Character Export" plugin writes one folder per account, each holding these
 // files. The app only ever reads these names, never anything else on disk.
-const CE_FILES: [&str; 7] = [
+const CE_FILES: [&str; 8] = [
   "quests",
   "collection_log",
   "diaries",
@@ -14,6 +14,7 @@ const CE_FILES: [&str; 7] = [
   "character",
   "equipment",
   "bank",
+  "inventory",
 ];
 
 fn modified_ms(p: &Path) -> u64 {
