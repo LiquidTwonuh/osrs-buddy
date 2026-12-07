@@ -9,6 +9,7 @@ a copy of your data — for that, use ⇓ Backup in Settings.
 
 | File | Released |
 |---|---|
+| `Mortimeter-v2.1.1.html` | 6 Dec 2026. Mortimeter 1.1.1 (2.1.1 underneath): fireworks and confetti for the big quests, In and out on Coffer's Bank tab, debug mode by key combo |
 | `Mortimeter-v2.1.html` | 29 Nov 2026. Mortimeter 1.1 (2.1 underneath): the Widget workshop, five heatmap views and More graphs on Scroll, the Debrief as a ledger with Up next, the Pace widget, Sheet and Crest looks for Home's Skills pane, Mortimer changing things when asked |
 | `Mortimeter-v2.0.html` | 20 Nov 2026. Mortimeter 1.0 (2.0 underneath): the new name, the Terminal look, the console, Coffer, Skills and Upgrades, the launch screen and tour, Settings as a rail |
 | `OSRS-Buddy-v1.7.html` | 24 Sep 2026 — RuneLite auto-sync, Achievements, The Map, XP counted on the right day |

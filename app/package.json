@@ -1,7 +1,7 @@
 {
   "name": "mortimeter-app",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.1.1",
   "scripts": {
     "sync": "node -e \"const d=require('fs');d.mkdirSync('dist/data',{recursive:true});if(d.existsSync('../data/quest-steps.json'))d.copyFileSync('../data/quest-steps.json','dist/data/quest-steps.json');if(d.existsSync('../data/mortimer-boot.png'))d.copyFileSync('../data/mortimer-boot.png','dist/data/mortimer-boot.png');const fs=require('fs');fs.copyFileSync('../OSRS-Buddy.html','dist/index.html');fs.copyFileSync('../sw.js','dist/sw.js');console.log('dist/index.html + dist/sw.js <- OSRS-Buddy.html, sw.js')\"",
     "build": "npm run sync && tauri build",
