@@ -1110,6 +1110,46 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   .vt-row{display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:10px; border:1px solid var(--border); background:var(--inset)}
   .vt-ico{width:28px; height:28px; object-fit:contain; flex:none; image-rendering:pixelated}
   .vt-val{text-align:right; font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums}
+  /* in and out: what moved between looks at the export, by item, with the game's own icons */
+  .vf-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .vf-top h3{margin:0}
+  .vf-top .seg{margin:0 0 0 auto}
+  .vf-sum{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin:12px 0 2px}
+  .vf-stat{padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:var(--inset); min-width:0}
+  .vf-stat span{display:block; font-size:11.5px; color:var(--muted)}
+  .vf-stat b{display:block; font-family:var(--font-display); font-size:21px; line-height:1.25; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .vf-stat.net{border-color:var(--gold3)}
+  .vf-stat.net b{color:var(--gold)}
+  .vf-cols{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin-top:12px}
+  .vf-col{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .vf-h{display:flex; justify-content:space-between; gap:8px; font-size:10.5px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted)}
+  .vf-row{display:flex; align-items:center; gap:10px; padding:6px 10px; border-radius:10px; border:1px solid var(--border); background:var(--inset); min-width:0}
+  .vf-row b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .vf-row .gp{margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .vf-row button{flex:none}
+  .vf-none{padding:14px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); font-size:12.5px; text-align:center}
+  .vf-days{display:flex; gap:3px; margin-top:16px}
+  .vf-day{flex:1; min-width:4px; display:flex; flex-direction:column}
+  .vf-day span{height:30px; display:flex}
+  .vf-day .up{align-items:flex-end; border-bottom:1px solid var(--border)}
+  .vf-day i{display:block; width:100%; background:currentColor; border-radius:3px 3px 0 0}
+  .vf-day .dn i{border-radius:0 0 3px 3px}
+  .vf-day.now .up{border-bottom-color:var(--gold)}
+  .vf-away{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px}
+  .vf-chip{display:inline-flex; align-items:center; gap:6px; padding:3px 4px 3px 8px; border:1px solid var(--border); border-radius:999px; background:var(--inset); font-size:12px}
+  .vf-chip img{width:20px; height:18px; object-fit:contain; image-rendering:pixelated}
+  .vf-chip button{border:0; background:none; color:var(--muted); cursor:pointer; padding:0 5px; font-size:14px; line-height:1}
+  .vf-chip button:hover{color:var(--red)}
+  @keyframes vfIn{from{opacity:0; transform:translateY(6px)}}
+  @keyframes vfGrow{from{transform:scaleY(0)}}
+  @media (prefers-reduced-motion:no-preference){
+    .vf-body .vf-stat, .vf-body .vf-row, .vf-body .vf-chip{animation:vfIn .34s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i, 0) * 26ms)}
+    .vf-day i{animation:vfGrow .5s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i, 0) * 22ms)}
+    .vf-day .up i{transform-origin:bottom} .vf-day .dn i{transform-origin:top}
+    .vf-row{transition:opacity .22s ease, transform .22s ease}
+    .vf-row.gone{opacity:0; transform:translateX(10px)}
+  }
+  @media (max-width:760px){ .vf-sum{grid-template-columns:repeat(2, minmax(0, 1fr))} .vf-cols{grid-template-columns:minmax(0, 1fr)} .vf-top .seg{margin-left:0} }
   /* the bank window: our own frame, the game's stack-number colours, icons from RuneLite's cache */
   .bk{padding:0; overflow:hidden}
   .bk-head{display:flex; align-items:center; gap:14px; padding:12px 16px; border-bottom:1px solid var(--border); flex-wrap:wrap}
@@ -2206,9 +2246,31 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
   @keyframes celebShine{to{background-position:300% 0}}
   .celeb-more{margin-top:12px; display:flex; flex-direction:column; gap:3px; font-size:12.5px; color:var(--muted)}
   .celeb-btn{margin-top:16px}
+  /* a big quest: the theme's own colours across the name */
+  .celeb-card.quest{border-color:var(--gold)}
+  .celeb-card.quest .celeb-icon{color:var(--gold)}
+  .celeb-card.quest h2{background:linear-gradient(92deg, var(--gold), var(--text), var(--acc2, var(--gold)), var(--text), var(--gold));
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:celebShine 2.4s linear infinite}
   @media (prefers-reduced-motion: reduce){
-    .celeb-card, .celeb-icon, .celeb-card.nn h2{animation:none}
+    .celeb-card, .celeb-icon, .celeb-card.nn h2, .celeb-card.quest h2{animation:none}
   }
+  /* debug mode: the corner panel (left, right, down, down, down, up) */
+  #dbgPanel{position:fixed; right:12px; bottom:calc(12px + var(--dh, 0px)); z-index:9400; width:300px; max-width:calc(100vw - 24px); padding:10px 12px 12px;
+    display:flex; flex-direction:column; gap:7px; font:12px/1.45 var(--fm, ui-monospace, Consolas, monospace); color:var(--text);
+    background:var(--panel); border:1px solid var(--gold-dim); box-shadow:0 14px 40px rgba(0,0,0,.5); animation:dbgIn .22s ease both}
+  #dbgPanel.shut{width:auto; padding:0; border-color:var(--border)}
+  #dbgPanel button{font:inherit; color:var(--text); background:none; border:1px solid var(--border); border-radius:0; padding:3px 8px; min-height:0; margin:0;
+    cursor:pointer; box-shadow:none; transition:color .14s, border-color .14s}
+  #dbgPanel button:hover, #dbgPanel button:focus-visible{color:var(--gold); border-color:var(--gold); outline:0}
+  #dbgPanel.shut button{border:0; padding:5px 10px; color:var(--muted)}
+  #dbgPanel .dbg-h{display:flex; align-items:baseline; gap:8px}
+  #dbgPanel .dbg-h b{color:var(--gold)}
+  #dbgPanel .dbg-h span{flex:1; min-width:0; color:var(--muted); font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #dbgPanel .dbg-s{color:var(--muted); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; margin-top:2px}
+  #dbgPanel .dbg-r{display:flex; flex-wrap:wrap; gap:5px}
+  @keyframes dbgIn{from{opacity:0; transform:translateY(8px)}}
+  @media (prefers-reduced-motion: reduce){ #dbgPanel{animation:none} }
   /* settings modal */
   #settingsWrap{position:fixed; inset:0; z-index:80}
   #settingsBack{position:absolute; inset:0; background:rgba(0,0,0,.55)}
@@ -7914,6 +7976,7 @@ function saveMirror(force){
 let saveFailed = false;
 function save(){
   if(saveLock) return;        // the state didn't load; writing now would bury the real thing
+  qcLater();                  // a big quest newly done gets its fireworks, however it was marked
   state.__savedAt = Date.now();   // so two copies of the state can be told apart by age
   try{
     localStorage.setItem(LS_KEY, JSON.stringify(state));
@@ -13226,7 +13289,8 @@ function milestoneKeys(skills){
   return keys;
 }
 function milestoneInfo(key){
-  const [kind, val] = key.split(":");
+  const ci = key.indexOf(":"), kind = ci < 0 ? key : key.slice(0, ci), val = ci < 0 ? "" : key.slice(ci + 1);
+  if(kind==="quest")  return qcInfo(val);
   // the game's own wording — anyone who's seen a 99 knows this line
   if(kind==="99")     return {tier:"nn", icon:"🎆", title:"99 "+nice(val), skill:val,
                               sub:"Congratulations, you've just advanced your "+nice(val)+" level."};
@@ -13285,31 +13349,32 @@ async function scanMilestones(){
 
 // ---- the celebration ----
 // One canvas, two behaviours: confetti drifts down (gold/diamond), fireworks launch
-// and burst (a 99). Stops itself when everything has settled — no idle animation loop.
+// and burst (a 99). A big quest gets both at once, in the colours it is handed (the theme's).
 const CELEB_PALETTE = {
   gold:    ["#ffd23f","#ffe27a","#e8a92b","#fff4c4","#c98f18"],
   diamond: ["#ffffff","#bff0ff","#7fd8ff","#5ec9f5","#eafaff"],
   nn:      ["#ffd23f","#ffffff","#ff9f1c","#fff8d0","#ffb400","#ffe27a"],
 };
-let celebRAF = null, celebTimer = null;
+let celebRAF = null, celebTimer = null, celebQueue = [];
 function celebStop(){
   if(celebRAF){ cancelAnimationFrame(celebRAF); celebRAF=null; }
-  if(celebTimer){ clearInterval(celebTimer); celebTimer=null; }
+  if(celebTimer){ [].concat(celebTimer).forEach(t=>clearInterval(t)); celebTimer=null; }
 }
-function celebRun(tier){
+function celebRun(tier, own){
   const cv = $("#celebCanvas"); if(!cv) return;
   const ctx = cv.getContext("2d");
   const dpr = Math.min(window.devicePixelRatio||1, 2);
   const W = cv.width = innerWidth*dpr, H = cv.height = innerHeight*dpr;
   cv.style.width = innerWidth+"px"; cv.style.height = innerHeight+"px";
-  const pal = CELEB_PALETTE[tier] || CELEB_PALETTE.gold;
+  const pal = own && own.length >= 3 ? own : CELEB_PALETTE[tier] || CELEB_PALETTE.gold;
+  const fw = tier==="nn" || tier==="quest", conf = tier!=="nn", timers = [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = () => pal[(Math.random()*pal.length)|0];
   const bits = [], rockets = [];
   let shock = [];
   const PX = 3;   // particle grid, in CSS px — the chunky-sprite look
 
-  if(tier==="nn"){
+  if(fw){
     // Real fireworks: rockets with trails, big multi-stage bursts, shockwave rings,
     // a screen flash on detonation, and stragglers that crackle a beat later.
     const burstAt = (x,y,col)=>{
@@ -13343,9 +13408,10 @@ function celebRun(tier){
     launch(reduced?2:4);
     // keep launching for as long as the card is open — the show waits for you
     var keepLaunching = ()=>{ if(!celebRAF) return; launch(2 + ((Math.random()*3)|0)); };
-    var launchTimer = setInterval(()=>{ if(rockets.filter(r=>!r.burst).length < 5) keepLaunching(); }, 620);
+    timers.push(setInterval(()=>{ if(rockets.filter(r=>!r.burst).length < (conf ? 4 : 5)) keepLaunching(); }, conf ? 760 : 620));
     var doBurst = burstAt;
-  } else {
+  }
+  if(conf){
     // Confetti keeps falling for as long as the card is open, with sparkles drifting
     // up through it — a held moment rather than a one-shot burst.
     const spawn = (n, above)=>{ for(let i=0;i<n;i++) bits.push({
@@ -13356,15 +13422,15 @@ function celebRun(tier){
       flip:Math.random()*Math.PI, vf:0.08+Math.random()*0.13,
       sway:Math.random()*Math.PI, col:pick(),
       streamer:Math.random()<0.25}); };
-    spawn(tier==="diamond" ? 240 : 170, false);
-    var launchTimer = reduced ? null : setInterval(()=>{
+    spawn(tier==="diamond" ? 240 : tier==="quest" ? 120 : 170, false);
+    if(!reduced) timers.push(setInterval(()=>{
       if(!celebRAF) return;
-      spawn(tier==="diamond" ? 26 : 18, true);
+      spawn(tier==="diamond" ? 26 : tier==="quest" ? 12 : 18, true);
       // a few slow motes rising the other way — catches the eye without adding noise
       for(let i=0;i<4;i++) bits.push({
         x:Math.random()*W, y:H+10*dpr, vx:(Math.random()-.5)*0.5*dpr, vy:-(0.5+Math.random()*0.9)*dpr,
         r:(1.6+Math.random()*2.2)*dpr, life:1, decay:0.004, col:pick(), spark:true, twinkle:true});
-    }, 420);
+    }, 420));
   }
 
   let frame = 0;
@@ -13372,7 +13438,7 @@ function celebRun(tier){
     frame++;
     ctx.clearRect(0,0,W,H);
 
-    if(tier==="nn"){
+    if(fw){
       // No full-screen flash: it whited out the room. The game's fireworks are bright
       // sprites against a dark sky, not a camera bulb.
       ctx.globalCompositeOperation = "lighter";
@@ -13408,6 +13474,7 @@ function celebRun(tier){
     for(let i=bits.length-1;i>=0;i--){
       const b=bits[i];
       if(b.spark){
+        if(fw) ctx.globalCompositeOperation = "lighter";
         b.x+=b.vx; b.y+=b.vy;
         b.vy += 0.075*dpr; b.vx*=0.982; b.vy*=0.982;
         b.life -= b.decay;
@@ -13426,6 +13493,7 @@ function celebRun(tier){
         ctx.globalAlpha = a*0.9;
         ctx.fillRect(gx-rr/2, gy-rr/2, rr, rr);
       } else {
+        if(fw) ctx.globalCompositeOperation = "source-over";   // paper, not light
         b.sway += 0.05;
         b.x += b.vx + Math.sin(b.sway)*0.8*dpr;
         b.y += b.vy; b.vy += 0.022*dpr;
@@ -13449,10 +13517,124 @@ function celebRun(tier){
     celebRAF = requestAnimationFrame(tick);
   };
   celebStop();
-  celebTimer = launchTimer || null;
+  celebTimer = timers.length ? timers : null;
   tick();
 }
-function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); }
+// One card at a time: anything that arrived while a card was open is shown when it closes.
+function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); const next = celebQueue.shift(); if(next) setTimeout(()=>showCelebration(next), 260); }
+
+// ---- big quests ----
+// The Grandmaster quests, the popular goals and the quest cape get fireworks and confetti when they
+// turn up done: ticked by hand anywhere, or found done by a sync or an import (save() asks for the
+// check, so no way of marking a quest is missed). It waits for the launch screen to close, so a quest
+// finished since the last visit is the first thing seen after Let's go. Whatever was already done the
+// first time this runs is recorded quietly, and so is a change of ten or more quests at once or more
+// than three big ones: that is history being filled in, not news.
+// state.questCeleb: quest -> the day it was celebrated, or "pre". "__ALL__" is the quest cape.
+var qcT = null;
+function qcBig(n, db){ const q = db && db.quests[n]; return !!q && (q.difficulty === "Grandmaster" || QP_SUGGEST.includes(n)); }
+function qcInfo(n){
+  const cape = n === "__ALL__", db = questDB(), q = !cape && db ? db.quests[n] : null, look = QP_GOAL_LOOK[n];
+  const tok = t=>{ try{ return getComputedStyle(document.body).getPropertyValue(t).trim(); }catch(e){ return ""; } };
+  const pal = [tok("--gold"), tok("--acc2"), tok("--k-c"), tok("--k-y"), "#ffffff", look && look[0]].filter(c=>/^#[0-9a-f]{3,8}$/i.test(c || ""));
+  const diff = q && q.difficulty && isNaN(+q.difficulty) ? q.difficulty + " quest complete" : "Quest complete";
+  return {tier:"quest", icon:look ? look[1] : "✦", title:cape ? "Quest cape" : qpLabel(n), quest:n, pal, sub:cape ? "Every quest complete" : diff};
+}
+function qcStore(){ return state.questCeleb || (state.questCeleb = {}); }
+function qcLater(ms){ clearTimeout(qcT); qcT = setTimeout(()=>{ try{ qcCheck(); }catch(e){ console.error(e); } }, ms || 400); }
+function qcCheck(){
+  const db = questDB(); if(!db || !db.order || !db.order.length) return;
+  const store = qcStore(), big = db.order.filter(n=>qcBig(n, db));
+  const capeDone = db.order.every(questDone), total = Object.keys(state.questsDone || {}).length;
+  if(!state.questCelebAt){
+    big.forEach(n=>{ if(questDone(n)) store[n] = "pre"; });
+    if(capeDone) store.__ALL__ = "pre";
+    state.questCelebAt = Date.now(); state.questCelebN = total; save(); return;
+  }
+  // unticked again: forget it, so finishing it for real still counts
+  let changed = false;
+  Object.keys(store).forEach(n=>{ if(n === "__ALL__" ? !capeDone : !questDone(n)){ delete store[n]; changed = true; } });
+  const fresh = big.filter(n=>questDone(n) && !store[n]);
+  if(capeDone && !store.__ALL__) fresh.push("__ALL__");
+  const jump = total - (state.questCelebN || 0);
+  if(!fresh.length){ if(changed || jump){ state.questCelebN = total; save(); } return; }
+  if($("#mtBoot") || $("#mtTour")){ qcLater(600); return; }   // the launch screen and the tour first
+  const iso = todayISO();
+  fresh.forEach(n=>{ store[n] = iso; });
+  state.questCelebN = total; save();
+  if(fresh.length > 3 || jump >= 10) return;
+  const w = n=>n === "__ALL__" ? 2 : db.quests[n].difficulty === "Grandmaster" ? 1 : 0;
+  showCelebration(fresh.sort((a, b)=>w(b) - w(a)).map(n=>({key:"quest:" + n, iso})));
+}
+
+// ---- debug mode ----
+// Left, right, down, down, down, up, anywhere in the app (Josh, 2026-12-04). It is the same switch as
+// developer mode below, which a phone reaches with five taps on the version. While it is on, a small
+// panel sits in the corner whose buttons fire the celebrations, as often as wanted. The two under
+// "The real check" go through qcCheck itself: one finished big quest is forgotten and found again.
+const DBG_COMBO = ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"];
+let dbgKeys = [];
+document.addEventListener("keydown", e=>{
+  if(!/^Arrow/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey){ dbgKeys = []; return; }
+  dbgKeys.push(e.key); if(dbgKeys.length > DBG_COMBO.length) dbgKeys.shift();
+  if(dbgKeys.length < DBG_COMBO.length || !dbgKeys.every((k, i)=>k === DBG_COMBO[i])) return;
+  dbgKeys = [];
+  try{ if(RG.playing) return; }catch(err){}      // the rhythm game is all arrows
+  dbgSet(!devOn());
+}, true);
+function dbgSet(on){
+  state.devMode = !!on; if(on) state.dbgShut = false;
+  save(); renderDevSection();
+  toast(on ? "Debug mode on" : "Debug mode off");
+}
+function dbgForget(){
+  const db = questDB(), done = db ? db.order.filter(n=>qcBig(n, db) && questDone(n)) : [];
+  if(!done.length){ toast("No big quest is ticked yet, so there is nothing to find again", true); return false; }
+  if(!state.questCelebAt) qcCheck();
+  delete qcStore()[done[Math.floor(Math.random() * done.length)]];
+  state.questCelebN = Object.keys(state.questsDone || {}).length;
+  return true;
+}
+function dbgFire(what){
+  const db = questDB(), iso = todayISO(), big = db ? db.order.filter(n=>qcBig(n, db)) : [];
+  const any = not=>{ const l = big.filter(n=>n !== not); return l.length ? l[Math.floor(Math.random() * l.length)] : "Dragon Slayer II"; };
+  const best = live && live.skills ? Object.keys(live.skills).filter(k=>k !== "overall").sort((a, b)=>live.skills[b].level - live.skills[a].level)[0] : "slayer";
+  if(what === "open" || what === "shut"){ state.dbgShut = what === "shut"; save(); dbgPanel(); return; }
+  if(what === "off"){ dbgSet(false); return; }
+  if(what === "recheck"){ if(dbgForget()) qcCheck(); return; }
+  if(what === "reboot"){ if(dbgForget()){ closeCeleb(); bootPlay({replay:true}); qcLater(300); } return; }
+  if(what === "flow"){ vaultFlowFake(); return; }
+  if(what === "flowclear"){ if(state.vault) delete state.vault.flow; save(); vaultFlowCheck().then(()=>vaultFlowPaint()); toast("In and out starts counting again from now"); return; }
+  const items = what === "qrand" ? [{key:"quest:" + any("Dragon Slayer II"), iso}]
+    : what === "qmulti" ? [{key:"quest:Dragon Slayer II", iso}, {key:"quest:" + any("Dragon Slayer II"), iso}]
+    : what === "nn" ? [{key:"99:" + best, iso}]
+    : what === "gold" ? [devNextMilestone()]
+    : what === "diamond" ? [{key:"total:2000", iso}]
+    : what === "multi" ? [{key:"99:" + best, iso}, devNextMilestone(), {key:"combat:100", iso}]
+    : [{key:what, iso}];
+  showCelebration(items, true);
+}
+function dbgPanel(){
+  let el = $("#dbgPanel");
+  if(!devOn()){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement("div"); el.id = "dbgPanel"; document.body.appendChild(el);
+    el.onclick = e=>{ const b = e.target.closest("[data-dbg]"); if(b) dbgFire(b.dataset.dbg); };
+  }
+  const shut = !!state.dbgShut, bt = (k, t, tip)=>`<button type="button" data-dbg="${k}"${tip ? ` title="${tip}"` : ""}>${t}</button>`;
+  el.classList.toggle("shut", shut);
+  el.innerHTML = shut ? bt("open", "debug", "Open the debug panel") : `
+    <div class="dbg-h"><b>debug mode</b><span>left right down down down up</span>${bt("shut", "hide", "Fold the panel away")}</div>
+    <div class="dbg-s">Big quest</div>
+    <div class="dbg-r">${bt("quest:Dragon Slayer II", "Dragon Slayer II")}${bt("qrand", "Another one")}${bt("quest:__ALL__", "Quest cape")}${bt("qmulti", "Two at once")}</div>
+    <div class="dbg-s">Other celebrations</div>
+    <div class="dbg-r">${bt("nn", "A 99")}${bt("gold", "Total level")}${bt("diamond", "Landmark")}${bt("multi", "Several at once")}</div>
+    <div class="dbg-s">The real check</div>
+    <div class="dbg-r">${bt("recheck", "As if it just synced", "Forgets one finished big quest and runs the check that finds it")}${bt("reboot", "Launch screen first", "The same, behind the launch screen: it plays after Let's go")}</div>
+    <div class="dbg-s">Bank in and out</div>
+    <div class="dbg-r">${bt("flow", "Pretend a bank trip", "Adds made-up lines to today's in and out: three items come in, three go out")}${bt("flowclear", "Start counting over", "Forgets the in and out ledger and anything marked Stored")}</div>
+    <div class="dbg-r">${bt("off", "Turn debug mode off")}</div>`;
+}
 
 // ---- developer mode ----
 // Hidden behind five taps on the version badge: celebrations and history scans are
@@ -13460,6 +13642,7 @@ function closeCeleb(){ $("#celebWrap").classList.add("hidden"); celebStop(); }
 let devTaps = 0, devTapT = null;
 function devOn(){ return !!state.devMode; }
 function renderDevSection(){
+  try{ dbgPanel(); }catch(e){}
   // Bud is shelved until he answers well; developer mode keeps him reachable (nav, and the Ask
   // buttons in the skill and boss cards through body.dev)
   const nav = $("#navAsk"); if(nav) nav.classList.toggle("hidden", !devOn());
@@ -13526,10 +13709,11 @@ function devTap(){
   }
 }
 // `items` = [{key, iso}] crossed since last time. One card, however many milestones.
-function showCelebration(items){
+function showCelebration(items, now){
   if(!items || !items.length) return;
+  if(!now && !$("#celebWrap").classList.contains("hidden")){ celebQueue.push(items); return; }
   const infos = items.map(i=>Object.assign({}, milestoneInfo(i.key), {iso:i.iso}));
-  const rank = {gold:0, diamond:1, nn:2};
+  const rank = {gold:0, diamond:1, nn:2, quest:3};
   infos.sort((a,b)=>rank[b.tier]-rank[a.tier]);
   const top = infos[0], rest = infos.slice(1);
   const card = $("#celebCard");
@@ -13542,7 +13726,7 @@ function showCelebration(items){
     <button class="primary celeb-btn" id="celebOk">${top.tier==="nn"?"Bask in it":"Nice"}</button>`;
   $("#celebWrap").classList.remove("hidden");
   $("#celebOk").onclick = closeCeleb;
-  celebRun(top.tier);
+  celebRun(top.tier, top.pal);
 }
 $("#celebBack").onclick = closeCeleb;
 $("#rgPick").onclick = ()=>$("#rgFile").click();
@@ -20172,7 +20356,7 @@ const COFFER_SECTIONS = [
 ];
 const COFFER_BLURB = {
   earn:  "Every money maker the wiki lists, measured against your own levels. Answer a few questions and it shows the ones worth your time.",
-  vault: "Your bank, valued at today's prices and tracked over time. It updates whenever you open your bank in game.",
+  vault: "Your bank, valued at today's prices and tracked over time, with what came in and what went out. It updates whenever you open your bank in game.",
   flip:  "What the Grand Exchange is paying right now: buy and sell prices, the margin after tax, and how much actually trades.",
   runs:  "Your routine: farm runs by patch, bird houses and the dailies you choose, with what each costs, pays and teaches, on the game's clock.",
 };
@@ -20242,7 +20426,9 @@ function itemPrice(id){
 function itemName(id){
   if(id === 995) return "Coins";
   if(id === 13204) return "Platinum tokens";
-  const m = priceMap(); return m && m.items[id] ? m.items[id][0] : "Item " + id;
+  const m = priceMap(); if(m && m.items[id]) return m.items[id][0];
+  const own = state.vault && state.vault.inm;          // untradeables: the name the export gave
+  return own && own[id] ? own[id] : "Item " + id;
 }
 function itemIcon(id){ return `https://static.runelite.net/cache/item/icon/${id}.png`; }
 // the GE's 1% tax on a sale, floored, capped at 5m, and skipped on anything under 50 gp
@@ -20269,6 +20455,7 @@ async function vaultData(force){
   bankBusy = true;
   await priceMapEnsure();
   await priceLatestEnsure(force);
+  try{ await vaultFlowCheck(true); }catch(e){ console.error(e); }
   bankBusy = false;
   renderVault();
 }
@@ -20301,6 +20488,193 @@ function vaultChange(sinceMs){
   if(!base) base = h[0];
   if(base.t > cut && h.length < 2) return null;
   return {diff: cur - base.v, pct: base.v ? (cur-base.v)/base.v*100 : 0};
+}
+// ---- in and out ----
+// What you hold is one pile: bank, backpack and worn gear, counted by item. Whenever the export
+// changes, the difference from the pile seen last goes on today's line of the ledger, valued at
+// the price at that moment, so a day reads as what came in and what went out. Something put where
+// the export can't see (a looting bag, the seed vault, the house) can be marked as stored: it
+// stays in the pile until it turns up again. Prices moving is kept apart from things moving.
+const VF_KEEP = 31, VF_FULL = 8, VF_OLD_ROWS = 40, VF_SHOW = 8, VF_SKIP = {20594:1};   // days kept, days kept whole, rows kept on older days, rows shown, bank fillers
+const VF_RANGES = [["day", "Today", 1], ["week", "7 days", 7], ["month", "30 days", 30]];
+let vfRange = "day", vfMore = {}, vfBusy = false;
+function vaultFlow(){ const v = state.vault = state.vault || {}; const f = v.flow = v.flow || {}; f.days = f.days || []; f.away = f.away || {}; return f; }
+function vaultSources(){ const ce = state.charExport || {}; return (Array.isArray(ce.bank) ? "b" : "") + (Array.isArray(ce.inv) ? "i" : "") + (Array.isArray(ce.equipment) ? "w" : ""); }
+function vaultSeen(){   // everything the export can see, summed by item
+  const ce = state.charExport || {}, q = {};
+  const add = (id, n)=>{ if(id > 0 && n > 0 && !VF_SKIP[id]) q[id] = (q[id] || 0) + n; };
+  (ce.bank || []).forEach(x=>{ if(x) add(x[0], x[1]); });
+  (ce.inv || []).forEach(x=>{ if(x) add(x[0], x[1]); });
+  (ce.equipment || []).forEach(i=>{ if(i) add(i.id, i.quantity || 1); });
+  return q;
+}
+function vaultWorth(q){ let t = 0; for(const id in q) t += itemPrice(+id) * q[id]; return t; }
+function vaultHeld(){ return vaultWorth(vaultSeen()) + vaultWorth(vaultFlow().away); }
+function vaultFlowTrim(){
+  const f = vaultFlow();
+  if(f.days.length > VF_KEEP) f.days.splice(0, f.days.length - VF_KEEP);
+  f.days.slice(0, Math.max(0, f.days.length - VF_FULL)).forEach(day=>{
+    const ids = Object.keys(day.m); if(ids.length <= VF_OLD_ROWS) return;
+    ids.sort((a, b)=>Math.abs(day.m[b][1]) - Math.abs(day.m[a][1]));
+    day.o = day.o || [0, 0];
+    ids.slice(VF_OLD_ROWS).forEach(id=>{ const gp = day.m[id][1]; day.o[gp >= 0 ? 0 : 1] += gp; delete day.m[id]; });
+  });
+}
+function vaultFlowToday(worthBefore){
+  const f = vaultFlow(), iso = isoDate(new Date()); let day = f.days[f.days.length - 1];
+  if(!day || day.d !== iso){ day = {d:iso, v0:Math.round(worthBefore), v1:Math.round(worthBefore), m:{}}; f.days.push(day); vaultFlowTrim(); }
+  return day;
+}
+function vaultFlowAdd(day, id, n){
+  if(!n) return;
+  const r = day.m[id] || (day.m[id] = [0, 0]);
+  r[0] += n; r[1] = Math.round(r[1] + n * itemPrice(+id));
+  if(!r[0]) delete day.m[id];
+}
+function vaultFlowShown(){ return state.lastView === "coffer" && cofferSec() === "vault"; }
+// Compares the pile with the one seen last and writes the difference down. Needs prices, so with
+// none to hand it leaves the comparison for the next look instead of writing zeros.
+async function vaultFlowCheck(quiet){
+  const ce = state.charExport; if(vfBusy || !ce || !Array.isArray(ce.bank)) return false;
+  const f = vaultFlow(), src = vaultSources(), acct = ce.account || "";
+  const rebase = ()=>{ const q = vaultSeen(); f.base = {src, acct, t:Date.now(), q:Object.keys(q).map(id=>[+id, q[id]])}; };
+  if(!f.base || f.base.acct !== acct){ f.days = []; f.away = {}; f.since = Date.now(); rebase(); save(); if(!quiet && vaultFlowShown()) vaultFlowPaint(); return false; }
+  if(f.base.src !== src){ rebase(); save(); if(!quiet && vaultFlowShown()) vaultFlowPaint(); return false; }   // a file joined or left: nothing moved, compare from here
+  const diff = ()=>{
+    const now = vaultSeen(), was = {}, d = {};
+    f.base.q.forEach(x=>{ if(x[1] > 0) was[x[0]] = x[1]; });
+    for(const id in now) if(now[id] !== (was[id] || 0)) d[id] = now[id] - (was[id] || 0);
+    for(const id in was) if(!(id in now)) d[id] = -was[id];
+    return {d, was};
+  };
+  if(!Object.keys(diff().d).length) return false;
+  vfBusy = true;
+  try{
+    if(!priceLatest || Date.now() - priceAt > 30*60e3){ await priceMapEnsure(); await priceLatestEnsure(); }
+    if(!priceLatest) return false;
+    const ce2 = state.charExport || {};
+    if(vaultSources() !== f.base.src || (ce2.account || "") !== f.base.acct) return false;
+    const {d, was} = diff();
+    if(!Object.keys(d).length) return false;
+    const day = vaultFlowToday(vaultWorth(was) + vaultWorth(f.away));
+    for(const id in d){
+      let n = d[id];
+      if(n > 0 && f.away[id]){ const back = Math.min(n, f.away[id]); f.away[id] -= back; if(!f.away[id]) delete f.away[id]; n -= back; }   // it came back from where it was stored
+      vaultFlowAdd(day, id, n);
+    }
+    rebase();
+    day.v1 = Math.round(vaultHeld()); day.t = Date.now();
+    save();
+    if(!quiet && vaultFlowShown()) vaultFlowPaint();
+    return true;
+  }finally{ vfBusy = false; }
+}
+function vaultDayGp(day){ let a = 0, b = 0; for(const id in day.m){ const gp = day.m[id][1]; if(gp >= 0) a += gp; else b += gp; } if(day.o){ a += day.o[0]; b += day.o[1]; } return [a, b]; }
+function vaultFlowRange(){
+  const f = vaultFlow(), n = (VF_RANGES.find(r=>r[0] === vfRange) || VF_RANGES[0])[2];
+  const from = isoDate(new Date(Date.now() - (n - 1) * 86400e3));
+  const days = f.days.filter(d=>d.d >= from), before = f.days.filter(d=>d.d < from).pop();
+  const m = {}, other = [0, 0];
+  days.forEach(day=>{
+    for(const id in day.m){ const r = m[id] || (m[id] = [0, 0]); r[0] += day.m[id][0]; r[1] += day.m[id][1]; }
+    if(day.o){ other[0] += day.o[0]; other[1] += day.o[1]; }
+  });
+  const rows = Object.keys(m).filter(id=>m[id][0]).map(id=>({id:+id, n:m[id][0], gp:Math.round(m[id][1])}));
+  const ins = rows.filter(r=>r.n > 0).sort((a, b)=>b.gp - a.gp), outs = rows.filter(r=>r.n < 0).sort((a, b)=>a.gp - b.gp);
+  const sum = l => l.reduce((a, r)=>a + r.gp, 0);
+  const inGp = sum(ins) + other[0], outGp = sum(outs) + other[1], net = inGp + outGp;
+  const start = days.length ? days[0].v0 : before ? before.v1 : null;
+  const held = priceLatest ? vaultHeld() : null;
+  return {ins, outs, other, inGp, outGp, net, held, price: start != null && held != null ? Math.round(held - start - net) : null};
+}
+function vaultFlowHtml(){
+  const f = vaultFlow(), src = vaultSources(), ce = state.charExport || {};
+  const signed = (v, cls)=>`<b class="${cls || (v > 0 ? "vt-up" : v < 0 ? "vt-down" : "")}">${v > 0 ? "+" : ""}${gpShort(v)}</b>`;
+  const seg = `<div class="seg">${VF_RANGES.map(r=>`<button type="button" class="${r[0] === vfRange ? "on" : ""}" data-vfrange="${r[0]}">${r[1]}</button>`).join("")}</div>`;
+  const parts = [src.includes("b") ? "bank" : "", src.includes("i") ? "backpack" : "", src.includes("w") ? "worn gear" : ""].filter(Boolean);
+  const head = `<div class="vf-top"><h3>In and out</h3><span class="small muted">what moved, ${parts.join(parts.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1")} counted together</span>${f.base ? seg : ""}</div>`;
+  if(!f.base) return `<div class="panel vf" id="vfPanel">${head}<div class="vf-none" style="margin-top:12px">Counting starts with the next look at your RuneLite files. From then on, whatever comes in or goes out is listed here.</div></div>`;
+  const R = vaultFlowRange(), word = vfRange === "day" ? "today" : vfRange === "week" ? "in the last 7 days" : "in the last 30 days";
+  const row = (r, i, side)=>{
+    const each = r.n ? Math.round(Math.abs(r.gp) / Math.abs(r.n)) : 0;
+    return `<div class="vf-row" style="--i:${Math.min(i, 12) + 4}"><img class="vt-ico" src="${itemIcon(r.id)}" alt="" loading="lazy">
+      <div class="grow" style="min-width:0"><b>${escapeHtml(itemName(r.id))}</b><div class="small muted">${r.n > 0 ? "+" : "-"}${fmt(Math.abs(r.n))}${each && r.id !== 995 ? ` · ${fmt(each)} gp each` : ""}</div></div>
+      <div class="gp ${r.gp > 0 ? "vt-up" : r.gp < 0 ? "vt-down" : "muted"}">${r.gp ? (r.gp > 0 ? "+" : "") + gpShort(r.gp) : "no price"}</div>
+      ${side === "out" ? `<button type="button" class="ghost small" data-vfaway="${r.id}" data-n="${-r.n}" title="Still yours, somewhere the export can't see, like a looting bag, the seed vault or your house. It stays in your total and comes off this list when it turns up again.">Stored</button>` : ""}</div>`;
+  };
+  const col = (side, list, gp, extra)=>{
+    const all = !!vfMore[side], shown = all ? list : list.slice(0, VF_SHOW);
+    return `<div class="vf-col"><div class="vf-h"><span>${side === "in" ? "Came in" : "Went out"}</span><span>${list.length ? fmt(list.length) + (list.length === 1 ? " item" : " items") : ""}</span></div>
+      ${shown.map((r, i)=>row(r, i, side)).join("") || `<div class="vf-none">Nothing ${side === "in" ? "came in" : "went out"} ${word}.</div>`}
+      ${extra ? `<div class="vf-row" style="--i:14"><div class="grow"><b>Smaller items</b><div class="small muted">from days more than a week back</div></div><div class="gp ${extra > 0 ? "vt-up" : "vt-down"}">${extra > 0 ? "+" : ""}${gpShort(extra)}</div></div>` : ""}
+      ${list.length > VF_SHOW ? `<button type="button" class="ghost small" data-vfmore="${side}">${all ? "Show fewer" : `Show all ${fmt(list.length)}`}</button>` : ""}</div>`;
+  };
+  // a bar per day for the last two weeks: up is what came in, down is what went out
+  const byDay = {}; f.days.forEach(d=>{ byDay[d.d] = d; });
+  const cells = []; let max = 1;
+  for(let i = 13; i >= 0; i--){ const iso = isoDate(new Date(Date.now() - i * 86400e3)), g = byDay[iso] ? vaultDayGp(byDay[iso]) : [0, 0]; max = Math.max(max, g[0], -g[1]); cells.push({iso, a:g[0], b:g[1], now:i === 0}); }
+  const px = v => v ? Math.max(2, Math.round(v / max * 30)) : 0;
+  const strip = f.days.length ? `<div class="vf-days">${cells.map((c, i)=>`<div class="vf-day ${c.now ? "now" : ""}" title="${fmtDay(c.iso)} · in +${gpShort(c.a)} · out ${gpShort(c.b)} · net ${c.a + c.b > 0 ? "+" : ""}${gpShort(c.a + c.b)}">
+      <span class="up vt-up"><i style="height:${px(c.a)}px; --i:${i}"></i></span><span class="dn vt-down"><i style="height:${px(-c.b)}px; --i:${i}"></i></span></div>`).join("")}</div>
+    <div class="row small muted" style="justify-content:space-between"><span>${fmtDay(cells[0].iso)}</span><span>a bar a day: in above the line, out below</span><span>today</span></div>` : "";
+  const awayIds = Object.keys(f.away).filter(id=>f.away[id] > 0);
+  const away = awayIds.length ? `<div class="vf-away"><span class="vf-h">Stored elsewhere</span>${awayIds.map((id, i)=>`<span class="vf-chip" style="--i:${i + 6}"><img src="${itemIcon(+id)}" alt="">${escapeHtml(itemName(+id))} × ${fmt(f.away[id])}${itemPrice(+id) ? ` · ${gpShort(itemPrice(+id) * f.away[id])}` : ""}<button type="button" data-vfdrop="${id}" title="It is gone after all: count it as out">×</button></span>`).join("")}</div>` : "";
+  const note = [
+    R.held != null ? `Everything you hold: <b>${gpShort(R.held)} gp</b>.` : "",
+    f.since ? `Counting since ${fmtDay(isoDate(new Date(f.since)))}.` : "",
+    !src.includes("i") ? (ceDesktop() ? "This build of the app does not read your backpack yet, so something you take out of the bank reads as out until it goes back." : "Import inventory.json as well and your backpack counts too.") : "The bank side is as of your last visit to it.",
+    "Grand Exchange offers and anything in a looting bag, the seed vault or your house are out of sight; mark those as Stored.",
+  ].filter(Boolean).join(" ");
+  return `<div class="panel vf" id="vfPanel">${head}
+    <div class="vf-body">
+      <div class="vf-sum">
+        <div class="vf-stat" style="--i:0"><span>Came in</span>${signed(R.inGp)}</div>
+        <div class="vf-stat" style="--i:1"><span>Went out</span>${signed(R.outGp)}</div>
+        <div class="vf-stat net" style="--i:2"><span>Net from what moved</span>${signed(R.net, R.net < 0 ? "vt-down" : " ")}</div>
+        <div class="vf-stat" style="--i:3"><span>Prices on what you hold</span>${R.price == null ? `<b class="muted">no history yet</b>` : signed(R.price)}</div>
+      </div>
+      <div class="vf-cols">${col("in", R.ins, R.inGp, R.other[0])}${col("out", R.outs, R.outGp, R.other[1])}</div>
+      ${strip}${away}
+      <p class="small muted" style="margin:12px 0 0">${note}</p>
+    </div></div>`;
+}
+function vaultFlowPaint(){ const el = $("#vfPanel"); if(!el) return; el.outerHTML = vaultFlowHtml(); vaultFlowWire(); }
+function vaultFlowWire(){
+  const el = $("#vfPanel"); if(!el) return;
+  el.onclick = e=>{
+    const r = e.target.closest("[data-vfrange]"); if(r){ vfRange = r.dataset.vfrange; vfMore = {}; vaultFlowPaint(); return; }
+    const m = e.target.closest("[data-vfmore]"); if(m){ vfMore[m.dataset.vfmore] = !vfMore[m.dataset.vfmore]; vaultFlowPaint(); return; }
+    const a = e.target.closest("[data-vfaway]");
+    if(a){
+      const rowEl = a.closest(".vf-row"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(rowEl) rowEl.classList.add("gone");
+      setTimeout(()=>vaultAwaySet(+a.dataset.vfaway, +a.dataset.n), calm ? 0 : 230);
+      return;
+    }
+    const d = e.target.closest("[data-vfdrop]"); if(d) vaultAwayDrop(+d.dataset.vfdrop);
+  };
+}
+// Stored: the item is still his, so it goes back into the pile and the "out" it was read as is undone.
+function vaultAwaySet(id, n){
+  if(!priceLatest || !(n > 0)) return;
+  const f = vaultFlow(), day = vaultFlowToday(vaultHeld());
+  f.away[id] = (f.away[id] || 0) + n;
+  vaultFlowAdd(day, id, n);
+  day.v1 = Math.round(vaultHeld()); save(); vaultFlowPaint();
+}
+function vaultAwayDrop(id){
+  const f = vaultFlow(), n = f.away[id]; if(!n || !priceLatest) return;
+  const day = vaultFlowToday(vaultHeld());
+  delete f.away[id]; vaultFlowAdd(day, id, -n);
+  day.v1 = Math.round(vaultHeld()); save(); vaultFlowPaint();
+}
+// Debug mode: makes up a bank trip by changing the pile it remembers, so the real check finds a difference.
+function vaultFlowFake(){
+  const f = vaultFlow(); if(!f.base || !priceLatest){ toast("Open Coffer's Bank tab first, so there is a pile and prices to work with", true); return; }
+  const priced = f.base.q.filter(x=>x[0] !== 995 && itemPrice(x[0]) > 0).sort(()=>Math.random() - .5);
+  priced.slice(0, 3).forEach(x=>{ x[1] = Math.max(0, x[1] - Math.max(1, Math.ceil(x[1] * .3))); });   // reads as came in
+  priced.slice(3, 6).forEach(x=>{ x[1] += Math.max(1, Math.ceil(x[1] * .3)); });                          // reads as went out
+  vaultFlowCheck();
 }
 // ---- the bank window ----
 // Tab marks are the slots where a tab begins (slot 0 always begins tab 1, the stretch after the
@@ -20402,6 +20776,7 @@ function renderVault(){
   const hist = vaultHistory().slice(-40);
   const hi = Math.max(...hist.map(h=>h.v), 1);
   el.innerHTML = `${vaultWindowHtml(bank, v.total, when)}
+    ${vaultFlowHtml()}
     <div class="panel">
       <div class="vt-hero">
         <div><div class="sh-eyebrow">Bank value</div><div class="vt-total">${fmt(v.total)} <span class="muted">gp</span></div>
@@ -20421,6 +20796,7 @@ function renderVault(){
       <p class="small muted" style="margin:10px 0 0">Prices are the middle of the latest Grand Exchange buy and sell. Untradeable items count as nothing here, which is why a bank full of capes can look poor.</p>
     </div>`;
   vaultWireWindow(bank);
+  vaultFlowWire();
 }
 
 // ============ RUNS ============
@@ -26585,13 +26961,20 @@ function renderPrestige(){
 }
 
 // ============ PATCH NOTES ============
-const APP_VERSION = "2.1";
+const APP_VERSION = "2.1.1";
 // What people see. Mortimeter starts at 1.0 on the surface; underneath, the number keeps counting
 // from where OSRS Buddy left off (2.0), so installers, tags and the update check always know a
-// newer build when they meet one. The rule: shown = internal major minus one. 2.0 is 1.0, 2.1 is 1.1.
+// newer build when they meet one. The rule: shown = internal major minus one. 2.0 is 1.0, 2.1 is 1.1,
+// 2.1.1 is 1.1.1.
 function verLabel(v){ const m = /^(\d+)(\.\d+.*)?$/.exec(String(v || "")); if(!m || +m[1] < 2) return String(v || ""); return (+m[1] - 1) + (m[2] || ""); }
 const APP_LABEL = verLabel(APP_VERSION);
 const PATCH_NOTES = [
+  {v:"2.1.1", date:"December 6, 2026", title:"Fireworks for the big quests, and the bank's in and out", notes:[
+    "Finishing a Grandmaster quest, one of the popular goals or the quest cape now gets fireworks and confetti in your theme's colours.",
+    "It plays when you tick the quest, and right after the launch screen when a sync or an import finds it done.",
+    "Quests that were already done are not celebrated again, and neither is a large import.",
+    "Coffer's Bank tab has In and out: what came in and what went out today, over 7 days or 30, item by item at the price then, with price swings kept separate. Mark something as Stored when it is only in a looting bag, the seed vault or your house.",
+  ]},
   {v:"2.1", date:"November 29, 2026", title:"Widgets, heatmaps and a new Debrief", notes:[
     "Widget workshop: one place to turn every pane and widget on or off, or pick a set. Type ww, or open it from Settings. Setup has a Widgets step.",
     "Scroll's heatmap has five views: Bars, Grid, Months, Tiles and Skills by day. Click a day to open it. Grid replaces the old Calendar.",
@@ -27481,7 +27864,7 @@ function renderSetup(){
 }
 
 // ---- Character Export files ----
-const CE_FILES = ["quests","collection_log","diaries","combat_achievements","character","equipment","bank"];
+const CE_FILES = ["quests","collection_log","diaries","combat_achievements","character","equipment","bank","inventory"];
 // The plugin names Recipe for Disaster's parts differently from the wiki.
 const CE_RFD = {"Another Cook's Quest":"Another Cook's Quest", "Mountain Dwarf":"Freeing the Mountain Dwarf",
   "Wartface & Bentnoze":"Freeing the Goblin generals", "Pirate Pete":"Freeing Pirate Pete",
@@ -27922,7 +28305,16 @@ function ceApply(pv, acc, account, unticks){
     equipment: acc.equipment && Array.isArray(acc.equipment.items) ? acc.equipment.items : (same ? prev.equipment : undefined),
     // the bank, as [id, quantity] pairs: enough to value it, small enough to keep
     bank: acc.bank && Array.isArray(acc.bank.items) ? acc.bank.items.filter(i=>i && i.id > 0).map(i=>[i.id, i.quantity || 0]) : (same ? prev.bank : undefined),
-    bankAt: acc.bank && Array.isArray(acc.bank.items) ? (ceTime(acc.bank.exported_at) || Date.now()) : (same ? prev.bankAt : undefined)};
+    bankAt: acc.bank && Array.isArray(acc.bank.items) ? (ceTime(acc.bank.exported_at) || Date.now()) : (same ? prev.bankAt : undefined),
+    // the backpack, the same way; with the bank and worn gear it makes the pile that In and out compares
+    inv: acc.inventory && Array.isArray(acc.inventory.items) ? acc.inventory.items.filter(i=>i && i.id > 0).map(i=>[i.id, i.quantity || 0]) : (same ? prev.inv : undefined)};
+  // names for what the price list does not carry (untradeables), so a row never reads "Item 12345"
+  const pm = priceMap(), vt = state.vault = state.vault || {}, inm = vt.inm = vt.inm || {};
+  if(pm){
+    ["bank", "inventory", "equipment"].forEach(k=>{ ((acc[k] && acc[k].items) || []).forEach(i=>{ if(i && i.id > 0 && i.name && !pm.items[i.id]) inm[i.id] = String(i.name).slice(0, 60); }); });
+    Object.keys(inm).forEach(id=>{ if(pm.items[id]) delete inm[id]; });
+  }
+  setTimeout(()=>{ vaultFlowCheck().catch(e=>console.error(e)); }, 0);
   return {out, changed: out.length > 0};
 }
 // The plugin starts a fresh collection_log.json each session holding only the pages opened in
@@ -28813,6 +29205,7 @@ if(state.username){
 }
 setupRefresh();
 backupDaily();               // a restore point for today, before anything can go wrong
+try{ qcCheck(); }catch(e){}   // big quests: what is done now was done before, so it is recorded, not celebrated
 // Milestones: first run backfills history quietly (a summary, not a confetti storm);
 // after that, anything newly crossed gets its celebration.
 setTimeout(async ()=>{
