@@ -1248,6 +1248,44 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
     .dg-wk div{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:118px; font-size:12px; color:var(--muted)} .dg-wk small{font-size:11.5px}
     .dg-wk i{display:block; width:100%; height:calc(3px + var(--h)); border:1px solid var(--ink2); border-bottom-color:var(--ink); background:color-mix(in srgb, var(--gold) 24%, transparent)}
     .dg-pr{height:2px; margin:0 0 4px; background:var(--ink2)} .dg-pr i{display:block; height:100%; width:var(--p); background:var(--gold); box-shadow:0 0 8px var(--gold)}
+    /* ----- Great Hall: a shield, and a banner for every skill ----- */
+    .gh{position:relative; overflow:hidden; padding:18px 30px 44px; font-family:var(--serif); font-size:17px; line-height:1.35;
+    background:radial-gradient(70% 40% at 50% 0, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%), linear-gradient(180deg, #070708, #020203 70%)}
+    .gh > :not(.gh-ray){position:relative}
+    .gh .cnav{font-family:var(--insc); letter-spacing:.1em}
+    .gh-ray{position:absolute; top:-10%; width:13%; height:96%; pointer-events:none; opacity:.4; filter:blur(22px); transform-origin:top center; transform:skewX(-24deg); background:linear-gradient(180deg, color-mix(in srgb, var(--text) 24%, transparent), transparent 82%); animation:sway 16s ease-in-out infinite alternate}
+    .gh-hero{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:20px 46px; max-width:1300px; margin:14px auto 0}
+    .gh-arms{display:block; width:200px; overflow:visible; font-family:var(--insc); filter:drop-shadow(0 18px 30px rgba(0,0,0,.7))}
+    .gh-arms .q{fill:color-mix(in srgb, var(--c) 56%, #08080a); stroke:#050506; stroke-width:1.5} .gh-arms .rim{fill:none; stroke:color-mix(in srgb, var(--text) 72%, #000); stroke-width:4; stroke-linejoin:round}
+    .gh-arms .esc{fill:#07080a; stroke:var(--gold); stroke-width:2} .gh-arms .tn{font-size:20px; font-weight:700; fill:var(--text); text-anchor:middle} .gh-arms .tc{font-size:6.5px; letter-spacing:.22em; fill:var(--muted); text-anchor:middle}
+    .gh-arms .qa{font-size:17px; font-weight:700; fill:rgba(255,255,255,.92); text-anchor:middle}
+    .gh-arms .rib{fill:color-mix(in srgb, var(--text) 86%, #000)} .gh-arms .rib2{fill:color-mix(in srgb, var(--text) 48%, #000)} .gh-arms .rt{font-size:12px; font-weight:700; letter-spacing:.2em; fill:#0a0a0c; text-anchor:middle}
+    .gh-name{margin:4px 0 6px; font:700 clamp(40px, 5cqw, 66px)/1 var(--insc); letter-spacing:.05em}
+    .gh-sub{margin:0; font-style:italic; color:var(--muted)}
+    .gh-st{display:grid; grid-template-columns:repeat(2, auto); gap:14px 36px} .gh-st b{display:block; font:700 28px/1.1 var(--insc)} .gh-st .hot{color:var(--gold)}
+    .gh-btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+    .gh-btn{padding:10px 18px; border:1px solid color-mix(in srgb, var(--text) 45%, transparent); background:none; font:700 12px var(--insc); letter-spacing:.16em; text-transform:uppercase; color:var(--text); cursor:pointer; transition:background .2s ease, color .2s ease, filter .2s ease} .gh-btn:hover{background:var(--text); color:#000}
+    .gh-btn.go{border-color:var(--gold); background:var(--gold); color:#050506} .gh-btn.go:hover{background:var(--gold); filter:brightness(1.15)}
+    .gh-rail{max-width:1300px; margin:0 auto; padding-top:54px}
+    .gh-row{position:relative; display:flex; align-items:flex-start; gap:0 16px; padding-top:15px}
+    .gh-row::before{content:""; position:absolute; left:-12px; right:-12px; top:6px; height:9px; border-radius:5px; background:linear-gradient(180deg, color-mix(in srgb, var(--text) 46%, #000), color-mix(in srgb, var(--text) 15%, #000)); box-shadow:0 6px 14px rgba(0,0,0,.8)}
+    .gh-grp{position:relative; display:flex; gap:6px; flex:var(--n) 1 0; min-width:0}
+    .gh-grp > small{position:absolute; left:0; right:0; top:-36px; text-align:center; font:700 10.5px var(--insc); letter-spacing:.26em; text-transform:uppercase; color:var(--muted)}
+    .gh-bn{flex:1 1 0; min-width:0; cursor:pointer} .gh-bn svg{display:block; width:100%; height:auto; overflow:visible; transform-origin:50% 0; animation:ghsw 6.5s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.77s)}
+    .gh-bn .fd{fill:color-mix(in srgb, var(--c) 58%, #08080a); stroke:rgba(0,0,0,.6); stroke-width:1; transition:fill .2s ease} .gh-bn:hover .fd{fill:color-mix(in srgb, var(--c) 82%, #08080a)}
+    .gh-bn .od{fill:color-mix(in srgb, var(--c) 82%, #fff); opacity:.5} .gh-bn .od2{fill:#000; opacity:.26}
+    .gh-bn .trim{fill:rgba(255,255,255,.92); filter:drop-shadow(0 0 3px #fff)}
+    .gh-bn .rd{fill:#07080a; stroke:color-mix(in srgb, var(--c) 70%, #fff); stroke-width:1.2} .gh-bn .lv{font:700 13px var(--insc); fill:#fff; text-anchor:middle; dominant-baseline:central}
+    .gh-bn .nm{font:700 8.6px var(--insc); letter-spacing:.14em; fill:rgba(255,255,255,.94)}
+    .gh-bn.near svg{filter:drop-shadow(0 0 10px color-mix(in srgb, var(--c) 80%, transparent))} .gh-bn.near .rd{fill:#fff} .gh-bn.near .lv{fill:#07080a}
+    .gh .r7-read{margin:16px 0 0; font-size:18px}
+    .gh-roll{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:44px; max-width:1300px; margin:30px auto 0}
+    .gh-roll h3{margin:0 0 4px; font:700 13px var(--insc); letter-spacing:.24em; text-transform:uppercase}
+    .gh-roll h3::after{content:""; display:block; height:6px; margin-top:10px; background:var(--gold); opacity:.8; -webkit-mask:conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 0 / 12px 6px repeat-x; mask:conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 0 / 12px 6px repeat-x}
+    .gh-roll p{margin:8px 0 2px; color:var(--muted)} .gh-roll p b{font-weight:600; color:var(--text)}
+    .gh-l{display:flex; align-items:baseline; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.09)} .gh-roll h3 + .gh-l,.gh-roll p + .gh-l{border-top:0}
+    .gh-l b{font-weight:600} .gh-l em{color:var(--muted)} .gh-l .v{margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--muted)} .gh-l.hot .v{color:var(--gold)}
+    .gh-btn{border-radius:0}
     @container app (max-width:940px){
       .rw{padding:12px 12px 28px; font-size:16.5px} .rw-body{grid-template-columns:minmax(0,1fr); gap:16px} .rw-right{display:contents} .rw-hd{order:-1; margin:6px 2px 0; text-align:center} .rw-lans{grid-template-columns:minmax(0,1fr); gap:22px}
       .rw-svg .lv{font-size:31px} .rw-svg .rn{font-size:15px} .rw-svg .ct{font-size:54px} .rw-svg .cc{font-size:13px} .rw .r7-read{font-size:17px}
@@ -1258,13 +1296,17 @@ window.__pageRunningFrom = (document.querySelector('meta[name="buddy-page-from"]
       .dg-in{padding:14px 14px 18px} .dg-yard{grid-template-columns:repeat(4, minmax(0,1fr))} .dg-two{grid-template-columns:minmax(0,1fr)} .dg-num{font-size:56px}
       .cnav{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; white-space:nowrap; gap:6px 18px}
       .rw-svg{max-width:540px}
+      .gh{padding:12px 12px 28px; font-size:16.5px} .gh-hero{grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; gap:14px; margin-top:10px} .gh-arms{width:164px} .gh-btns{justify-content:center}
+      .gh-st{grid-template-columns:repeat(4, auto); gap:10px 18px; font-size:14.5px} .gh-st b{font-size:19px} .gh-rail{max-width:560px; padding-top:22px} .gh-row{gap:0; margin-bottom:22px} .gh-grp{gap:5px} .gh-roll{grid-template-columns:minmax(0,1fr); gap:28px; margin-top:8px} .gh .r7-read{margin-top:0; font-size:17px}
     }
     /* stacked, but with room for two columns: a narrow desktop window or an opened-out phone */
     @container app (min-width:620px) and (max-width:940px){
-      .rw-lans{grid-template-columns:repeat(2, minmax(0,1fr))} .px-sk{grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:22px} .dg-yard{grid-template-columns:repeat(6, minmax(0,1fr))}
+      .rw-lans{grid-template-columns:repeat(2, minmax(0,1fr))} .px-sk{grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:22px} .dg-yard{grid-template-columns:repeat(6, minmax(0,1fr))} .gh-roll{grid-template-columns:repeat(3, minmax(0,1fr)); gap:26px}
     }
     @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
   }
+  @keyframes ghsw{from{transform:rotate(-.9deg) skewX(.8deg)} to{transform:rotate(.9deg) skewX(-.8deg)}}
+  @keyframes sway{to{transform:skewX(-8deg) translateX(4%); opacity:.26}}
   @keyframes rwb{to{opacity:.26}}
   @keyframes rwp{50%{fill:color-mix(in srgb, var(--c) 58%, #fff)}}
   @keyframes pxtw{50%{opacity:.25}}
@@ -20532,7 +20574,7 @@ termDef(["graph", "graphs"], "graph [name]", "Puts a heatmap or a graph on Scrol
 // Dungeon (Home as a map of rooms). A look replaces Home's panes while it is picked; nothing is
 // removed, and Usual on the strip above it brings Home back. The drawing code is the lab's, kept
 // whole inside hlkBuild so its short names stay its own; it reads the save each time it draws.
-const HOME_LOOKS = [["rw", "Rose Window", "Stained glass: every skill is a pane"], ["px", "Save Point", "A 16-bit status screen"], ["dg", "Dungeon", "Home as a map of rooms"]];
+const HOME_LOOKS = [["rw", "Rose Window", "Stained glass: every skill is a pane"], ["px", "Save Point", "A 16-bit status screen"], ["dg", "Dungeon", "Home as a map of rooms"], ["gh", "Great Hall", "A shield, and a banner for every skill"]];
 const HLK_ICON = "data/mortimer-boot.png", HLK_NARROW = 940;   // under this width a look stacks into one column
 let hlkIcon = "", hlkIconBusy = false, hlkT = null;
 function hlkBuild(ST, host){
@@ -20742,7 +20784,42 @@ function hlkBuild(ST, host){
         ${dark("obs", "VII", "Observatory", "What to unlock next. The Roadmap is through here.", dr("", 6, N), "Roadmap")}
       </div></div>`;
   }
-  return {rw:lookRW, px:lookPX, dg:lookDG, read:r7read};
+  // ----- Great Hall -----
+  function lookGH(){
+    const nar = narrow(), f = v=>(+v).toFixed(1), ks = REGIONS.flatMap(r=>r[1]);
+    const banner = (k, i)=>{ const l = LV(k), L = Math.round(nar ? 126 + (l - 1) * .9 : 150 + (l - 1) * 1.45), nr = nearSet.has(k), t = i % 5;
+      const ord = t === 0 ? `<rect class="od" x="0" y="0" width="44" height="11"/>`
+        : t === 1 ? `<rect class="od2" x="15" y="0" width="14" height="${L - 8}"/>`
+        : t === 2 && L > (nar ? 190 : 205) ? `<path class="od" d="M0,${L - 76} L22,${L - 94} L44,${L - 76} V${L - 67} L22,${L - 85} L0,${L - 67}Z"/>`
+        : t === 3 ? `<path class="od2" d="M0,0 H22 V${L - 15} L0,${L}Z"/>`
+        : `<rect class="od" x="0" y="${L - 62}" width="44" height="4"/><rect class="od" x="0" y="${L - 55}" width="44" height="1.6"/>`;
+      return `<div class="gh-bn ${nr ? "near" : ""}" data-r7="${k}" style="--c:var(${RCOL[regOf(k)]}); --i:${i}" title="${r7tip(k)}"><svg viewBox="0 0 44 ${L}" aria-hidden="true">
+        <path class="fd" d="M0,0 H44 V${L} L22,${L - 15} L0,${L}Z"/>${ord}<rect class="trim" x="0" y="0" width="2.4" height="${f((L - 4) * frac(k))}"/>
+        <text class="nm" transform="translate(19 ${t === 0 ? 17 : 10}) rotate(90)">${nameOf(k).toUpperCase()}</text><circle class="rd" cx="22" cy="${L - 36}" r="12.5"/><text class="lv" x="22" y="${L - 36}">${l}</text></svg></div>`; };
+    let i = 0;
+    const rows = nar ? [ks.slice(0, 8), ks.slice(8, 16), ks.slice(16)].map(r=>`<div class="gh-row"><div class="gh-grp" style="--n:8">${r.map(k=>banner(k, i++)).join("")}</div></div>`).join("")
+      : `<div class="gh-row">${REGIONS.map(([name, r])=>`<div class="gh-grp" style="--n:${r.length}"><small>${name}</small>${r.map(k=>banner(k, i++)).join("")}</div>`).join("")}</div>`;
+    const avg = n=>{ const r = REGIONS.find(x=>x[0] === n)[1]; return Math.round(r.reduce((a, k)=>a + LV(k), 0) / r.length); };
+    const S1 = "M-78,-78 H78 V8 C78,60 40,98 0,116 C-40,98 -78,60 -78,8Z", rd = READY[0], n0 = NEAR[0];
+    const arms = `<svg class="gh-arms" viewBox="-100 -152 200 312" role="img" aria-label="Your arms: the four kinds of skill, quartered, with your total level">
+      <defs><clipPath id="ghClip"><path d="${S1}"/></clipPath></defs>
+      <image href="${HLK_ICON}" x="-36" y="-152" width="72" height="72"/>
+      <g clip-path="url(#ghClip)"><rect class="q" style="--c:var(--h2)" x="-78" y="-78" width="78" height="82"/><rect class="q" style="--c:var(--hc)" x="0" y="-78" width="78" height="82"/><rect class="q" style="--c:var(--gold)" x="-78" y="4" width="78" height="114"/><rect class="q" style="--c:var(--hy)" x="0" y="4" width="78" height="114"/></g>
+      <path class="rim" d="${S1}"/><title>Average level: Combat ${avg("Combat")}, Gathering ${avg("Gathering")}, Artisan ${avg("Artisan")}, Support ${avg("Support")}</title>
+      <text class="qa" x="-50" y="-47">${avg("Combat")}</text><text class="qa" x="50" y="-47">${avg("Gathering")}</text><text class="qa" x="-27" y="84">${avg("Artisan")}</text><text class="qa" x="27" y="84">${avg("Support")}</text>
+      <path class="esc" d="M-36,-32 H36 V4 C36,28 18,44 0,52 C-18,44 -36,28 -36,4Z"/><text class="tc" y="-13">TOTAL LEVEL</text><text class="tn" y="13" data-n="${TOTAL}">${fmt(TOTAL)}</text>
+      <path class="rib2" d="M-70,128 L-94,134 L-85,144 L-94,155 L-70,149Z"/><path class="rib2" d="M70,128 L94,134 L85,144 L94,155 L70,149Z"/><rect class="rib" x="-72" y="126" width="144" height="23"/><text class="rt" y="142">${esc(NAME.toUpperCase())}</text></svg>`;
+    return `<div class="gh"><i class="gh-ray" style="left:16%"></i><i class="gh-ray" style="left:46%; width:17%; animation-duration:21s"></i><i class="gh-ray" style="left:78%; animation-duration:18s"></i>${cnav()}
+      <div class="in2"><section class="gh-hero" style="--i:0">${arms}
+          <div><span class="cap">${dateLine} · the hall of</span><h1 class="gh-name">${esc(NAME)}</h1><p class="gh-sub">level-${COMBAT}, ${esc(String(PM.type || "regular"))} · every banner is a skill, as long as its level</p>
+            <div class="gh-btns">${rd ? `<button class="gh-btn go">${esc(rd[1])} are ready</button>` : n0 ? `<button class="gh-btn go">Train ${nameOf(n0.k)}</button>` : ""}<button class="gh-btn">Log today</button><button class="gh-btn">Open Scroll</button></div></div>
+          <div class="gh-st"><div><span class="cap">Combat</span><b>${COMBAT}</b></div><div><span class="cap">Experience</span><b>${short(TOTXP)}</b></div><div><span class="cap">Max cape</span><b>${MAXPCT}%</b></div><div><span class="cap">This week</span><b class="hot">+${short(R7.w.tot)}</b></div></div></section>
+        <div class="gh-rail" style="--i:1">${rows}${r7hint((nar ? "Tap" : "Point at") + " a banner to read it. The white edge runs down toward its next level.")}</div>
+        <div class="gh-roll" style="--i:2"><section><h3>Deeds of the week</h3><p><b>+${short(R7.w.tot)}</b> xp · ${R7.sum}</p>${r7deeds("gh-l")}</section>
+          <section><h3>Summons</h3>${r7next("gh-l")}${r7goals("gh-l")}</section><section><h3>Trophies</h3>${r7kills("gh-l")}</section></div>
+      </div></div>`;
+  }
+  return {rw:lookRW, px:lookPX, dg:lookDG, gh:lookGH, read:r7read};
 }
 // Mortimer cut down to 32 squares a side, for Save Point's portrait
 function hlkIconLoad(){
@@ -20794,7 +20871,7 @@ function hlkGo(label){
     const go = e.target.closest("[data-hlgo]"); if(go){ hlkGo(go.dataset.hlgo); return; }
     const a = e.target.closest(".cnav a, .px-menu a, .dg-leg a");
     if(a){ const px = a.querySelector(".pxt"); hlkGo(px ? px.getAttribute("aria-label") : a.textContent); return; }
-    const b = e.target.closest(".dg-btn"); if(b){ if(/log today/i.test(b.textContent)) openQuickLog(); else switchView("skills"); }
+    const b = e.target.closest(".dg-btn, .gh-btn"); if(b){ if(/log today/i.test(b.textContent)) openQuickLog(); else switchView(/open scroll/i.test(b.textContent) ? "scroll" : "skills"); }
   });
   // the looks lay themselves out by their own width; only the few choices made while drawing need a redraw
   let t = null;
